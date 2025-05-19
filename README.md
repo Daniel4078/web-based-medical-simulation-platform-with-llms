@@ -7,3 +7,9 @@ https://lucid.app/lucidchart/dec819b3-e610-42e5-99e1-e5b2e6cd454c/edit?viewport_
 
 Here is a (lucidchart) link to a venn diagram showing the potential 2 types of user roles and the similarity and difficulties of the actions they can do and privileges they have. Same as above, feel free to make changes and leave comments.
 https://lucid.app/lucidchart/69402995-2016-43d9-98cc-8b058e00c4d7/edit?viewport_loc=-516%2C-14%2C2791%2C1233%2C0_0&invitationId=inv_052477bc-2baf-477d-a3f0-ca60426bfc09
+
+
+The charts above are largely deprecated due to 1 team member leaving this project.
+
+This is a (lucidchart) link to a gantt chart showing the plan of the project a rough timeline with milestone.
+https://lucid.app/lucidchart/9fdaf5ba-8bc0-4162-82f9-14462163ac13/edit?viewport_loc=-2052%2C801%2C1735%2C766%2C0_0&invitationId=inv_32a7c3a4-3c06-46bc-a9cc-907aa6f32be5
