@@ -1,0 +1,47 @@
+#!/bin/bash
+#PBS -l walltime=00:10:00
+#PBS -l select=1:ncpus=1:mem=4gb
+
+cd $PBS_O_WORKDIR
+module purge
+module load tools/prod
+# install miniforge, first time only
+# module load miniforge/3
+# miniforge-setup
+
+eval "$(~/miniforge3/bin/conda shell.bash hook)"
+# set up conda, first time only
+# conda config --set auto_activate_base false
+# conda config --remove channels defaults
+# conda config --add channels conda-forge
+# conda config --set pip_interop_enabled True
+
+# potential problem's solution below?
+# conda config --remove channels imperial-college-research-computing
+
+# create virtual environment with libraries first!
+# conda create -n mscproject -c conda-forge cudatoolkit=11.8 python=3.11
+# conda activate mscproject
+# conda install -c "nvidia/label/cuda-11.8.0" cuda-nvcc
+# python3 -m pip install nvidia-cudnn-cu11==8.6.0.163
+# mkdir -p $CONDA_PREFIX/etc/conda/activate.d
+# echo 'CUDNN_PATH=$(dirname $(python -c "import nvidia.cudnn;print(nvidia.cudnn.__file__)"))' >> $CONDA_PREFIX/etc/conda/activate.d/env_vars.sh
+# echo 'export LD_LIBRARY_PATH=$CONDA_PREFIX/lib/:$CUDNN_PATH/lib:$LD_LIBRARY_PATH' >> $CONDA_PREFIX/etc/conda/activate.d/env_vars.sh
+# source $CONDA_PREFIX/etc/conda/activate.d/env_vars.sh
+# conda install xformers -c xformers
+# python3 -m pip install torch torchvision torchaudio tensorflow==2.12.*
+
+# python3 -m pip install unsloth
+# python3 -m pip install huggingface_hub hf-transfer
+
+# apt-get update
+# apt-get install pciutils build-essential cmake curl libcurl4-openssl-dev -y
+# git clone https://github.com/ggerganov/llama.cpp
+# cmake llama.cpp -B llama.cpp/build -DBUILD_SHARED_LIBS=ON -DGGML_CUDA=ON -DLLAMA_CURL=ON
+# cmake --build llama.cpp/build --config Release -j --clean-first --target llama-quantize llama-cli llama-gguf-split
+# cp llama.cpp/build/bin/llama-* llama.cpp
+
+
+conda activate mscproject
+
+python3 $PBS_O_WORKDIR/main.py
