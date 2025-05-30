@@ -34,7 +34,8 @@ eval "$(~/miniforge3/bin/conda shell.bash hook)"
 # python3 -m pip install unsloth
 # python3 -m pip install huggingface_hub hf-transfer
 
-# apt-get update
+# use existing modules instead of apt-get?
+# module avail <name>
 # apt-get install pciutils build-essential cmake curl libcurl4-openssl-dev -y
 # git clone https://github.com/ggerganov/llama.cpp
 # cmake llama.cpp -B llama.cpp/build -DBUILD_SHARED_LIBS=ON -DGGML_CUDA=ON -DLLAMA_CURL=ON
