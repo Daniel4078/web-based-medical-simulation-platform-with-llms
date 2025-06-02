@@ -1,12 +1,15 @@
 import torch
-# import os
-# os.environ['HF_HUB_ENABLE_HF_TRANSFER'] = '1'
-# from huggingface_hub import snapshot_download
+import os
+os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
+os.environ["UNSLOTH_DISABLE_STATISTICS"] = "0"
+os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
 # import pandas as pd
 # from trl import SFTTrainer, SFTConfig
 # from vllm import SamplingParams
-from unsloth import FastLanguageModel
+# from unsloth import FastLanguageModel
 from transformers import TextStreamer
+
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 SYSTEM_PROMPT = """
 Respond in the following format:
@@ -28,24 +31,40 @@ XML_COT_FORMAT = """\
 """
 
 # try to use HuatuoGPT medical reasoning LLM to be virtual patient
-model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name = "FreedomIntelligence/HuatuoGPT-o1-7B",
-    max_seq_length = 2048, # increase for longer reasoning traces
-    load_in_4bit = True,
-    fast_inference = True,
-    max_lora_rank = 32, # Larger rank = smarter, but slower
-    gpu_memory_utilization = 0.6, # Reduce if out of memory
-    )
 
-FastLanguageModel.for_inference(model)
+PATH = "/vol/bitbucket/jw2824/individual/HuatuoGPT"
+model = AutoModelForCausalLM.from_pretrained(PATH, torch_dtype="auto",device_map="auto")
+tokenizer = AutoTokenizer.from_pretrained(PATH)
+
 input_text = "How to stop a cough?"
 messages = [{"role": "user", "content": input_text}]
 
-inputs = tokenizer(tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(model.device))
-
-text_streamer = TextStreamer(tokenizer)
-outputs = model.generate(input_ids = inputs, streamer = text_streamer, max_new_tokens = 2048, use_cache = True)
+inputs = tokenizer(tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True
+), return_tensors="pt").to(model.device)
+outputs = model.generate(**inputs, max_new_tokens=1024)
 print(tokenizer.decode(outputs[0], skip_special_tokens=True))
+
+
+# model, tokenizer = FastLanguageModel.from_pretrained(
+#     model_name = PATH
+#     max_seq_length = 1024, # increase for longer reasoning traces
+#     load_in_4bit = True,
+#     fast_inference = True,
+#     max_lora_rank = 32, # Larger rank = smarter, but slower
+#     gpu_memory_utilization = 0.6, # Reduce if out of memory
+#     local_files_only=True,
+#     cache_dir = "/vol/bitbucket/jw2824/cache",
+#     )
+
+# FastLanguageModel.for_inference(model)
+# input_text = "How to stop a cough?"
+# messages = [{"role": "user", "content": input_text},]
+
+# inputs = tokenizer(tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(model.device))
+
+# text_streamer = TextStreamer(tokenizer)
+# outputs = model.generate(input_ids = inputs, streamer = text_streamer, max_new_tokens = 1024)
+# print(tokenizer.decode(outputs[0], skip_special_tokens=True))
 
 # sampling_params = SamplingParams(
 #     temperature = 0.8,
