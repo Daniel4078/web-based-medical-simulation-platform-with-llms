@@ -2,10 +2,9 @@ import torch
 import os
 os.environ['HF_HUB_ENABLE_HF_TRANSFER'] = '1'
 from huggingface_hub import snapshot_download
-# more libs to get
-# import pandas as pd
-# from trl import SFTTrainer, SFTConfig
-# from transformers import AutoModelForCausalLM, AutoTokenizer
+import pandas as pd
+from trl import SFTTrainer, SFTConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 print(torch.cuda.is_available())
 
