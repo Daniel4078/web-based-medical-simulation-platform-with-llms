@@ -19,8 +19,8 @@ PATH = "/vol/bitbucket/jw2824/individual/HuatuoGPT"
 # model = AutoModelForCausalLM.from_pretrained(PATH, torch_dtype="auto",device_map="auto")
 # tokenizer = AutoTokenizer.from_pretrained(PATH)
 
-input_text = "A 32 year old male is having a major haemorrhage from a stab wound to the left femoral artery at 8pm."
-context = "A virtual patient with some certain medical conditions will be described by the user. As an accurate assistent, you will simulate and describe how the virtual patient's health status changes every hour."
+input_text = "A 69 year old woman with a history of uncontrolled hypertension and anticoagulation for atrial fibrillation is having a haemorrhagic stroke of the left hemisphere that started at 10pm and with intraventricular extension and progressively raised intracranial pressure."
+context = "A virtual patient with some certain medical conditions will be described by the user. As an accurate assistent, you will simulate and describe how the virtual patient's health status changes every hour while making minimal assumptions on potential medical interventions applied to the virtual patient. Please response as a list of bulletpoints."
 messages = [{"role":"system", "content": context}, {"role": "user", "content": input_text}]
 
 # inputs = tokenizer(tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True), return_tensors="pt").to(model.device)
@@ -29,7 +29,7 @@ messages = [{"role":"system", "content": context}, {"role": "user", "content": i
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name = PATH,
-    max_seq_length = 1024, # increase for longer reasoning traces
+    max_seq_length = 2048, # increase for longer reasoning traces
     load_in_4bit = True,
     fast_inference = True,
     max_lora_rank = 32, # Larger rank = smarter, but slower
@@ -37,6 +37,19 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     local_files_only=True,
     cache_dir = "/vol/bitbucket/jw2824/cache",
     )
+
+# fine tuning code
+# model = FastLanguageModel.get_peft_model(
+#     model,
+#     r = lora_rank, # Choose any number > 0 ! Suggested 8, 16, 32, 64, 128
+#     target_modules = [
+#         "q_proj", "k_proj", "v_proj", "o_proj",
+#         "gate_proj", "up_proj", "down_proj",
+#     ], # Remove QKVO if out of memory
+#     lora_alpha = lora_rank,
+#     use_gradient_checkpointing = "unsloth", # Enable long context finetuning
+#     random_state = 3407,
+# )
 
 FastLanguageModel.for_inference(model)
 
@@ -48,7 +61,7 @@ FastLanguageModel.for_inference(model)
 
 inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(model.device)
 text_streamer = TextStreamer(tokenizer)
-outputs = model.generate(input_ids = inputs, streamer = text_streamer, max_new_tokens = 1024) # this prints model output automatically
+outputs = model.generate(input_ids = inputs, streamer = text_streamer, max_new_tokens = 2048) # this prints model output automatically
 
 
 # print(tokenizer.decode(outputs[0], skip_special_tokens=True))
