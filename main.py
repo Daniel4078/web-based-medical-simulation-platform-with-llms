@@ -1,6 +1,7 @@
 import torch
 import torch.distributed as dist
 import os
+
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "0"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
@@ -12,7 +13,6 @@ from transformers import TextStreamer
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-
 # try to use HuatuoGPT medical reasoning LLM to be virtual patient
 
 PATH = "/vol/bitbucket/jw2824/individual/HuatuoGPT"
@@ -20,23 +20,28 @@ PATH = "/vol/bitbucket/jw2824/individual/HuatuoGPT"
 # tokenizer = AutoTokenizer.from_pretrained(PATH)
 
 input_text = "A 69 year old woman with a history of uncontrolled hypertension and anticoagulation for atrial fibrillation is having a haemorrhagic stroke of the left hemisphere that started at 10pm and with intraventricular extension and progressively raised intracranial pressure."
-context = "A virtual patient with some certain medical conditions will be described by the user. As an accurate assistent, you will simulate and describe how the virtual patient's health status changes every hour while making minimal assumptions on potential medical interventions applied to the virtual patient. Please response as a list of bulletpoints."
-messages = [{"role":"system", "content": context}, {"role": "user", "content": input_text}]
+print("virtual patient context: " + input_text)
+context = """The user will first describe a virtual patient with some medical conditions. Then the user will provide medical interventions to be applied to the virtual patient.
+After each time the user provides interventions to be applied, you as an accurate assistant, will predict and describe how that virtual patient's health status would change after applying the interventions.
+You should make minimal assumptions about the virtual patient and about other potential interventions applied to the virtual patient.
+Your responds should contain only predictions of the virtual patient's health status.
+"""
+messages = [{"role": "system", "content": context}, {"role": "user", "content": input_text}]
 
 # inputs = tokenizer(tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True), return_tensors="pt").to(model.device)
 # outputs = model.generate(**inputs, max_new_tokens=1024)
 # print(tokenizer.decode(outputs[0], skip_special_tokens=True))
 
 model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name = PATH,
-    max_seq_length = 2048, # increase for longer reasoning traces
-    load_in_4bit = True,
-    fast_inference = True,
-    max_lora_rank = 32, # Larger rank = smarter, but slower
-    gpu_memory_utilization = 0.6, # Reduce if out of memory
+    model_name=PATH,
+    max_seq_length=1024,  # increase for longer reasoning traces
+    load_in_4bit=True,
+    fast_inference=True,
+    max_lora_rank=32,  # Larger rank = smarter, but slower
+    gpu_memory_utilization=0.6,  # Reduce if out of memory
     local_files_only=True,
-    cache_dir = "/vol/bitbucket/jw2824/cache",
-    )
+    cache_dir="/vol/bitbucket/jw2824/cache",
+)
 
 # fine tuning code
 # model = FastLanguageModel.get_peft_model(
@@ -58,12 +63,20 @@ FastLanguageModel.for_inference(model)
 # print(template)
 # test = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
 # print(test)
-
-inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(model.device)
-text_streamer = TextStreamer(tokenizer)
-outputs = model.generate(input_ids = inputs, streamer = text_streamer, max_new_tokens = 2048) # this prints model output automatically
-
-
+def getreply(messages):
+    inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(model.device)
+    prompt_length = inputs.shape[-1]
+    outputs = model.generate(input_ids=inputs, max_new_tokens=1024)
+    reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
+    return reply
+# append extra messages to allow user interacting with the virtual patient
+while True:
+    reply = getreply(messages)
+    print(reply)
+    messages.append({"role": "assistant", "content": reply}) # need to test actual content of this
+    intervention = input("Input the next intervention to be applied (type EXIT to exit): ")
+    if intervention == "EXIT":
+        break
+    messages.append({"role": "user", "content": intervention})
 # print(tokenizer.decode(outputs[0], skip_special_tokens=True))
-
 dist.destroy_process_group()
