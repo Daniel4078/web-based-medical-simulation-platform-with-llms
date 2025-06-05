@@ -23,8 +23,8 @@ input_text = "A 69 year old woman with a history of uncontrolled hypertension an
 print("virtual patient context: " + input_text)
 context = """The user will first describe a virtual patient with some medical conditions. Then the user will provide medical interventions to be applied to the virtual patient.
 After each time the user provides interventions to be applied, you as an accurate assistant, will predict and describe how that virtual patient's health status would change after applying the interventions.
-You should make minimal assumptions about the virtual patient and about other potential interventions applied to the virtual patient.
-Your responds should contain only predictions of the virtual patient's health status.
+You should not make any assumptions about the virtual patient. You should not consider any other potential interventions being applied to the virtual patient.
+Your responds should contain only short and concise predictions of the virtual patient's health status, which should be as numerically accurate as possible.
 """
 messages = [{"role": "system", "content": context}, {"role": "user", "content": input_text}]
 
@@ -34,7 +34,7 @@ messages = [{"role": "system", "content": context}, {"role": "user", "content": 
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=PATH,
-    max_seq_length=1024,  # increase for longer reasoning traces
+    max_seq_length=512,  # increase for longer reasoning traces
     load_in_4bit=True,
     fast_inference=True,
     max_lora_rank=32,  # Larger rank = smarter, but slower
@@ -66,7 +66,7 @@ FastLanguageModel.for_inference(model)
 def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(model.device)
     prompt_length = inputs.shape[-1]
-    outputs = model.generate(input_ids=inputs, max_new_tokens=1024)
+    outputs = model.generate(input_ids=inputs, max_new_tokens=2048)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
     return reply
 # append extra messages to allow user interacting with the virtual patient
@@ -74,7 +74,9 @@ while True:
     reply = getreply(messages)
     print(reply)
     messages.append({"role": "assistant", "content": reply}) # need to test actual content of this
+    print("_______________________________________________________________________________")
     intervention = input("Input the next intervention to be applied (type EXIT to exit): ")
+    print("_______________________________________________________________________________")
     if intervention == "EXIT":
         break
     messages.append({"role": "user", "content": intervention})
