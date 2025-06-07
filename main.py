@@ -14,7 +14,8 @@ from transformers import TextStreamer
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # todo: try out quantized models for lower accuracy but much faster compute (full one takes > 20 mins to get one response)
-PATH = "/vol/bitbucket/jw2824/individual/HuatuoSkywork" # this one think in multiple steps with formatted contents, it thinks very long for higher math accuracy, slow, it repeats the context in its thinking part a lot as a side effect
+PATH = "/vol/bitbucket/jw2824/individual/HuatuoSkywork" # this one think in multiple steps with formatted contents, it thinks very long for higher math accuracy, slow, 
+# it repeats the context in its thinking part a lot, and its final response always formatted like answering a question as a side effect
 # PATH = "/vol/bitbucket/jw2824/individual/HuatuoGPT" # this one's response is much more free form, less controlable
 # model = AutoModelForCausalLM.from_pretrained(PATH, torch_dtype="auto",device_map="auto")
 # tokenizer = AutoTokenizer.from_pretrained(PATH)
@@ -22,10 +23,10 @@ PATH = "/vol/bitbucket/jw2824/individual/HuatuoSkywork" # this one think in mult
 input_text = "A 69 year old woman with a history of uncontrolled hypertension and anticoagulation for atrial fibrillation is having a haemorrhagic stroke of the left hemisphere that started at 10pm and with intraventricular extension and progressively raised intracranial pressure."
 print("The virtual patient's context: " + input_text)
 context = """The user will first describe a virtual patient with some medical conditions. Then the user will describe interventions to be applied to the virtual patient.
-As an assistant, after each time the user inputs an intervention, you will accurately predict and describe the virtual patient's health status after applying that intervention.
-You should keep track of the virtual patient's current status, as each intervention is applied to the virtual patient after the one described by the user before.
+As an assistant, after each time the user inputs an intervention, you will accurately predict and describe the virtual patient's medical conditions after applying that intervention.
+You should focus on the virtual patient's most recent state, as each intervention is applied to the virtual patient after the previous one has been applied.
 You should not make any assumptions about the virtual patient. You should not consider any other potential interventions being applied to the virtual patient.
-Your responds should only contain concise predictions of the virtual patient's health status, which should be numerically accurate.
+Your responds should only contain concise predictions of the virtual patient's medical conditions, which should be numerically accurate.
 """
 messages = [{"role": "system", "content": context}, {"role": "user", "content": input_text}]
 
