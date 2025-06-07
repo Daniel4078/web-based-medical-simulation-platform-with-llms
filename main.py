@@ -13,9 +13,9 @@ from transformers import TextStreamer
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-# try to use HuatuoGPT medical reasoning LLM to be virtual patient
-
-PATH = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
+# todo: try out quantized models for lower accuracy but much faster compute (full one takes > 20 mins to get one response)
+# PATH = "/vol/bitbucket/jw2824/individual/HuatuoSkywork" # this one think in multiple steps with formatted contents, it thinks very long for higher math accuracy, too slow and it repeatsall previous steps in its thinking part
+PATH = "/vol/bitbucket/jw2824/individual/HuatuoGPT" # this one's response is much more free form, less controlable
 # model = AutoModelForCausalLM.from_pretrained(PATH, torch_dtype="auto",device_map="auto")
 # tokenizer = AutoTokenizer.from_pretrained(PATH)
 
@@ -34,7 +34,7 @@ messages = [{"role": "system", "content": context}, {"role": "user", "content": 
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=PATH,
-    max_seq_length=512,  # increase for longer reasoning traces
+    max_seq_length=3000,  # increase for longer reasoning traces
     load_in_4bit=True,
     fast_inference=True,
     max_lora_rank=32,  # Larger rank = smarter, but slower
@@ -66,7 +66,7 @@ FastLanguageModel.for_inference(model)
 def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(model.device)
     prompt_length = inputs.shape[-1]
-    outputs = model.generate(input_ids=inputs, max_new_tokens=2048)
+    outputs = model.generate(input_ids=inputs, max_new_tokens=3000)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
     return reply
 # append extra messages to allow user interacting with the virtual patient
