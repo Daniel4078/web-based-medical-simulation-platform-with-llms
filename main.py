@@ -15,16 +15,16 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # try to use HuatuoGPT medical reasoning LLM to be virtual patient
 
-PATH = "/vol/bitbucket/jw2824/individual/HuatuoGPT"
+PATH = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
 # model = AutoModelForCausalLM.from_pretrained(PATH, torch_dtype="auto",device_map="auto")
 # tokenizer = AutoTokenizer.from_pretrained(PATH)
 
 input_text = "A 69 year old woman with a history of uncontrolled hypertension and anticoagulation for atrial fibrillation is having a haemorrhagic stroke of the left hemisphere that started at 10pm and with intraventricular extension and progressively raised intracranial pressure."
-print("virtual patient context: " + input_text)
-context = """The user will first describe a virtual patient with some medical conditions. Then the user will provide medical interventions to be applied to the virtual patient.
-After each time the user provides interventions to be applied, you as an accurate assistant, will predict and describe how that virtual patient's health status would change after applying the interventions.
+print("The virtual patient's context: " + input_text)
+context = """The user will first describe a virtual patient with some medical conditions. Then the user will describe a series of events happened to the virtual patient.
+As an assistant, after each time the user inputs some events, you will accurately predict and describe how the virtual patient's health status would change immediately after those events.
 You should not make any assumptions about the virtual patient. You should not consider any other potential interventions being applied to the virtual patient.
-Your responds should contain only short and concise predictions of the virtual patient's health status, which should be as numerically accurate as possible.
+Your responds should only contain concise predictions of the virtual patient's health status, which should be as numerically accurate as possible.
 """
 messages = [{"role": "system", "content": context}, {"role": "user", "content": input_text}]
 
@@ -70,6 +70,7 @@ def getreply(messages):
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
     return reply
 # append extra messages to allow user interacting with the virtual patient
+print("_______________________________________________________________________________")
 while True:
     reply = getreply(messages)
     print(reply)
