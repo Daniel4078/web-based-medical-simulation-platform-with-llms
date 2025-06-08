@@ -5,23 +5,19 @@ import time
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
-# import pandas as pd
-# from trl import SFTTrainer, SFTConfig
-# from vllm import SamplingParams
+import pandas as pd
+from trl import SFTTrainer, SFTConfig
+from vllm import SamplingParams
 from unsloth import FastLanguageModel
-# from transformers import TextStreamer
+from transformers import TextStreamer
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
-# from transformers import AutoModelForCausalLM, AutoTokenizer
-
-# todo: try out quantized models for lower accuracy but much faster compute (full one takes > 20 mins to get one response)
-model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork" # this one think in multiple steps with formatted contents, it thinks very long for higher math accuracy, slow
+# model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork" # this one think in multiple steps with formatted contents, it thinks very long for higher math accuracy, slow 400 sec for first response
 # it repeats the context in its thinking part a lot, and its final response always formatted like answering a question as a side effect
-
-model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkyworkGGUF"
-file_name = "HuatuoSkywork-o1-Llama-3.1-8B.i1-Q4_K_M.gguf" # for quantized gguf format
-# model_id = "/vol/bitbucket/jw2824/individual/HuatuoGPT" # this one's response is much more free form, less controlable
-# model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype="auto",device_map="auto")
-# tokenizer = AutoTokenizer.from_pretrained(model_id)
+# filename = None
+model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkyworkGGUF" # should be faster
+filename = "HuatuoSkywork-o1-Llama-3.1-8B.i1-Q4_K_M.gguf" # for quantized gguf format
+# model_id = "/vol/bitbucket/jw2824/individual/HuatuoGPT" # this one's response is much more free form, less controlable, 380 sec for first response
 
 input_text = "A 69 year old woman with a history of uncontrolled hypertension and anticoagulation for atrial fibrillation is having a haemorrhagic stroke of the left hemisphere that started at 10pm and with intraventricular extension and progressively raised intracranial pressure."
 print("The virtual patient's context: " + input_text)
@@ -33,17 +29,16 @@ Your responds should only contain concise predictions of the virtual patient's m
 """
 messages = [{"role": "system", "content": context}, {"role": "user", "content": input_text}]
 
-# inputs = tokenizer(tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True), return_tensors="pt").to(model.device)
-# outputs = model.generate(**inputs, max_new_tokens=1024)
-# print(tokenizer.decode(outputs[0], skip_special_tokens=True))
+# model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype="auto",device_map="auto")
+# tokenizer = AutoTokenizer.from_pretrained(model_id)
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
     max_seq_length=3000,  # increase for longer reasoning traces
     load_in_4bit=True,
     fast_inference=True,
-    max_lora_rank=32,  # Larger rank = smarter, but slower
-    gpu_memory_utilization=0.6,  # Reduce if out of memory
+    # max_lora_rank=32,  # Larger rank = smarter, but slower
+    # gpu_memory_utilization=0.6,  # Reduce if out of memory
     local_files_only=True,
     cache_dir="/vol/bitbucket/jw2824/cache",
     gguf_file=filename
@@ -62,7 +57,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
 #     random_state = 3407,
 # )
 
-FastLanguageModel.for_inference(model)
+# FastLanguageModel.for_inference(model)
 
 # maybe customize chat template in Jinja templating language
 # template = tokenizer.chat_template
@@ -84,6 +79,7 @@ while True:
     messages.append({"role": "assistant", "content": reply}) # need to test actual content of this
     print("_______________________________________________________________________________")
     print("time taken to generate last response (seconds): " + str(time.time()-start))
+    break
     intervention = input("Input the next intervention to be applied (type EXIT to exit): ")
     print("_______________________________________________________________________________")
     if intervention == "EXIT":
