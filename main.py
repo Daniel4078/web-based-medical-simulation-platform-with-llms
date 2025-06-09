@@ -4,10 +4,14 @@ import torch.distributed as dist
 import os
 import time
 # import pandas as pd
+# from datasets import load_dataset
 # from trl import SFTTrainer, SFTConfig
 # from vllm import SamplingParams
 # from transformers import TextStreamer
-from transformers import AutoModelForCausalLM, AutoTokenizer
+# from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers.utils import logging
+
+logging.set_verbosity_info(40) # only report errors. INFO 20 for reports error, warnings and basic information.
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
@@ -19,8 +23,6 @@ filename = None
 # filename = "HuatuoSkywork-o1-Llama-3.1-8B.i1-Q4_K_M.gguf"  # for quantized gguf format
 # model_id = "/vol/bitbucket/jw2824/individual/HuatuoGPT" # this one's response is much more free form, less controlable, 380 sec for first response
 
-input_text = "A 69 year old woman with a history of uncontrolled hypertension and anticoagulation for atrial fibrillation is having a haemorrhagic stroke of the left hemisphere that started at 10pm and with intraventricular extension and progressively raised intracranial pressure."
-print("The virtual patient's context: " + input_text)
 context = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time according to the user's inputs. The system will first describe the initial state of the virtual patient.
 
 Afterwards, the user may describe medical interventions to be applied to the virtual patient.
@@ -41,8 +43,10 @@ The user may also ask questions about the virtual patient or request conducting 
 You should not make any assumptions about the virtual patient, and you only need to provide rough estimates for the virtual patient's nursing observations and medical inspection results.
 You do not need to consider the case of applying any other potential interventions to the virtual patient than the one given by the user.
 Your responses should not contain additional discursive or explanatory text.
-
 """
+
+input_text = "A 69 year old woman with a history of uncontrolled hypertension and anticoagulation for atrial fibrillation is having a haemorrhagic stroke of the left hemisphere that started at 10pm and with intraventricular extension and progressively raised intracranial pressure."
+print("The virtual patient's context: " + input_text)
 messages = [{"role": "system", "content": context}, {"role": "system", "content": input_text}]
 
 # model = AutoModelForCausalLM.from_pretrained(model_id, gguf_file=filename, max_seq_length=3000, torch_dtype="auto", device_map="auto", local_files_only=True, cache_dir="/vol/bitbucket/jw2824/cache")
@@ -103,7 +107,5 @@ while True:
     messages.append({"role": "assistant", "content": reply})
     print("_______________________________________________________________________________")
     print("time taken to generate last response (seconds): " + str(time.time() - start))
-
-# record log of interaction
 
 dist.destroy_process_group()
