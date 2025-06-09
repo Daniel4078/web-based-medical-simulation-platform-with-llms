@@ -1,51 +1,64 @@
+from unsloth import FastLanguageModel
 import torch
 import torch.distributed as dist
 import os
 import time
-
+# import pandas as pd
+# from trl import SFTTrainer, SFTConfig
+# from vllm import SamplingParams
+# from transformers import TextStreamer
+from transformers import AutoModelForCausalLM, AutoTokenizer
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
-import pandas as pd
-from trl import SFTTrainer, SFTConfig
-from vllm import SamplingParams
-from unsloth import FastLanguageModel
-from transformers import TextStreamer
-from transformers import AutoModelForCausalLM, AutoTokenizer
 
-# model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork" # this one think in multiple steps with formatted contents, it thinks very long for higher math accuracy, slow 400 sec for first response
+model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork" # this one think in multiple steps with formatted contents, it thinks very long for higher math accuracy, slow 400 sec for first response
 # it repeats the context in its thinking part a lot, and its final response always formatted like answering a question as a side effect
-# filename = None
-model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkyworkGGUF"  # should be faster
-filename = "HuatuoSkywork-o1-Llama-3.1-8B.i1-Q4_K_M.gguf"  # for quantized gguf format
+filename = None
+# model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkyworkGGUF"  # should be faster, but can not be runned with just transformer (killed due to unknown reason) or unsloth library (AttributeError: module 'transformers.models.bit.modeling_bit' has no attribute 'Linear')
+# filename = "HuatuoSkywork-o1-Llama-3.1-8B.i1-Q4_K_M.gguf"  # for quantized gguf format
 # model_id = "/vol/bitbucket/jw2824/individual/HuatuoGPT" # this one's response is much more free form, less controlable, 380 sec for first response
 
 input_text = "A 69 year old woman with a history of uncontrolled hypertension and anticoagulation for atrial fibrillation is having a haemorrhagic stroke of the left hemisphere that started at 10pm and with intraventricular extension and progressively raised intracranial pressure."
 print("The virtual patient's context: " + input_text)
-context = """The user will first describe a virtual patient with some medical conditions. Then the user will describe interventions to be applied to the virtual patient.
-As an assistant, after each time the user inputs an intervention, you will simulate and describe the virtual patient's medical conditions after applying that intervention.
-You should focus on the virtual patient's most recent state, as each intervention is applied to the virtual patient after the previous one has been applied.
-You should not make any assumptions about the virtual patient. You should not consider any other potential interventions being applied to the virtual patient.
-Your responds should only contain concise predictions of the virtual patient's medical conditions, which should be numerically accurate.
+context = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time according to the user's inputs. The system will first describe the initial state of the virtual patient.
+
+Afterwards, the user may describe medical interventions to be applied to the virtual patient.
+In this case, you should first predict the changes on virtual patient's health status after applying the given interventions and update the virtual patient accordingly, then you should describe the latest nursing observations of the virtual patient to the user in the following format:
+
+--
+Body temperature (degree Celsius):
+Respirating rate (per minute):
+Heart rate (per minute):
+Pain score (0~10):
+Level of alertness (alert/verbal responsive/pain responsive/unresponsive):
+Blood oxygen saturation (%):
+Blood pressure (mmHg):
+--
+
+The user may also ask questions about the virtual patient or request conducting medical inspections on the virtual patient. In this case, you should accurately and concisely answer the question or describe the results of the given inspections, according to the latest state of the virtual patient.
+
+You should not make any assumptions about the virtual patient, and you only need to provide rough estimates for the virtual patient's nursing observations and medical inspection results.
+You do not need to consider the case of applying any other potential interventions to the virtual patient than the one given by the user.
+Your responses should not contain additional discursive or explanatory text.
+
 """
-messages = [{"role": "system", "content": context}, {"role": "user", "content": input_text}]
+messages = [{"role": "system", "content": context}, {"role": "system", "content": input_text}]
 
-model = AutoModelForCausalLM.from_pretrained(model_name=model_id, gguf_file=filename, max_seq_length=3000, torch_dtype="auto", device_map="auto",
-                                             local_files_only=True,
-                                             cache_dir="/vol/bitbucket/jw2824/cache")
-tokenizer = AutoTokenizer.from_pretrained(model_id)
+# model = AutoModelForCausalLM.from_pretrained(model_id, gguf_file=filename, max_seq_length=3000, torch_dtype="auto", device_map="auto", local_files_only=True, cache_dir="/vol/bitbucket/jw2824/cache")
+# tokenizer = AutoTokenizer.from_pretrained(model_id, gguf_file=filename, local_files_only=True, cache_dir="/vol/bitbucket/jw2824/cache")
 
-# model, tokenizer = FastLanguageModel.from_pretrained(
-#     model_name=model_id,
-#     max_seq_length=3000,  # increase for longer reasoning traces
-#     load_in_4bit=True,
-#     fast_inference=True,
-#     # max_lora_rank=32,  # Larger rank = smarter, but slower
-#     # gpu_memory_utilization=0.6,  # Reduce if out of memory
-#     local_files_only=True,
-#     cache_dir="/vol/bitbucket/jw2824/cache",
-#     gguf_file=filename
-# )
+model, tokenizer = FastLanguageModel.from_pretrained(
+    model_name=model_id,
+    max_seq_length=3000,  # increase for longer reasoning traces
+    load_in_4bit=True,
+    fast_inference=True,
+    max_lora_rank=32,  # Larger rank = smarter, but slower
+    gpu_memory_utilization=0.6,  # Reduce if out of memory
+    local_files_only=True,
+    cache_dir="/vol/bitbucket/jw2824/cache",
+    gguf_file=filename
+)
 
 
 # fine tuning code
@@ -61,7 +74,7 @@ tokenizer = AutoTokenizer.from_pretrained(model_id)
 #     random_state = 3407,
 # )
 
-# FastLanguageModel.for_inference(model)
+FastLanguageModel.for_inference(model)
 
 # maybe customize chat template in Jinja templating language
 # template = tokenizer.chat_template
@@ -78,19 +91,19 @@ def getreply(messages):
 
 
 # append extra messages to allow user interacting with the virtual patient
-print("_______________________________________________________________________________")
 while True:
+    query = input("Input interventions or questions (type EXIT to exit): ")
+    print("_______________________________________________________________________________")
+    if query == "EXIT":
+        break
+    messages.append({"role": "user", "content": query})
     start = time.time()
     reply = getreply(messages)
     print(reply)
-    messages.append({"role": "assistant", "content": reply})  # need to test actual content of this
+    messages.append({"role": "assistant", "content": reply})
     print("_______________________________________________________________________________")
     print("time taken to generate last response (seconds): " + str(time.time() - start))
-    break
-    intervention = input("Input the next intervention to be applied (type EXIT to exit): ")
-    print("_______________________________________________________________________________")
-    if intervention == "EXIT":
-        break
-    messages.append({"role": "user", "content": "The next intervention to be applied is: " + intervention})
-# print(tokenizer.decode(outputs[0], skip_special_tokens=True))
+
+# record log of interaction
+
 dist.destroy_process_group()
