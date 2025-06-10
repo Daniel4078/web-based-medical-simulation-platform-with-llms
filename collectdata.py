@@ -55,16 +55,27 @@ Your responses should not contain additional discursive or explanatory text.
 """
 
 # produce a dataset of finetune data, can find medical records or exisiting virtual patient profiles as starting point
-# opens a pandas file, load initial context, and user's queries
-for input_text, queries in zip(problems, solutions):
-    messages = [{"role": "system", "content": context}, {"role": "system", "content": input_text}]
+
+# data = [("condition1", "query1", "answer1", "query2", "answer2", ...), ("condition2", "query1", "answer1", "query2", "answer2", ..].), ...]
+# table = pd.DataFrame(data)
+#     0               1        2       3        4 ...
+# 0  condition1  query1  answer1  query2  answer2 ...
+# 1  condition2  query1  answer1  query2  answer2 ...
+# ...
+
+data = pd.read_csv("data.csv")
+for row in data.itertuples(index=True, name=None):
+    index = row[0]
+    messages = [{"role": "system", "content": context}, {"role": "system", "content": row[1]}]
     start = time.time()
-    for query in queries:
-        messages.append({"role": "user", "content": query})
+    l = len(row)-2
+    for i in range(l//2):
+        messages.append({"role": "user", "content": row[i*2+2]})
         reply = getreply(messages)
         messages.append({"role": "assistant", "content": reply})
+        data.iat[index, i*2+2] = reply # store reply back to dataframe
     print("time taken to go through current scenario (seconds): " + str(time.time() - start))
-    # store the chain of messages in the database
 
 # save the database
+data.to_csv("data.csv")
 dist.destroy_process_group()
