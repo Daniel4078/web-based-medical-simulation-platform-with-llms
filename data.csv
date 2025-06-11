@@ -1,3 +1,4 @@
-,0,1,2,3,4
-0,condition1,query1,answer1,query2,answer2
-1,condition2,query1,answer1,query2,answer2
+,0,1,2,3,4,5,6
+0,A 69 year old woman with a history of uncontrolled hypertension and anticoagulation for atrial fibrillation is having a haemorrhagic stroke of the left hemisphere that started at 10pm and with intraventricular extension and progressively raised intracranial pressure.,What is the age and sex of the patient?,answer1,Is the patient conscious?,answer2,Let the patient lie in bed for one hour.,answer3
+1,A 67 year old male is having an ST-segment-elevation myocardial infarction (STEMI) that started at 9am.,What is the age and sex of the patient?,answer1,Is the patient conscious?,answer2,Let the patient lie in bed for one hour.,answer3
+2,A 32 year old male is having a major haemorrhage from a stab wound to the left femoral artery at 8pm.,What is the age and sex of the patient?,answer1,Is the patient conscious?,answer2,Let the patient lie in bed for one hour.,answer3
