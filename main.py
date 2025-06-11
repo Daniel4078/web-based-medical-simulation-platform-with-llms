@@ -11,7 +11,7 @@ import time
 # from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import logging
 
-logging.set_verbosity_info(40) # only report errors. INFO 20 for reports error, warnings and basic information.
+logging.set_verbosity_error() # only report errors. INFO 20 for reports error, warnings and basic information.
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
@@ -54,11 +54,11 @@ messages = [{"role": "system", "content": context}, {"role": "system", "content"
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
-    max_seq_length=3000,  # increase for longer reasoning traces
+    max_seq_length=2048,  # increase for longer reasoning traces
     load_in_4bit=True,
     fast_inference=True,
-    max_lora_rank=32,  # Larger rank = smarter, but slower
-    gpu_memory_utilization=0.6,  # Reduce if out of memory
+    # max_lora_rank=32,  # Larger rank = smarter, but slower
+    # gpu_memory_utilization=0.6,  # Reduce if out of memory
     local_files_only=True,
     cache_dir="/vol/bitbucket/jw2824/cache",
     gguf_file=filename

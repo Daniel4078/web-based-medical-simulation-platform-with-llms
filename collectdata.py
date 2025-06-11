@@ -6,19 +6,21 @@ import time
 import pandas as pd
 from transformers.utils import logging
 
-logging.set_verbosity_info(40) # only report errors. INFO 20 for reports error, warnings and basic information.
+logging.set_verbosity_error() # only report errors. INFO 20 for reports error, warnings and basic information.
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
 model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
 filename = None
+datafile = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/data.csv"
+
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
-    max_seq_length=3000,  # increase for longer reasoning traces
+    max_seq_length=2048,  # increase for longer reasoning traces
     load_in_4bit=True,
     fast_inference=True,
-    max_lora_rank=32,  # Larger rank = smarter, but slower
-    gpu_memory_utilization=0.6,  # Reduce if out of memory
+    # max_lora_rank=32,  # Larger rank = smarter, but slower
+    # gpu_memory_utilization=0.6,  # Reduce if out of memory
     local_files_only=True,
     cache_dir="/vol/bitbucket/jw2824/cache",
     gguf_file=filename
@@ -58,12 +60,8 @@ Your responses should not contain additional discursive or explanatory text.
 
 # data = [("condition1", "query1", "answer1", "query2", "answer2", ...), ("condition2", "query1", "answer1", "query2", "answer2", ..].), ...]
 # table = pd.DataFrame(data)
-#     0               1        2       3        4 ...
-# 0  condition1  query1  answer1  query2  answer2 ...
-# 1  condition2  query1  answer1  query2  answer2 ...
-# ...
 
-data = pd.read_csv("data.csv")
+data = pd.read_csv(datafile)
 for row in data.itertuples(index=True, name=None):
     index = row[0]
     messages = [{"role": "system", "content": context}, {"role": "system", "content": row[1]}]
@@ -77,5 +75,5 @@ for row in data.itertuples(index=True, name=None):
     print("time taken to go through current scenario (seconds): " + str(time.time() - start))
 
 # save the database
-data.to_csv("data.csv")
+data.to_csv(datafile, header=False, index=False, index_label=False)
 dist.destroy_process_group()
