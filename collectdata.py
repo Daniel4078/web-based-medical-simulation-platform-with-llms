@@ -37,7 +37,7 @@ def getreply(messages):
 context = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time according to the user's inputs. The system will first describe the initial state of the virtual patient.
 
 Afterwards, the user may describe medical interventions to be applied to the virtual patient.
-In this case, you should first predict the changes on virtual patient's health status after applying the given interventions and update the virtual patient accordingly, then you should describe the latest nursing observations of the virtual patient to the user in the following format:
+In this case, you should first use chain of thoughts to predict the changes on virtual patient's health status after applying the given interventions and update the virtual patient accordingly, then you should describe the latest nursing observations of the virtual patient in your final response to the user in the following format:
 
 --
 Body temperature (degree Celsius):
@@ -53,7 +53,7 @@ The user may also ask questions about the virtual patient or request conducting 
 
 You should not make any assumptions about the virtual patient, and you only need to provide rough estimates for the virtual patient's nursing observations and medical inspection results.
 You do not need to consider the case of applying any other potential interventions to the virtual patient than the one given by the user.
-Your responses should not contain additional discursive or explanatory text.
+Your final responses should not contain additional discursive or explanatory text.
 """
 
 # produce a dataset of finetune data, can find medical records or exisiting virtual patient profiles as starting point
