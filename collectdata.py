@@ -75,5 +75,5 @@ for row in data.itertuples(index=True, name=None):
     print("time taken to go through current scenario (seconds): " + str(time.time() - start))
 
 # save the database
-data.to_csv(datafile, header=False, index=False, index_label=False)
+data.to_csv(datafile, index=False, index_label=False)
 dist.destroy_process_group()
