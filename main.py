@@ -11,12 +11,12 @@ import time
 # from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import logging
 
-logging.set_verbosity_error() # only report errors. INFO 20 for reports error, warnings and basic information.
+logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
 
-model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork" # this one think in multiple steps with formatted contents, it thinks very long for higher math accuracy, slow 400 sec for first response
+model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"  # this one think in multiple steps with formatted contents, it thinks very long for higher math accuracy, slow 400 sec for first response
 # it repeats the context in its thinking part a lot, and its final response always formatted like answering a question as a side effect
 filename = None
 # model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkyworkGGUF"  # should be faster, but can not be runned with just transformer (killed due to unknown reason) or unsloth library (AttributeError: module 'transformers.models.bit.modeling_bit' has no attribute 'Linear')
@@ -65,7 +65,6 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     gguf_file=filename
 )
 
-
 # fine tuning code
 # model = FastLanguageModel.get_peft_model(
 #     model,
@@ -80,6 +79,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
 # )
 
 FastLanguageModel.for_inference(model)
+
 
 # maybe customize chat template in Jinja templating language
 # template = tokenizer.chat_template

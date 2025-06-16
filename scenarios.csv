@@ -1,0 +1,16 @@
+Scenario,Type,Initial Rhythm/Condition,Key Learning Points
+VF Cardiac Arrest,Arrest (shockable),Ventricular Fibrillation,"Defibrillation timing, drug protocol, high-quality CPR"
+Pulseless VT Arrest,Arrest (shockable),Pulseless Ventricular Tachycardia,Same as VF — leadership under time pressure
+PEA due to Hypovolaemia,Arrest (non-shockable),PEA,"Reversible causes (4 Hs & 4 Ts), fluid resuscitation"
+Asystole Cardiac Arrest,Arrest (non-shockable),Asystole,"Team communication, correct drug timing, decision to terminate"
+ROSC after VF,Post-arrest,ROSC following VF,"Post-ROSC care: airway, O₂, fluids, ICU referral, ECG interpretation"
+Tachycardia with Chest Pain,Peri-arrest,SVT/VT (with pulse),"Cardioversion vs vagal, adenosine, recognise unstable patient"
+Bradycardia with Hypotension,Peri-arrest,Sinus brady/heart block,"Atropine, pacing, monitor for deterioration"
+Anaphylaxis with Hypotension,Peri-arrest,Severe allergic reaction,"IM adrenaline, ABCDE, oxygen, fluid challenge"
+Sepsis and Altered Mental State,Peri-arrest,Sepsis-induced hypotension,"ABCDE, fluid bolus, antibiotics, escalation
+Hyperkalaemia with Broad QRS,Peri-arrest,ECG with tall T-waves/broad QRS,"Calcium gluconate, insulin/glucose, call ICU early"
+Drug Overdose (e.g. opioids),Arrest/Peri-arrest,PEA or respiratory arrest,"Naloxone, airway protection, slow reversal"
+Asthma Arrest,Arrest,PEA or asystole,"Recognise tension pneumothorax, assist ventilation, bronchodilators"
+Post-surgery PE with Arrest,Arrest (PEA),PEA,"Suspected massive PE, early thrombolysis if indicated"
+Cardiac Tamponade,Peri-arrest,PEA or hypotension,"Recognise via signs, ultrasound if available, prepare for pericardiocentesis"
+Airway Obstruction (e.g. choking),Arrest/Peri-arrest,"Hypoxia, bradycardia/asystole","Prompt airway opening, BVM, potential intubation"
