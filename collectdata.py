@@ -212,12 +212,12 @@ Your responses should not contain extra discursive or explanatory text.
 
 data = pd.read_csv(datafile)
 start = 0
-end = 10
+end = 1
 for row in data.itertuples(index=True, name=None):
     index = row[0]
     if index < start:
         continue
-    elif index > end:
+    elif index >= end:
         break
     t = time.time()
     l = len(row) - 3

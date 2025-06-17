@@ -3,6 +3,7 @@ import torch
 import torch.distributed as dist
 import os
 import time
+import re
 from transformers.utils import logging
 
 logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
@@ -36,13 +37,13 @@ def getreply(messages):
 
 # generate initial state that correspond to a classic advanced life support course virtual patient
 context = """As an educational assistant, you will design the initial state of a random realistic virtual patient to be used for teaching Advanced Life Support according to the user's input.
-The user will describe the following requirements that your virtual patient should strictly adhere to: 
-1. The nature of the main problem the virtual patient suffers from.
-2. The general type of medical scenario the virtual patient represents.
-3. The overall initial rhythms and conditions the virtual patient is in.
-4. The key knowledge points that the virtual patient will help students to practice and learn.
+The user will describe the requirements that your virtual patient should strictly adhere to in the format below:
+1. The nature of the main problem the virtual patient suffers from: 
+2. The general type of medical scenario the virtual patient represents:
+3. The overall initial rhythms and conditions the virtual patient is in:
+4. The key knowledge points that the virtual patient will help students to practice and learn:
 
-You should describe the initial state of the virtual patient you generated in the following format:
+You should then output the initial state of the virtual patient you generated in the following format:
 <state>
     State number:
     Time passed for the virtual patient since first state (Day/Hour/Minute):
@@ -75,27 +76,59 @@ You should describe the initial state of the virtual patient you generated in th
     </current-observations>
 </state>
 
-While you should ensure the virtual patient correctly represent the medical scenario describe by the user and possess the  
+While you should ensure the virtual patient correctly represent the medical scenario describe by the user, 
+you should fill in other entries (except "<medical-treatments-in-effect>" and "<test-results>" part, you should leave them empty) in the state unspecified by the requirements with realistic details,
+so the whole state represent a virtual patient that is likely to exist in real life and without controdictions.
 """
 # generate relevant questions and list of actions per scenario to test if the virtual patient react correctly
-extra = """
-Based on the information 
+extra = """Based on the initial state of the virtual patient you generated before and the medical scenario described by the user for teaching and training Advanced Life Support,
+you should then generate a list of three sensible prompts that are likely for a medical student to make when interacting with the virtual patient.
+
+Each prompt you produce should be in one of the following categories:
+1. A description of some medical interventions to be applied to the virtual patient with a certain amount of time that passes for the virtual patient. 
+2. A general question regarding the virtual patient's current physiological and medical details.
+3. A request of conducting certain medical inspections or tests on the virtual patient.
+
+You should output the three prompts you generated in the following format:
+<prompt1>XXX</prompt1>
+<prompt2>XXX</prompt2>
+<prompt3>XXX</prompt3>
 """
 scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/scenarios.csv")
-datafile = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv"
-for row in data.itertuples(index=True, name=None):
+tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
+start = 0
+end = 4
+for row in scenes.itertuples(index=True, name=None):
     index = row[0]
+    if index < start:
+        continue
+    elif index >= end:
+        break
     messages = [{"role": "system", "content": context}]
     start = time.time()
-    l = len(row) - 2
-    for i in range(l // 2):
-        messages.append({"role": "user", "content": row[i * 2 + 2]})
+    p = ("1. The nature of the main problem the virtual patient suffers from: " + row[1] +
+         "\n2. The general type of medical scenario the virtual patient represents:" + row[2] +
+         "\n3. The overall initial rhythms and conditions the virtual patient is in:" + row[3] +
+         "\n4. The key knowledge points that the virtual patient will help students to practice and learn:" + row[4])
+    messages.append({"role": "user", "content": p})
+    reply = getreply(messages)
+    messages.append({"role": "assistant", "content": reply}, {"role": "system", "content": extra})
+    s = re.search(r"<state>.+?<\/state>", reply)
+    if s is not None:
+        tests.iat[index, 0] = s.group()  # store state to dataframe
         reply = getreply(messages)
-        messages.append({"role": "assistant", "content": reply})
-        data.iat[index, i * 2 + 2] = reply  # store reply back to dataframe
+        q = re.search(r"<prompts1>(.+?)<\/prompts1>", reply)
+        tests.iat[index, 2] = q.group(1) if q is not None else "formatted response not found"
+        q = re.search(r"<prompts2>(.+?)<\/prompts2>", reply)
+        tests.iat[index, 4] = q.group(1) if q is not None else "formatted response not found"
+        q = re.search(r"<prompts3>(.+?)<\/prompts3>", reply)
+        tests.iat[index, 5] = q.group(1) if q is not None else "formatted response not found"  # store queries to dataframe
+    else:
+        tests.iat[index, 0] = "No formatted state is generated"
     print("time taken to go through " + str(index) + " scenario (seconds): " + str(time.time() - start))
 
 # save the database
-data.to_csv(datafile, index=False, index_label=False)
+tests.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False,
+             index_label=False)
 
 dist.destroy_process_group()
