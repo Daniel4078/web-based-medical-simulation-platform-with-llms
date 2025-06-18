@@ -13,7 +13,7 @@ os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
 model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
 filename = None
-datafile = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/data.csv"
+datafile = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv"
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
@@ -38,7 +38,7 @@ def getreply(messages):
     return reply
 
 def getnewstate(reply):
-    s = re.search(r"(<new-state>\n)(<state>.+?<\/state>)", reply)
+    s = re.search(r"(<new-state>\n)(<state>[\S\s]+?<\/state>)", reply)
     return s.group(2)
 
 
@@ -227,7 +227,7 @@ for row in data.itertuples(index=True, name=None):
                     {"role": "user", "content": row[i * 2 + 3]}]
         reply = getreply(messages)  # first interpret
         data.iat[index, i * 2 + 3] = reply  # store reply back to dataframe
-        if re.search(r"<suggestion>.+?<\/suggestion>", reply) is not None:
+        if re.search(r"<suggestion>[\S\s]+?<\/suggestion>", reply) is not None:
             continue # interpreter think input is not sensible
         elif re.search(r"<1>", reply) is not None:
             messages = [{"role": "system", "content": stepper}, {"role": "system", "content": "\n".join(state)},
@@ -242,7 +242,7 @@ for row in data.itertuples(index=True, name=None):
         else:
             continue # interpreter somehow does not give any conclusion
     data.iat[index, 1] = "\n".join(state)  # store reply back to dataframe
-    print("time taken to go through " + str(index) + " scenario (seconds): " + str(time.time() - start))
+    print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - start))
 
 # save the database
 data.to_csv(datafile, index=False, index_label=False)

@@ -1,5 +1,34 @@
 inistate,allstates,query1,answer1,query2,answer2,query3,answer3
-test,test,test,test,test,test,test,test
-test,test,test,test,test,test,test,test
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0 hours
+    <fixed detail>
+        Age: 35
+        Gender: Male
+        Ethnicity: Caucasian
+        Medical diagnosis: Ventricular Fibrillation
+    </fixed-detail>
+    Symptoms: The patient is unconscious and not breathing.
+    Signs: No pulse, no breathing, and the heart is in ventricular fibrillation.
+    <test-results>
+        * ECG showing ventricular fibrillation
+        * Blood gas analysis indicating acidosis
+        * Troponin level elevated
+    </test-results>
+    <medical-treatments-in-effect>
+        * Defibrillation
+        * High-quality CPR
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 37.0
+        Respiratory rate (per minute): 0
+        Heart rate (per minute): 0
+        Pain score (0~10): N/A
+        Level of alertness: Unresponsive
+        Blood oxygen saturation (%): 80
+        Blood pressure (mmHg): N/A
+    </current-observations>
+</state>",test,formatted response not found,test,formatted response not found,test,formatted response not found,test
+No formatted state is generated,test,test,test,test,test,test,test
 test,test,test,test,test,test,test,test
 test,test,test,test,test,test,test,test
