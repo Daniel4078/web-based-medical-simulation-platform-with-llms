@@ -1,0 +1,114 @@
+inistate,allstates,query1,answer1,query2,answer2,query3,answer3
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0 hours
+    <fixed detail>
+        Age: 35
+        Gender: Male
+        Ethnicity: Caucasian
+        Medical diagnosis: Hypertension
+    </fixed-detail>
+    Symptoms: The patient is in ventricular fibrillation, with a lack of pulse and consciousness. They are experiencing a sudden cardiac event.
+    Signs: No pulse, no breathing, no responsiveness. The patient's body is cold to the touch, and their skin is clammy.
+    <test-results>
+        * ECG showing ventricular fibrillation
+    </test-results>
+    <medical-treatments-in-effect>
+        * High-quality CPR
+        * Defibrillation
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 36.5°C
+        Respiratory rate (per minute): 0
+        Heart rate (per minute): 0
+        Pain score (0~10): 8
+        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): Unresponsive
+        Blood oxygen saturation (%): 80%
+        Blood pressure (mmHg): 0/0
+    </current-observations>
+</state>",test,formatted response not found,test,formatted response not found,test,formatted response not found,test
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 5 minutes
+    <fixed detail>
+        Age: 45
+        Gender: Male
+        Ethnicity: Caucasian
+        Medical diagnosis: Myocardial Infarction
+    </fixed-detail>
+    Symptoms: The patient is unconscious and experiencing chest pain. They may also be confused or agitated.
+    Signs: The patient is in a fast, chaotic rhythm of Pulseless Ventricular Tachycardia, with no palpable pulse.
+    <test-results>
+        * Elevated troponin level
+        * ST-segment changes on ECG
+    </test-results>
+    <medical-treatments-in-effect>
+        * CPR in progress
+        * Defibrillation preparation
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 37.0
+        Respiratory rate (per minute): 20
+        Heart rate (per minute): 300
+        Pain score (0~10): 8
+        Level of alertness: Unresponsive
+        Blood oxygen saturation (%): 80
+        Blood pressure (mmHg): Not measurable
+    </current-observations>
+</state>",test,"What is the current rhythm of the virtual patient, and what interventions are being applied at this time?",test,"How long has the virtual patient been in cardiac arrest, and what is the appropriate treatment protocol for this duration?",test,"What are the current vital signs and symptoms of the virtual patient, and are there any changes that have occurred since the arrest began?",test
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0 hours
+    <fixed detail>
+        Age: 35
+        Gender: Male
+        Ethnicity: Caucasian
+        Medical diagnosis: PEA due to Hypovolaemia
+    </fixed-detail>
+    Symptoms: The patient is unresponsive and has weak pulses. He is showing signs of low blood pressure and decreased heart rate.
+    Signs: Low blood pressure, weak pulses, decreased heart rate.
+    <test-results>
+        * Blood gas analysis pending
+        * Electrolyte levels pending
+    </test-results>
+    <medical-treatments-in-effect>
+        * IV line with normal saline for fluid resuscitation
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 36.5°C
+        Respiratory rate (per minute): 20
+        Heart rate (per minute): 40
+        Pain score (0~10): 0
+        Level of alertness: Unresponsive
+        Blood oxygen saturation (%): 80%
+        Blood pressure (mmHg): 80/40
+    </current-observations>
+</state>",test,"What interventions should we start with for this patient in PEA due to hypovolaemia, and how long should we wait before reassessing the patient's condition?",test,"What are the other reversible causes we should consider, and how do we check for them, such as tension pneumothorax or toxins?",test,"How do we know if the fluids are working, and what are the signs of improvement or deterioration in the patient's condition?",test
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0 hours
+    <fixed detail>
+        Age: 72
+        Gender: Female
+        Ethnicity: Caucasian
+        Medical diagnosis: Coronary artery disease
+    </fixed-detail>
+    Symptoms: The patient is unconscious and unresponsive. They have no pulse or blood pressure, and their skin is cool and clammy. They are not breathing well.
+    Signs: The patient's pupils are constricted, and there are no other notable signs.
+    <test-results>
+        * ECG showing asystole
+    </test-results>
+    <medical-treatments-in-effect>
+        * CPR in progress
+        * Epinephrine administered
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 36.5
+        Respiratory rate (per minute): 8
+        Heart rate (per minute): 0
+        Pain score (0~10): 0
+        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): Unresponsive
+        Blood oxygen saturation (%): 80
+        Blood pressure (mmHg): Not measurable
+    </current-observations>
+</state>",test,What is the status of the epinephrine administration and how is the patient responding?,test,What is the current heart rate and blood pressure of the patient?,test,Is there a rhythm check available to see if the patient's condition has changed since the last intervention?,test

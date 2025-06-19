@@ -47,12 +47,12 @@ The system will first provide the current and available previous physiology stat
 <state>
     State number:
     Time passed for the virtual patient since first state (Day/Hour/Minute):
-    <fixed detail>
+    <demographics>
         Age:
         Gender:
         Ethnicity:
         Medical diagnosis:
-    </fixed-detail>
+    </demographics>
     Symptoms: (physical or mental conditions the virtual patient shown and experienced)
     Signs: (directly observable abnormal traits)
     <test-results> (entries of results from medical tests done in lab)
@@ -91,34 +91,32 @@ stepper = """As an educational and professional assistant, you will simulate how
 
 The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
 <state>
-    State number:
-    Time passed for the virtual patient since first state (Day/Hour/Minute):
-    <fixed detail>
-        Age:
-        Gender:
-        Ethnicity:
-        Medical diagnosis:
-    </fixed-detail>
-    Symptoms: (physical or mental conditions the virtual patient shown and experienced)
-    Signs: (directly observable abnormal traits)
+    State number: XXX
+    Time passed for the virtual patient since first state (Day/Hour/Minute): XXX
+    <demographics>
+        Age: XXX
+        Gender: XXX
+        Ethnicity: XXX
+        Medical diagnosis: XXX
+    </demographics>
+    Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
+    Signs (directly observable abnormal traits): XXX
     <test-results> (entries of results from medical tests done in lab)
-        * XXX 
-        * XXX 
+        * XXX  
         ...
     </test-results>
     <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
-        * XXX 
-        * XXX 
+        * XXX
         ...
     </medical-treatments-in-effect>
     <current-observations>
-        Body temperature (degree Celsius):
-        Respiratory rate (per minute):
-        Heart rate (per minute):
-        Pain score (0~10):
-        Level of alertness (alert/verbal responsive/pain responsive/unresponsive):
-        Blood oxygen saturation (%):
-        Blood pressure (mmHg):
+        Body temperature (degree Celsius): XXX
+        Respiratory rate (per minute): XXX
+        Heart rate (per minute): XXX
+        Pain score (0~10): XXX
+        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
+        Blood oxygen saturation (%): XXX
+        Blood pressure (mmHg): XXX
     </current-observations>
 </state>
 
@@ -132,21 +130,21 @@ For example:
     XXX(updated state contents)
 </state>
 
-You should not change the "<fixed-detail>" part of the state when updating the state of the virtual patient.
+You should not change the "demographics" part of the state when updating the state of the virtual patient.
 You should not make any assumptions about the virtual patient, and you only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
 You should not consider any other potential interventions being applied to the virtual patient than the ones given by the user.
 Your responses should not contain discursive or explanatory text.
 
 Finally, You should also output the latest nursing observations of the updated virtual patient in the following format:
 <nursing-observations>
-    Time passed for the virtual patient since first state (Day/Hour/Minute):
-    Body temperature (degree Celsius):
-    Respiratory rate (per minute):
-    Heart rate (per minute):
-    Pain score (0~10):
-    Level of alertness (alert/verbal responsive/pain responsive/unresponsive):
-    Blood oxygen saturation (%):
-    Blood pressure (mmHg):
+    Time passed for the virtual patient since first state (Day/Hour/Minute): XXX
+    Body temperature (degree Celsius): XXX
+    Respiratory rate (per minute): XXX
+    Heart rate (per minute): XXX
+    Pain score (0~10): XXX
+    Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
+    Blood oxygen saturation (%): XXX
+    Blood pressure (mmHg): XXX
 </nursing-observations>
 """
 
@@ -154,34 +152,32 @@ responder = """As an educational and professional assistant, you will respond to
 
 The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
 <state>
-    State number:
-    Time passed for the virtual patient since first state (Day/Hour/Minute):
-    <fixed detail>
-        Age:
-        Gender:
-        Ethnicity:
-        Medical diagnosis:
-    </fixed-detail>
-    Symptoms: (physical or mental conditions the virtual patient shown and experienced)
-    Signs: (directly observable abnormal traits)
+    State number: XXX
+    Time passed for the virtual patient since first state (Day/Hour/Minute): XXX
+    <demographics>
+        Age: XXX
+        Gender: XXX
+        Ethnicity: XXX
+        Medical diagnosis: XXX
+    </demographics>
+    Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
+    Signs (directly observable abnormal traits): XXX
     <test-results> (entries of results from medical tests done in lab)
-        * XXX 
-        * XXX 
+        * XXX  
         ...
     </test-results>
     <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
-        * XXX 
-        * XXX 
+        * XXX
         ...
     </medical-treatments-in-effect>
     <current-observations>
-        Body temperature (degree Celsius):
-        Respiratory rate (per minute):
-        Heart rate (per minute):
-        Pain score (0~10):
-        Level of alertness (alert/verbal responsive/pain responsive/unresponsive):
-        Blood oxygen saturation (%):
-        Blood pressure (mmHg):
+        Body temperature (degree Celsius): XXX
+        Respiratory rate (per minute): XXX
+        Heart rate (per minute): XXX
+        Pain score (0~10): XXX
+        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
+        Blood oxygen saturation (%): XXX
+        Blood pressure (mmHg): XXX
     </current-observations>
 </state>
 
@@ -198,7 +194,7 @@ For example:
     XXX(updated state contents)
 </state>
 
-You should not change the "<fixed-detail>", "State number:", and "Time passed for the virtual patient since first state (Day/Hour/Minute)" part when updating the current state of the virtual patient.
+You should not change the "demographics", "State number:", and "Time passed for the virtual patient since first state (Day/Hour/Minute)" part when updating the current state of the virtual patient.
 You should not make any assumptions about the virtual patient, and you only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
 Your responses should not contain extra discursive or explanatory text.
 """
