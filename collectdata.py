@@ -56,13 +56,13 @@ The system will first provide the current and available previous physiology stat
     Symptoms: (physical or mental conditions the virtual patient shown and experienced)
     Signs: (directly observable abnormal traits)
     <test-results> (entries of results from medical tests done in lab)
-        * XXX 
-        * XXX 
+        * XXX
+        * XXX
         ...
     </test-results>
     <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
-        * XXX 
-        * XXX 
+        * XXX
+        * XXX
         ...
     </medical-treatments-in-effect>
     <current-observations>
@@ -102,10 +102,12 @@ The system will first provide the current and available previous physiology stat
     Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
     Signs (directly observable abnormal traits): XXX
     <test-results> (entries of results from medical tests done in lab)
-        * XXX  
+        * XXX
+        * XXX
         ...
     </test-results>
     <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
+        * XXX
         * XXX
         ...
     </medical-treatments-in-effect>
@@ -127,7 +129,7 @@ then generate the new physiology state of the virtual patient with all influence
 For example:
 <new-state>
 <state>
-    XXX(updated state contents)
+    XXX (updated state contents)
 </state>
 
 You should not change the "demographics" part of the state when updating the state of the virtual patient.
@@ -163,10 +165,12 @@ The system will first provide the current and available previous physiology stat
     Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
     Signs (directly observable abnormal traits): XXX
     <test-results> (entries of results from medical tests done in lab)
-        * XXX  
+        * XXX
+        * XXX
         ...
     </test-results>
     <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
+        * XXX
         * XXX
         ...
     </medical-treatments-in-effect>
@@ -208,7 +212,7 @@ Your responses should not contain extra discursive or explanatory text.
 
 data = pd.read_csv(datafile)
 start = 0
-end = 1
+end = 4
 for row in data.itertuples(index=True, name=None):
     index = row[0]
     if index < start:

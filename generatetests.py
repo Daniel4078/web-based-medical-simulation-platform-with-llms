@@ -58,10 +58,12 @@ You should then output the initial state of the virtual patient you generated in
     Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
     Signs (directly observable abnormal traits): XXX
     <test-results> (entries of results from medical tests done in lab)
-        * XXX  
+        * XXX
+        * XXX
         ...
     </test-results>
     <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
+        * XXX
         * XXX
         ...
     </medical-treatments-in-effect>

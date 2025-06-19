@@ -1,0 +1,119 @@
+inistate,allstates,query1,answer1,query2,answer2,query3,answer3
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0 hours
+    <demographics>
+        Age: 45
+        Gender: Male
+        Ethnicity: Caucasian
+        Medical diagnosis: Hypertension
+    </demographics>
+    Symptoms (physical or mental conditions the virtual patient shown and experienced): Chest pain, shortness of breath
+    Signs (directly observable abnormal traits): Pale skin, dilated pupils, no spontaneous breathing
+    <test-results>
+        * ECG: Ventricular Fibrillation
+        * Blood pressure: 0 mmHg
+        * Blood oxygen saturation: 0%
+    </test-results>
+    <medical-treatments-in-effect>
+        * Defibrillation
+        * CPR
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 37.0
+        Respiratory rate (per minute): 0
+        Heart rate (per minute): 0
+        Pain score (0~10): 8
+        Level of alertness: Unresponsive
+        Blood oxygen saturation (%): 0
+        Blood pressure (mmHg): 0
+    </current-observations>
+</state>",test,"Apply defibrillation immediately and continue with 5 cycles of 360 milliseconds each. Then, start CPR with 15 compressions followed by 2 breaths. Repeat this cycle until the patient is responsive or a second shock is required. Time passed: 5 minutes",test,"What is the current heart rate, blood pressure, and oxygen saturation of the patient?",test,Perform a rapid ECG check and a blood gas analysis to determine the cause of the cardiac arrest and the effectiveness of the treatments applied.,test
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0 hours
+    <demographics>
+        Age: 45
+        Gender: Male
+        Ethnicity: Caucasian
+        Medical diagnosis: Pulseless Ventricular Tachycardia
+    </demographics>
+    Symptoms (physical or mental conditions the virtual patient shown and experienced): Shortness of breath, chest pain, dizziness
+    Signs (directly observable abnormal traits): Rapid heart rate, no pulse, blue discoloration of the skin
+    <test-results>
+        * ECG: Pulseless VT
+        * Blood tests: Normal electrolytes, normal blood sugar
+    </test-results>
+    <medical-treatments-in-effect>
+        * Defibrillation
+        * Administering epinephrine
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 37.2
+        Respiratory rate (per minute): 12
+        Heart rate (per minute): 300
+        Pain score (0~10): 7
+        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): Unresponsive
+        Blood oxygen saturation (%): 85
+        Blood pressure (mmHg): 0
+    </current-observations>
+</state>",test,Administer epinephrine 5 mg IV and perform defibrillation immediately,test,What is the current heart rate and blood pressure of the patient?,test,Can you perform a rapid ECG and blood gas analysis to check the patient's condition?,test
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0 hours
+    <demographics>
+        Age: 35
+        Gender: Male
+        Ethnicity: Asian
+        Medical diagnosis: Hypovolaemia
+    </demographics>
+    Symptoms (physical or mental conditions the virtual patient shown and experienced): Confusion, dizziness, shortness of breath
+    Signs (directly observable abnormal traits): Pale skin, cold extremities, rapid but weak pulse
+    <test-results>
+        * Blood pressure: 70/40 mmHg
+        * Heart rate: 100 bpm
+        * Respiratory rate: 20 breaths/min
+        * Blood oxygen saturation: 92%
+    </test-results>
+    <medical-treatments-in-effect>
+        * IV fluid resuscitation
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 36.5
+        Respiratory rate (per minute): 20
+        Heart rate (per minute): 100
+        Pain score (0~10): 0
+        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): Confused
+        Blood oxygen saturation (%): 92
+        Blood pressure (mmHg): 70/40
+    </current-observations>
+</state>",test,Administer 500 ml of IV fluid resuscitation and monitor the patient for 10 minutes,test,"What is the current blood pressure, heart rate, and respiratory rate of the patient?",test,Conduct a blood oxygen saturation test and a blood pressure reading,test
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0 hours
+    <demographics>
+        Age: 45
+        Gender: Male
+        Ethnicity: Caucasian
+        Medical diagnosis: Hypertension
+    </demographics>
+    Symptoms (physical or mental conditions the virtual patient shown and experienced): Chest pain, shortness of breath
+    Signs (directly observable abnormal traits): Pale skin, cold extremities
+    <test-results>
+        * Electrocardiogram (ECG): Asystole
+        * Blood pressure: 180/120 mmHg
+        * Blood glucose: 120 mg/dL
+    </test-results>
+    <medical-treatments-in-effect>
+        * Epinephrine
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 37.0
+        Respiratory rate (per minute): 12
+        Heart rate (per minute): 0
+        Pain score (0~10): 8
+        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): Unresponsive
+        Blood oxygen saturation (%): 95
+        Blood pressure (mmHg): 180/120
+    </current-observations>
+</state>",test,Administer epinephrine 1 mg IV and repeat every 5 minutes. Monitor the patient's response and adjust the treatment as necessary.,test,"What is the current heart rate, blood pressure, and oxygen saturation of the patient?",test,Perform a rapid chest X-ray to check for any signs of tension pneumothorax or other complications.,test
