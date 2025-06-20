@@ -1,0 +1,116 @@
+inistate,allstates,query1,answer1,query2,answer2,query3,answer3
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0/0/0
+    <demographics>
+        Age: 45
+        Gender: Male
+        Ethnicity: Caucasian
+        Medical diagnosis: Hypertrophic Cardiomyopathy
+    </demographics>
+    Symptoms (physical or mental conditions the virtual patient shown and experienced): The patient is unresponsive and in ventricular fibrillation. They are not breathing effectively on their own, and their skin is cool and clammy.
+    Signs (directly observable abnormal traits): The patient's heart rhythm is chaotic, and they are in a state of cardiac arrest.
+    <test-results>
+        * ECG: Ventricular Fibrillation
+        * Troponin levels: Elevated
+    </test-results>
+    <medical-treatments-in-effect>
+        * Defibrillation
+        * Administration of Epinephrine
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 36.5
+        Respiratory rate (per minute): 10
+        Heart rate (per minute): 300
+        Pain score (0~10): 8
+        Level of alertness: Unresponsive
+        Blood oxygen saturation (%): 80
+        Blood pressure (mmHg): 80/40
+    </current-observations>
+</state>",test,Perform another round of defibrillation in the next 2 minutes to try and restore the patient's heart rhythm.,test,"What is the patient's current heart rate and blood pressure, and are they still unresponsive?",test,Conduct an ECG to confirm the ventricular fibrillation and check if the defibrillation was successful.,test
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0/0/0
+    <demographics>
+        Age: 45
+        Gender: Male
+        Ethnicity: Caucasian
+        Medical diagnosis: Coronary artery disease with a history of myocardial infarction
+    </demographics>
+    Symptoms (physical or mental conditions the virtual patient shown and experienced): Unconsciousness, chest pain
+    Signs (directly observable abnormal traits): Pulseless Ventricular Tachycardia on ECG
+    <test-results>
+        * Elevated troponin level
+        * ST-segment changes on ECG
+    </test-results>
+    <medical-treatments-in-effect>
+        * CPR in progress
+        * epinephrine administered
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 36.5
+        Respiratory rate (per minute): 20
+        Heart rate (per minute): 220
+        Pain score (0~10): 8
+        Level of alertness: Unresponsive
+        Blood oxygen saturation (%): 80
+        Blood pressure (mmHg): 80/40
+    </current-observations>
+</state>",test,Perform high-quality CPR and be ready to defibrillate the patient at 0/0/0.,test,"What is the patient's current heart rate, blood pressure, and level of alertness?",test,Should we run an ECG to check for any specific patterns or abnormalities that could help us understand the underlying cause of the VT?,test
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0/0/0
+    <demographics>
+        Age: 35
+        Gender: Male
+        Ethnicity: Caucasian
+        Medical diagnosis: Hypovolaemia
+    </demographics>
+    Symptoms (physical or mental conditions the virtual patient shown and experienced): The patient is unresponsive and has a history of significant blood loss due to a traumatic injury.
+    Signs (directly observable abnormal traits): The patient's skin is cool and clammy, and their blood pressure is low.
+    <test-results>
+        * Blood gas analysis: pH 7.35, PaO2 80 mmHg, PaCO2 40 mmHg
+        * Electrolyte levels: Sodium 130 mEq/L, Potassium 4.5 mEq/L
+    </test-results>
+    <medical-treatments-in-effect>
+        * IV fluid resuscitation with normal saline
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 36.5°C
+        Respiratory rate (per minute): 20
+        Heart rate (per minute): 60
+        Pain score (0~10): 8
+        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): Unresponsive
+        Blood oxygen saturation (%): 88%
+        Blood pressure (mmHg): 80/50
+    </current-observations>
+</state>",test,Administer IV fluid resuscitation with normal saline and monitor the patient's response for 10 minutes.,test,"Check the patient's current vital signs, including blood pressure, heart rate, and blood oxygen saturation, and observe any changes in their symptoms.",test,Request a blood gas analysis and electrolyte levels to be checked to assess the patient's condition and guide further treatment.,test
+"<state>
+    State number: 1
+    Time passed for the virtual patient since first state (Day/Hour/Minute): 0/00/00
+    <demographics>
+        Age: 52
+        Gender: Male
+        Ethnicity: Caucasian
+        Medical diagnosis: Hypertension
+    </demographics>
+    Symptoms (physical or mental conditions the virtual patient shown and experienced): Unresponsive, no pulse, cool to the touch
+    Signs (directly observable abnormal traits): Asystole on ECG, no respiratory effort
+    <test-results>
+        * Elevated troponin levels, indicating heart damage
+    </test-results>
+    <medical-treatments-in-effect>
+        * CPR in progress
+        * defibrillation attempted
+        * epinephrine administered
+    </medical-treatments-in-effect>
+    <current-observations>
+        Body temperature (degree Celsius): 36.5
+        Respiratory rate (per minute): 0
+        Heart rate (per minute): 0
+        Pain score (0~10): N/A
+        Level of alertness: Unresponsive
+        Blood oxygen saturation (%): 80
+        Blood pressure (mmHg): 90/60
+    </current-observations>
+</state>",test,Start CPR immediately and use the defibrillator to try and restore a rhythm.,test,"What is the patient's age, medical history, and any medications they are taking?",test,"Order an ECG to confirm the asystole and check for any other abnormalities, and consider blood tests to rule out underlying issues like electrolyte imbalances.",test
