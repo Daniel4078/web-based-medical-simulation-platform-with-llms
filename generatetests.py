@@ -30,7 +30,7 @@ FastLanguageModel.for_inference(model)
 
 def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
-        model.device)
+        model.device, dtype=torch.bfloat16)
     prompt_length = inputs.shape[-1]
     outputs = model.generate(input_ids=inputs, max_new_tokens=3000)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
@@ -56,22 +56,19 @@ You should then output the initial state of the virtual patient you generated in
         Medical diagnosis: XXX
     </demographics>
     Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
-    Signs (directly observable abnormal traits): XXX
+    Traits (directly observable abnormalities): XXX
     <test-results> (entries of results from medical tests done in lab)
         * XXX
         * XXX
         ...
     </test-results>
     <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
-        * XXX
-        * XXX
-        ...
     </medical-treatments-in-effect>
     <current-observations>
         Body temperature (degree Celsius): XXX
         Respiratory rate (per minute): XXX
         Heart rate (per minute): XXX
-        Pain score (0~10): XXX
+        Pain score (from 0 to 10): XXX
         Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
         Blood oxygen saturation (%): XXX
         Blood pressure (mmHg): XXX
@@ -98,6 +95,29 @@ You should output that as: <q3>XXX</q3>
 
 No detailed explaination or code should be outputted!
 """
+
+# warshanks/medgemma-4b-it
+# try out unsloth/medgemma-4b-it and unsloth/medgemma-27b-text-it
+from gradio_client import Client
+
+def medgemma4bBAPI(prompt): # only 1 system prompt, need to
+    client = Client("warshanks/medgemma-4b-it")
+    result = client.predict(
+        message={"text":prompt},
+        param_2=context,
+        param_3=2048,
+        api_name="/chat"
+    )
+    return result
+
+def medgemma27B(prompt):
+    inputs = tokenizer.apply_chat_template(prompt, tokenize=True, add_generation_prompt=True, return_dict=True, return_tensors="pt").to(
+    model.device)
+    prompt_length = inputs.shape[-1]
+    outputs = model.generate(input_ids=inputs, max_new_tokens=3000)
+    reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
+    return reply
+
 scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/scenarios.csv")
 tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
 start = 0

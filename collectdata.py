@@ -17,7 +17,7 @@ datafile = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platfo
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
-    max_seq_length=1024,  # increase for longer reasoning traces
+    max_seq_length=2048,  # increase for longer reasoning traces
     load_in_4bit=True,
     fast_inference=True,
     # max_lora_rank=32,  # Larger rank = smarter, but slower
@@ -38,41 +38,40 @@ def getreply(messages):
     return reply
 
 def getnewstate(reply):
-    s = re.search(r"(<new-state>\n)(<state>[\S\s]+?<\/state>)", reply)
-    return s.group(2)
+    print(reply)
+    s = re.search(r"<state>[\S\s]+?<\/state>", reply)
+    return s.group() if s is not None else "no new state"
 
 
 interpreter = """As an assistant, you will try to interpret the user's input in the context of interacting with a virtual patient.
 The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
 <state>
-    State number:
-    Time passed for the virtual patient since first state (Day/Hour/Minute):
+    State number: XXX
+    Time passed for the virtual patient since first state (Day/Hour/Minute): XXX
     <demographics>
-        Age:
-        Gender:
-        Ethnicity:
-        Medical diagnosis:
+        Age: XXX
+        Gender: XXX
+        Ethnicity: XXX
+        Medical diagnosis: XXX
     </demographics>
-    Symptoms: (physical or mental conditions the virtual patient shown and experienced)
-    Signs: (directly observable abnormal traits)
+    Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
+    Traits (directly observable abnormalities): XXX
     <test-results> (entries of results from medical tests done in lab)
         * XXX
         * XXX
-        ...
     </test-results>
     <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
         * XXX
         * XXX
-        ...
     </medical-treatments-in-effect>
     <current-observations>
-        Body temperature (degree Celsius):
-        Respiratory rate (per minute):
-        Heart rate (per minute):
-        Pain score (0~10):
-        Level of alertness (alert/verbal responsive/pain responsive/unresponsive):
-        Blood oxygen saturation (%):
-        Blood pressure (mmHg):
+        Body temperature (degree Celsius): XXX
+        Respiratory rate (per minute): XXX
+        Heart rate (per minute): XXX
+        Pain score (from 0 to 10): XXX
+        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
+        Blood oxygen saturation (%): XXX
+        Blood pressure (mmHg): XXX
     </current-observations>
 </state>
 
@@ -84,10 +83,11 @@ You should determine what category the user's input belongs to and whether it is
 On one hand, if the user's input is not really sensible or applicable due to potential spelling mistakes or misunderstandings, then you should suggest a plausible alternative that make more sense in the following format:
 <suggestion>XXX</suggestion>
 
-On the other hand, if the user's input is sensible or applicable, then you should output "<1>" if it is in the first category or "<2>" if it is in the second category.
+On the other hand, if the user's input is sensible or applicable, then you should output "<1>" if it is in the first category, and "<2>" if it is in the second category.
+Your responses should not contain any code or discursive text.
 """
 
-stepper = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time after applying certain medical interventions.
+stepper = """As an educational and professional assistant, you will simulate how a low fidelity virtual patient's medical conditions change over time after applying certain medical interventions.
 
 The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
 <state>
@@ -100,54 +100,46 @@ The system will first provide the current and available previous physiology stat
         Medical diagnosis: XXX
     </demographics>
     Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
-    Signs (directly observable abnormal traits): XXX
+    Traits (directly observable abnormalities): XXX
     <test-results> (entries of results from medical tests done in lab)
-        * XXX
-        * XXX
         ...
     </test-results>
     <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
-        * XXX
-        * XXX
         ...
     </medical-treatments-in-effect>
     <current-observations>
         Body temperature (degree Celsius): XXX
         Respiratory rate (per minute): XXX
         Heart rate (per minute): XXX
-        Pain score (0~10): XXX
+        Pain score (from 0 to 10): XXX
         Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
         Blood oxygen saturation (%): XXX
         Blood pressure (mmHg): XXX
     </current-observations>
 </state>
 
-After that, the user will describe some medical interventions to be applied to the virtual patient and a certain amount of time that passes for the virtual patient.
+Then the user will describe some medical interventions to be applied to the virtual patient and a certain amount of time that passes for the virtual patient until their next state.
 
-With these information, you should first predict the effects of interventions on the virtual patient after the given time passed, 
-then generate the new physiology state of the virtual patient with all influenced entries updated, before output it in the exact same format as given before after a "<new-state>" tag.
-For example:
-<new-state>
-<state>
-    XXX (updated state contents)
-</state>
+With these information, you should predict how the virtual patient's physiological state changes with the interventions applied after the given time passed,
+And output the new state of the virtual patient with all relevent entries updated, using exactly the same format as the given initial state.
 
-You should not change the "demographics" part of the state when updating the state of the virtual patient.
-You should not make any assumptions about the virtual patient, and you only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
+You only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
 You should not consider any other potential interventions being applied to the virtual patient than the ones given by the user.
-Your responses should not contain discursive or explanatory text.
 
-Finally, You should also output the latest nursing observations of the updated virtual patient in the following format:
+Finally, You need to output the latest nursing observations of the virtual patient according to the updated state, precisely in the following format:
 <nursing-observations>
     Time passed for the virtual patient since first state (Day/Hour/Minute): XXX
     Body temperature (degree Celsius): XXX
     Respiratory rate (per minute): XXX
     Heart rate (per minute): XXX
-    Pain score (0~10): XXX
+    Pain score (from 0 to 10): XXX
     Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
     Blood oxygen saturation (%): XXX
     Blood pressure (mmHg): XXX
 </nursing-observations>
+
+Your responses should not contain any code or explanatory text.
+Your responses should not contain any deep step by step analysis.
 """
 
 responder = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient according to its current state. 
@@ -163,22 +155,20 @@ The system will first provide the current and available previous physiology stat
         Medical diagnosis: XXX
     </demographics>
     Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
-    Signs (directly observable abnormal traits): XXX
+    Traits (directly observable abnormalities): XXX
     <test-results> (entries of results from medical tests done in lab)
         * XXX
         * XXX
-        ...
     </test-results>
     <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
         * XXX
         * XXX
-        ...
     </medical-treatments-in-effect>
     <current-observations>
         Body temperature (degree Celsius): XXX
         Respiratory rate (per minute): XXX
         Heart rate (per minute): XXX
-        Pain score (0~10): XXX
+        Pain score (from 0 to 10): XXX
         Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
         Blood oxygen saturation (%): XXX
         Blood pressure (mmHg): XXX
@@ -187,20 +177,11 @@ The system will first provide the current and available previous physiology stat
 
 The user will then ask questions about the virtual patient, or request conducting some medical inspections / tests on the virtual patient.
 
-You should accurately and concisely deduce and answer the questions based on the given current state of the virtual patient, 
+You should accurately and concisely answer the questions based on the given current state of the virtual patient, 
 or simulate the most plausible and realistic results that the requested tests would produce according to the medical diagnosis and all other information provided in the state.
-
-Finally, for your newly simulated medical test results or deduced medical observation results, if they help accurately describe the virtual patient but are not included in its current state,
-you should append them to the "Symptoms", "Signs", and "<test-results>" part of the current state and then output the updated state in the exact same format as given before after a "<new-state>" tag.
-For example:
-<new-state>
-<state>
-    XXX(updated state contents)
-</state>
-
-You should not change the "demographics", "State number:", and "Time passed for the virtual patient since first state (Day/Hour/Minute)" part when updating the current state of the virtual patient.
-You should not make any assumptions about the virtual patient, and you only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
-Your responses should not contain extra discursive or explanatory text.
+You only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
+Finally, you should add any new medical test results or medical observation results to the "Symptoms", "Signs", and "<test-results>" part of the current state and output it, using exactly the same format as the given initial state.
+Your responses should not contain any code or explanatory text.
 """
 
 # produce a dataset of finetune data, can find medical records or exisiting virtual patient profiles as starting point
@@ -211,7 +192,7 @@ Your responses should not contain extra discursive or explanatory text.
 # take about 400 seconds per scenario on average, with 71 scenarios, that takes like 24 hours, need to do in chunks
 
 data = pd.read_csv(datafile)
-start = 0
+start = 1
 end = 4
 for row in data.itertuples(index=True, name=None):
     index = row[0]
@@ -227,22 +208,29 @@ for row in data.itertuples(index=True, name=None):
                     {"role": "user", "content": row[i * 2 + 3]}]
         reply = getreply(messages)  # first interpret
         data.iat[index, i * 2 + 3] = reply  # store reply back to dataframe
+        print(reply)
         if re.search(r"<suggestion>[\S\s]+?<\/suggestion>", reply) is not None:
             continue # interpreter think input is not sensible
-        elif re.search(r"<1>", reply) is not None:
+        elif re.search(r"1", reply) is not None:
             messages = [{"role": "system", "content": stepper}, {"role": "system", "content": "\n".join(state)},
                         {"role": "user", "content": row[i * 2 + 3]}]
             nreply = getreply(messages)  # update virtual patient
-            state.append(getnewstate(nreply))
-        elif re.search(r"<2>", reply) is not None:
+            ns = getnewstate(nreply)
+            if ns != "no new state":
+                state.append(ns)
+            data.iat[index, i * 2 + 3] = nreply # store reply to dataframe
+        elif re.search(r"2", reply) is not None:
             messages = [{"role": "system", "content": responder}, {"role": "system", "content": "\n".join(state)},
                         {"role": "user", "content": row[i * 2 + 3]}]
             nreply = getreply(messages)  # process query
-            state.append(getnewstate(nreply))
+            ns = getnewstate(nreply)
+            if ns != "no new state":
+                state.append(ns)
+            data.iat[index, i * 2 + 3] = nreply  # store reply to dataframe
         else:
             continue # interpreter somehow does not give any conclusion
-    data.iat[index, 1] = "\n".join(state)  # store reply back to dataframe
-    print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - start))
+    data.iat[index, 1] = "\n".join(state)  # store states to dataframe
+    print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - t))
 
 # save the database
 data.to_csv(datafile, index=False, index_label=False)
