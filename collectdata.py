@@ -212,7 +212,7 @@ Your responses should not contain extra discursive or explanatory text.
 
 data = pd.read_csv(datafile)
 start = 0
-end = 1
+end = 4
 for row in data.itertuples(index=True, name=None):
     index = row[0]
     if index < start:
