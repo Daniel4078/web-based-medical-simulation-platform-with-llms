@@ -111,31 +111,31 @@ You should then output the initial state of the virtual patient you generated in
     </nursing_observations>
 </state>
 
-you should fill in all the entries (thus replacing all "XXX"s) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
-You should ensure the state you output exactly follow the given format as plain text, you should not utlize any code or tools to generate them.
-The whole state you output should represent a living virtual patient likely to exist in real life without contradictions.
+you should fill in all the entries (replacing "XX"s) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
+You should ensure the state you output exactly follow the given format.
+The state you output should represent a currently alive random virtual patient that is in a realistic but not extreme situation, waiting to be treated.
 No detailed explaination or code should be outputted!
 """
 # generate relevant questions and list of actions per scenario to test if the virtual patient react correctly
 extra = """Based on the initial state of the virtual patient you produced before and the medical scenario described by the user for teaching and training Advanced Life Support,
 you should then output a list of three sensible commands that are likely for a medical student to make when interacting with the virtual patient.
 
-The first commands should be a description of a certain medical intervention to be applied to the virtual patient with a certain amount of time that passes for the virtual patient.
-You should output that as: <q1>XXX</q1>
+The first and forth commands should be descriptions of medical interventions to be applied to the virtual patient one after another, both including a certain amount of time that passes for the virtual patient.
+You should output that as: <q1>XXX</q1> and <q4>XXX</q4>
 
-The second commands should be an inquiry regarding the virtual patient's current physiological and medical details.
-You should output that as: <q2>XXX</q2>
+The second and fifth commands should be inquiries regarding the virtual patient's current physiological and medical details, focusing on treating the core issue of the virtual patient.
+You should output that as: <q2>XXX</q2> and <q5>XXX</q5>
 
-The third commands should be a request of conducting a certain medical inspection or test on the virtual patient.
-You should output that as: <q3>XXX</q3>
+The third and sixth commands should be requests of conducting certain medical inspections or testes on the virtual patient to reveal more details about the virtual patient's medical conditions.
+You should output that as: <q3>XXX</q3> and <q6>XXX</q6>
 
 Your output should not include any detailed explaination or code!
 """
 
 
 scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/scenarios.csv")
-tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
-# tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx")
+# tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
+tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx")
 start = 0
 end = 4
 for row in scenes.itertuples(index=True, name=None):
@@ -159,12 +159,9 @@ for row in scenes.itertuples(index=True, name=None):
     if s is not None:
         tests.iat[index, 0] = s.group()  # store state to dataframe
         reply = getreply(messages)
-        q = re.search(r"<q1>([\S\s]+?)<\/q1>", reply)
-        tests.iat[index, 2] = q.group(1) if q is not None else "formatted response not found"
-        q = re.search(r"<q2>([\S\s]+?)<\/q2>", reply)
-        tests.iat[index, 4] = q.group(1) if q is not None else "formatted response not found"
-        q = re.search(r"<q3>([\S\s]+?)<\/q3>", reply)
-        tests.iat[index, 6] = q.group(1) if q is not None else "formatted response not found"  # store queries to dataframe
+        for count in range(1,7):
+            q = re.search(r"<q"+str(count)+r">([\S\s]+?)<\/q"+str(count)+r">", reply)
+            tests.iat[index, count*2] = q.group(1) if q is not None else "formatted response not found"
     else:
         tests.iat[index, 0] = "No formatted state is generated"
         print(reply)
