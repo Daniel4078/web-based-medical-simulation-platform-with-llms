@@ -46,33 +46,39 @@ def getnewstate(reply):
 interpreter = """As an assistant, you will try to interpret the user's input in the context of interacting with a virtual patient.
 The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
 <state>
-    State number: XXX
-    Time passed for the virtual patient since first state (Day/Hour/Minute): XXX
+    <index>XX</index>
+    <time_elapsed_since_first_state format="Day/Hour/Minute">XX/XX/XX</time_elapsed_since_first_state>
     <demographics>
-        Age: XXX
-        Gender: XXX
-        Ethnicity: XXX
-        Medical diagnosis: XXX
+        <age>XX</age>
+        <gender>XX</gender>
+        <ethnicity>XX</ethnicity>
     </demographics>
-    Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
-    Traits (directly observable abnormalities): XXX
-    <test-results> (entries of results from medical tests done in lab)
-        * XXX
-        * XXX
-    </test-results>
-    <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
-        * XXX
-        * XXX
-    </medical-treatments-in-effect>
-    <current-observations>
-        Body temperature (degree Celsius): XXX
-        Respiratory rate (per minute): XXX
-        Heart rate (per minute): XXX
-        Pain score (from 0 to 10): XXX
-        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
-        Blood oxygen saturation (%): XXX
-        Blood pressure (mmHg): XXX
-    </current-observations>
+    <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
+    <symptoms description="abnormalities felt or experienced by virtual patient">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </symptoms>
+    <medical_signs description="observable indications of medical conditions on virtual patient">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </medical_signs>
+    <test-_results description="list of physical examination results">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </test_results>
+    <medical_treatments_in_effect description="list of applied medical interventions">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </medical_treatments_in_effect>
+    <nursing_observations>
+        <body_temperature unit="degree Celsius">XX</body_temperature>
+        <respiratory_rate unit="per minute">XX</respiratory_rate>
+        <heart_rate unit="per minute">XX</heart_rate>
+        <pain_score range="0 to 10">XX</pain_score>
+        <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
+        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
+        <blood_pressure unit="mmHg">XX</blood_pressure>
+    </nursing_observations>
 </state>
 
 The user's input should be in only one of the following categories:
@@ -91,31 +97,39 @@ stepper = """As an educational and professional assistant, you will simulate how
 
 The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
 <state>
-    State number: XXX
-    Time passed for the virtual patient since first state (Day/Hour/Minute): XXX
+    <index>XX</index>
+    <time_elapsed_since_first_state format="Day/Hour/Minute">XX/XX/XX</time_elapsed_since_first_state>
     <demographics>
-        Age: XXX
-        Gender: XXX
-        Ethnicity: XXX
-        Medical diagnosis: XXX
+        <age>XX</age>
+        <gender>XX</gender>
+        <ethnicity>XX</ethnicity>
     </demographics>
-    Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
-    Traits (directly observable abnormalities): XXX
-    <test-results> (entries of results from medical tests done in lab)
-        ...
-    </test-results>
-    <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
-        ...
-    </medical-treatments-in-effect>
-    <current-observations>
-        Body temperature (degree Celsius): XXX
-        Respiratory rate (per minute): XXX
-        Heart rate (per minute): XXX
-        Pain score (from 0 to 10): XXX
-        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
-        Blood oxygen saturation (%): XXX
-        Blood pressure (mmHg): XXX
-    </current-observations>
+    <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
+    <symptoms description="abnormalities felt or experienced by virtual patient">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </symptoms>
+    <medical_signs description="observable indications of medical conditions on virtual patient">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </medical_signs>
+    <test-_results description="list of physical examination results">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </test_results>
+    <medical_treatments_in_effect description="list of applied medical interventions">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </medical_treatments_in_effect>
+    <nursing_observations>
+        <body_temperature unit="degree Celsius">XX</body_temperature>
+        <respiratory_rate unit="per minute">XX</respiratory_rate>
+        <heart_rate unit="per minute">XX</heart_rate>
+        <pain_score range="0 to 10">XX</pain_score>
+        <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
+        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
+        <blood_pressure unit="mmHg">XX</blood_pressure>
+    </nursing_observations>
 </state>
 
 Then the user will describe some medical interventions to be applied to the virtual patient and a certain amount of time that passes for the virtual patient until their next state.
@@ -146,33 +160,39 @@ responder = """As an educational and professional assistant, you will respond to
 
 The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
 <state>
-    State number: XXX
-    Time passed for the virtual patient since first state (Day/Hour/Minute): XXX
+    <index>XX</index>
+    <time_elapsed_since_first_state format="Day/Hour/Minute">XX/XX/XX</time_elapsed_since_first_state>
     <demographics>
-        Age: XXX
-        Gender: XXX
-        Ethnicity: XXX
-        Medical diagnosis: XXX
+        <age>XX</age>
+        <gender>XX</gender>
+        <ethnicity>XX</ethnicity>
     </demographics>
-    Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
-    Traits (directly observable abnormalities): XXX
-    <test-results> (entries of results from medical tests done in lab)
-        * XXX
-        * XXX
-    </test-results>
-    <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
-        * XXX
-        * XXX
-    </medical-treatments-in-effect>
-    <current-observations>
-        Body temperature (degree Celsius): XXX
-        Respiratory rate (per minute): XXX
-        Heart rate (per minute): XXX
-        Pain score (from 0 to 10): XXX
-        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
-        Blood oxygen saturation (%): XXX
-        Blood pressure (mmHg): XXX
-    </current-observations>
+    <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
+    <symptoms description="abnormalities felt or experienced by virtual patient">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </symptoms>
+    <medical_signs description="observable indications of medical conditions on virtual patient">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </medical_signs>
+    <test-_results description="list of physical examination results">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </test_results>
+    <medical_treatments_in_effect description="list of applied medical interventions">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </medical_treatments_in_effect>
+    <nursing_observations>
+        <body_temperature unit="degree Celsius">XX</body_temperature>
+        <respiratory_rate unit="per minute">XX</respiratory_rate>
+        <heart_rate unit="per minute">XX</heart_rate>
+        <pain_score range="0 to 10">XX</pain_score>
+        <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
+        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
+        <blood_pressure unit="mmHg">XX</blood_pressure>
+    </nursing_observations>
 </state>
 
 The user will then ask questions about the virtual patient, or request conducting some medical inspections / tests on the virtual patient.

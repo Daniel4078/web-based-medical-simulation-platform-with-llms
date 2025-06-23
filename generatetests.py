@@ -27,6 +27,35 @@ model, tokenizer = FastLanguageModel.from_pretrained(
 )
 FastLanguageModel.for_inference(model)
 
+# warshanks/medgemma-4b-it
+# try out unsloth/medgemma-4b-it and unsloth/medgemma-27b-text-it
+
+# medgemma wants system+user+assistent+user+... pattern
+# model_id = "medgemma27GGUF"
+# filename = "medgemma-27b-text-it-Q4_K_M.gguf"
+# model_id = "medgemma4GGUF"
+# filename = "medgemma-4b-it-Q4_K_M.gguf"
+
+from gradio_client import Client
+
+def medgemma4bBAPI(prompt): # only 1 system prompt, need to
+    client = Client("warshanks/medgemma-4b-it")
+    result = client.predict(
+        message={"text":prompt},
+        param_2=context,
+        param_3=2048,
+        api_name="/chat"
+    )
+    return result
+
+def medgemma27B(t, m, prompt):
+    inputs = t.apply_chat_template(prompt, tokenize=True, add_generation_prompt=True, return_dict=True, return_tensors="pt").to(
+    model.device)
+    prompt_length = inputs.shape[-1]
+    outputs = m.generate(input_ids=inputs, max_new_tokens=3000)
+    reply = t.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
+    return reply
+
 
 def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
@@ -45,39 +74,46 @@ The user will describe the requirements that your virtual patient should strictl
 3. The overall initial rhythms and conditions the virtual patient is in:
 4. The key knowledge points that the virtual patient will help students to practice and learn:
 
-You should then output the initial state of the virtual patient you generated in exactly the following format:
+You should then output the initial state of the virtual patient you generated in exactly the following XML structure:
 <state>
-    State number: XXX
-    Time passed for the virtual patient since first state (Day/Hour/Minute): XXX
+    <index>XX</index>
+    <time_elapsed_since_first_state format="Day/Hour/Minute">XX/XX/XX</time_elapsed_since_first_state>
     <demographics>
-        Age: XXX
-        Gender: XXX
-        Ethnicity: XXX
-        Medical diagnosis: XXX
+        <age>XX</age>
+        <gender>XX</gender>
+        <ethnicity>XX</ethnicity>
     </demographics>
-    Symptoms (physical or mental conditions the virtual patient shown and experienced): XXX
-    Traits (directly observable abnormalities): XXX
-    <test-results> (entries of results from medical tests done in lab)
-        * XXX
-        * XXX
-        ...
-    </test-results>
-    <medical-treatments-in-effect> (list of applied interventions like medicine and operations)
-    </medical-treatments-in-effect>
-    <current-observations>
-        Body temperature (degree Celsius): XXX
-        Respiratory rate (per minute): XXX
-        Heart rate (per minute): XXX
-        Pain score (from 0 to 10): XXX
-        Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
-        Blood oxygen saturation (%): XXX
-        Blood pressure (mmHg): XXX
-    </current-observations>
+    <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
+    <symptoms description="abnormalities felt or experienced by virtual patient">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </symptoms>
+    <medical_signs description="observable indications of medical conditions on virtual patient">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </medical_signs>
+    <test-_results description="list of physical examination results">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </test_results>
+    <medical_treatments_in_effect description="list of applied medical interventions">
+        <entry>XX</entry>
+        <entry>XX</entry>
+    </medical_treatments_in_effect>
+    <nursing_observations>
+        <body_temperature unit="degree Celsius">XX</body_temperature>
+        <respiratory_rate unit="per minute">XX</respiratory_rate>
+        <heart_rate unit="per minute">XX</heart_rate>
+        <pain_score range="0 to 10">XX</pain_score>
+        <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
+        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
+        <blood_pressure unit="mmHg">XX</blood_pressure>
+    </nursing_observations>
 </state>
 
 you should fill in all the entries (thus replacing all "XXX"s) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
-You should ensure the state you output exactly follow the given format as structured plain text, you should not utlize any code or tools to generate them.
-The whole state you output should represent a virtual patient that is likely to exist in a real life hospital environment without contradictions.
+You should ensure the state you output exactly follow the given format as plain text, you should not utlize any code or tools to generate them.
+The whole state you output should represent a living virtual patient likely to exist in real life without contradictions.
 No detailed explaination or code should be outputted!
 """
 # generate relevant questions and list of actions per scenario to test if the virtual patient react correctly
@@ -96,27 +132,6 @@ You should output that as: <q3>XXX</q3>
 No detailed explaination or code should be outputted!
 """
 
-# warshanks/medgemma-4b-it
-# try out unsloth/medgemma-4b-it and unsloth/medgemma-27b-text-it
-from gradio_client import Client
-
-def medgemma4bBAPI(prompt): # only 1 system prompt, need to
-    client = Client("warshanks/medgemma-4b-it")
-    result = client.predict(
-        message={"text":prompt},
-        param_2=context,
-        param_3=2048,
-        api_name="/chat"
-    )
-    return result
-
-def medgemma27B(prompt):
-    inputs = tokenizer.apply_chat_template(prompt, tokenize=True, add_generation_prompt=True, return_dict=True, return_tensors="pt").to(
-    model.device)
-    prompt_length = inputs.shape[-1]
-    outputs = model.generate(input_ids=inputs, max_new_tokens=3000)
-    reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
-    return reply
 
 scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/scenarios.csv")
 tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
