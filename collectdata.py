@@ -13,7 +13,6 @@ os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
 model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
 filename = None
-datafile = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv"
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
@@ -210,8 +209,8 @@ Your responses should not contain any code or explanatory text.
 # table = pd.DataFrame(data)
 # need to update data file to use the structure representation of virtual patient's state.
 # take about 400 seconds per scenario on average, with 71 scenarios, that takes like 24 hours, need to do in chunks
-
-data = pd.read_csv(datafile)
+# data = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
+data = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx")
 start = 1
 end = 4
 for row in data.itertuples(index=True, name=None):
@@ -253,5 +252,6 @@ for row in data.itertuples(index=True, name=None):
     print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - t))
 
 # save the database
-data.to_csv(datafile, index=False, index_label=False)
+data.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx")
+# data.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
 dist.destroy_process_group()

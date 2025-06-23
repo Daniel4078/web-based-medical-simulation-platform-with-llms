@@ -59,7 +59,7 @@ def medgemma27B(t, m, prompt):
 
 def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
-        model.device, dtype=torch.bfloat16)
+        model.device)
     prompt_length = inputs.shape[-1]
     outputs = model.generate(input_ids=inputs, max_new_tokens=3000)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
@@ -120,21 +120,22 @@ No detailed explaination or code should be outputted!
 extra = """Based on the initial state of the virtual patient you produced before and the medical scenario described by the user for teaching and training Advanced Life Support,
 you should then output a list of three sensible commands that are likely for a medical student to make when interacting with the virtual patient.
 
-The first commands should be a description of some medical interventions to be applied to the virtual patient with a certain amount of time that passes for the virtual patient.
+The first commands should be a description of a certain medical intervention to be applied to the virtual patient with a certain amount of time that passes for the virtual patient.
 You should output that as: <q1>XXX</q1>
 
 The second commands should be an inquiry regarding the virtual patient's current physiological and medical details.
 You should output that as: <q2>XXX</q2>
 
-The third commands should be a request of conducting certain medical inspections or tests on the virtual patient.
+The third commands should be a request of conducting a certain medical inspection or test on the virtual patient.
 You should output that as: <q3>XXX</q3>
 
-No detailed explaination or code should be outputted!
+Your output should not include any detailed explaination or code!
 """
 
 
 scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/scenarios.csv")
 tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
+# tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx")
 start = 0
 end = 4
 for row in scenes.itertuples(index=True, name=None):
@@ -170,7 +171,7 @@ for row in scenes.itertuples(index=True, name=None):
     print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - st))
 
 # save the database
-tests.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False,
-             index_label=False)
+tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx")
+# tests.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
 
 dist.destroy_process_group()
