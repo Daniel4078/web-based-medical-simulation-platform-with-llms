@@ -23,6 +23,12 @@ filename = None
 # filename = "HuatuoSkywork-o1-Llama-3.1-8B.i1-Q4_K_M.gguf"  # for quantized gguf format
 # model_id = "/vol/bitbucket/jw2824/individual/HuatuoGPT" # this one's response is much more free form, less controlable, 380 sec for first response
 
+# medgemma wants system+user+assistent+user+... pattern
+# model_id = "medgemma27GGUF"
+# filename = "medgemma-27b-text-it-Q4_K_M.gguf"
+# model_id = "medgemma4GGUF"
+# filename = "medgemma-4b-it-Q4_K_M.gguf"
+
 context = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time according to the user's inputs. The system will first describe the initial state of the virtual patient.
 
 After the prompts from the system, the user may describe medical interventions to be applied to the virtual patient.
