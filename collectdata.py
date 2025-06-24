@@ -37,6 +37,7 @@ def getreply(messages):
     return reply
 
 def getnewstate(reply):
+    print("___________________________________________________________________")
     print(reply)
     s = re.search(r"<state>[\S\s]+?<\/state>", reply)
     return s.group() if s is not None else "no new state"
@@ -55,20 +56,20 @@ The system will first provide the current and available previous physiology stat
     <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
     <symptoms description="abnormalities felt or experienced by virtual patient">
         <entry>XX</entry>
-        <entry>XX</entry>
+        ...
     </symptoms>
     <medical_signs description="observable indications of medical conditions on virtual patient">
         <entry>XX</entry>
-        <entry>XX</entry>
+        ...
     </medical_signs>
-    <test-_results description="list of physical examination results">
+    <treatments description="list of applied medical interventions">
         <entry>XX</entry>
+        ...
+    </treatments>
+    <medical_test_results description="results of medical tests conducted">
         <entry>XX</entry>
-    </test_results>
-    <medical_treatments_in_effect description="list of applied medical interventions">
-        <entry>XX</entry>
-        <entry>XX</entry>
-    </medical_treatments_in_effect>
+        ...
+    </medical_test_results>
     <nursing_observations>
         <body_temperature unit="degree Celsius">XX</body_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
@@ -82,14 +83,18 @@ The system will first provide the current and available previous physiology stat
 
 The user's input should be in only one of the following categories:
 1. Description of some medical interventions to be applied to the virtual patient with a certain amount of time that passes for the virtual patient. 
-2. General questions regarding the virtual patient, or requests of conducting certain medical inspections / tests on the virtual patient.
+2. General simple questions regarding the medical conditions of the virtual patient, or requests of conducting certain medical inspections / tests on the virtual patient.
 
 You should determine what category the user's input belongs to and whether it is sensible or applicable in the context of interacting with the given virtual patient.
-On one hand, if the user's input is not really sensible or applicable due to potential spelling mistakes or misunderstandings, then you should suggest a plausible alternative that make more sense in the following format:
+On one hand, if the user's input is not sensible or applicable to the current virtual patient due to potential spelling mistakes or misunderstandings; 
+or contain requests for complex analysis of the virtual patient's future states, then you should suggest a plausible alternative that make more sense in the following format:
 <suggestion>XXX</suggestion>
 
 On the other hand, if the user's input is sensible or applicable, then you should output "<1>" if it is in the first category, and "<2>" if it is in the second category.
-Your responses should not contain any code or discursive text.
+
+There should be no code,no discursive text, or too much explaination in your response!
+You should not answer the user's prompt and you should focus on deciding the category of that prompt.
+You should only suggeste an alternative when that prompt does not make sense and no category can be assigned!
 """
 
 stepper = """As an educational and professional assistant, you will simulate how a low fidelity virtual patient's medical conditions change over time after applying certain medical interventions.
@@ -106,20 +111,20 @@ The system will first provide the current and available previous physiology stat
     <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
     <symptoms description="abnormalities felt or experienced by virtual patient">
         <entry>XX</entry>
-        <entry>XX</entry>
+        ...
     </symptoms>
     <medical_signs description="observable indications of medical conditions on virtual patient">
         <entry>XX</entry>
-        <entry>XX</entry>
+        ...
     </medical_signs>
-    <test-_results description="list of physical examination results">
+    <treatments description="list of medical interventions applied">
         <entry>XX</entry>
+        ...
+    </treatments>
+    <medical_test_results description="results of medical tests conducted">
         <entry>XX</entry>
-    </test_results>
-    <medical_treatments_in_effect description="list of applied medical interventions">
-        <entry>XX</entry>
-        <entry>XX</entry>
-    </medical_treatments_in_effect>
+        ...
+    </medical_test_results>
     <nursing_observations>
         <body_temperature unit="degree Celsius">XX</body_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
@@ -150,8 +155,9 @@ Finally, You need to output the latest nursing observations of the virtual patie
     <blood_pressure unit="mmHg">XX</blood_pressure>
 </nursing_observations>
 
-Your responses should not contain any code or explanatory text.
-Your responses should not contain any deep step by step analysis.
+Your responses should not contain any code or explanatory text!
+Your responses should not contain any deep step by step analysis!
+Your should not repeat the virtual patient's previous states in your response!
 """
 
 responder = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient according to its current state. 
@@ -168,20 +174,20 @@ The system will first provide the current and available previous physiology stat
     <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
     <symptoms description="abnormalities felt or experienced by virtual patient">
         <entry>XX</entry>
-        <entry>XX</entry>
+        ...
     </symptoms>
     <medical_signs description="observable indications of medical conditions on virtual patient">
         <entry>XX</entry>
-        <entry>XX</entry>
+        ...
     </medical_signs>
-    <test-_results description="list of physical examination results">
+    <treatments description="list of applied medical interventions">
         <entry>XX</entry>
+        ...
+    </treatments>
+    <medical_test_results description="results of medical tests conducted">
         <entry>XX</entry>
-    </test_results>
-    <medical_treatments_in_effect description="list of applied medical interventions">
-        <entry>XX</entry>
-        <entry>XX</entry>
-    </medical_treatments_in_effect>
+        ...
+    </medical_test_results>
     <nursing_observations>
         <body_temperature unit="degree Celsius">XX</body_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
@@ -195,11 +201,13 @@ The system will first provide the current and available previous physiology stat
 
 The user will then ask questions about the virtual patient, or request conducting some medical inspections / tests on the virtual patient.
 
-You should accurately and concisely answer the questions based on the given current state of the virtual patient, 
-or simulate the most plausible and realistic results that the requested tests would produce according to the medical diagnosis and all other information provided in the state.
-You only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
-Finally, you should add any new medical test results or medical observation results to the "Symptoms", "Signs", and "<test-results>" part of the current state and output it, using exactly the same format as the given initial state.
-Your responses should not contain any code or explanatory text.
+You should concisely answer the questions or simulate random plausible results for the requested tests, based on the given current state of the virtual patient.
+You only need to provide rough estimates for simulated numerical results, like the nursing observations and lab test results.
+In addition, you should add any new medical test results produced by the user's requests to the "medical_test_results" part of the current state and output it, using the same format as the given states.
+
+Your responses should not contain any code or explanatory text!
+Your responses should not contain deep step by step analysis!
+Your should not repeat the virtual patient's previous states in your response!
 """
 
 # produce a dataset of finetune data, can find medical records or exisiting virtual patient profiles as starting point
@@ -226,7 +234,6 @@ for row in data.itertuples(index=True, name=None):
                     {"role": "user", "content": row[i * 2 + 3]}]
         reply = getreply(messages)  # first interpret
         data.iat[index, i * 2 + 3] = reply  # store reply back to dataframe
-        print(reply)
         if re.search(r"<suggestion>[\S\s]+?<\/suggestion>", reply) is not None:
             continue # interpreter think input is not sensible
         elif re.search(r"1", reply) is not None:

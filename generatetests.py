@@ -86,20 +86,16 @@ You should then output the initial state of the virtual patient you generated in
     <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
     <symptoms description="abnormalities felt or experienced by virtual patient">
         <entry>XX</entry>
-        <entry>XX</entry>
+        ...
     </symptoms>
     <medical_signs description="observable indications of medical conditions on virtual patient">
         <entry>XX</entry>
-        <entry>XX</entry>
+        ...
     </medical_signs>
-    <test-_results description="list of physical examination results">
-        <entry>XX</entry>
-        <entry>XX</entry>
-    </test_results>
-    <medical_treatments_in_effect description="list of applied medical interventions">
-        <entry>XX</entry>
-        <entry>XX</entry>
-    </medical_treatments_in_effect>
+    <treatments description="list of applied medical interventions">
+    </treatments>
+    <medical_test_results description="results of medical tests conducted">
+    </medical_test_results>
     <nursing_observations>
         <body_temperature unit="degree Celsius">XX</body_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
@@ -111,7 +107,7 @@ You should then output the initial state of the virtual patient you generated in
     </nursing_observations>
 </state>
 
-you should fill in all the entries (thus replacing all "XXX"s) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
+you should fill in all the entries (replacing all "XXX"s, except the treatments section) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
 You should ensure the state you output exactly follow the given format as plain text, you should not utlize any code or tools to generate them.
 The whole state you output should represent a living virtual patient likely to exist in real life without contradictions.
 No detailed explaination or code should be outputted!
@@ -137,7 +133,7 @@ scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulat
 # tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
 tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", dtype=str)
 start = 0
-end = 15
+end = 5 # 15
 for row in scenes.itertuples(index=True, name=None):
     index = row[0]
     print(index)
