@@ -140,16 +140,15 @@ You only need to provide rough estimates for the numerical results, like the nur
 You should not consider any other potential interventions being applied to the virtual patient than the ones given by the user.
 
 Finally, You need to output the latest nursing observations of the virtual patient according to the updated state, precisely in the following format:
-<nursing-observations>
-    Time passed for the virtual patient since first state (Day/Hour/Minute): XXX
-    Body temperature (degree Celsius): XXX
-    Respiratory rate (per minute): XXX
-    Heart rate (per minute): XXX
-    Pain score (from 0 to 10): XXX
-    Level of alertness (alert/verbal responsive/pain responsive/unresponsive): XXX
-    Blood oxygen saturation (%): XXX
-    Blood pressure (mmHg): XXX
-</nursing-observations>
+<nursing_observations>
+    <body_temperature unit="degree Celsius">XX</body_temperature>
+    <respiratory_rate unit="per minute">XX</respiratory_rate>
+    <heart_rate unit="per minute">XX</heart_rate>
+    <pain_score range="0 to 10">XX</pain_score>
+    <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
+    <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
+    <blood_pressure unit="mmHg">XX</blood_pressure>
+</nursing_observations>
 
 Your responses should not contain any code or explanatory text.
 Your responses should not contain any deep step by step analysis.
@@ -210,9 +209,9 @@ Your responses should not contain any code or explanatory text.
 # need to update data file to use the structure representation of virtual patient's state.
 # take about 400 seconds per scenario on average, with 71 scenarios, that takes like 24 hours, need to do in chunks
 # data = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
-data = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx")
-start = 1
-end = 4
+data = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", dtype=str)
+start = 0 # 0
+end = 5 # 15
 for row in data.itertuples(index=True, name=None):
     index = row[0]
     if index < start:

@@ -111,9 +111,9 @@ You should then output the initial state of the virtual patient you generated in
     </nursing_observations>
 </state>
 
-you should fill in all the entries (replacing "XX"s) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
-You should ensure the state you output exactly follow the given format.
-The state you output should represent a currently alive random virtual patient that is in a realistic but not extreme situation, waiting to be treated.
+you should fill in all the entries (thus replacing all "XXX"s) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
+You should ensure the state you output exactly follow the given format as plain text, you should not utlize any code or tools to generate them.
+The whole state you output should represent a living virtual patient likely to exist in real life without contradictions.
 No detailed explaination or code should be outputted!
 """
 # generate relevant questions and list of actions per scenario to test if the virtual patient react correctly
@@ -135,9 +135,9 @@ Your output should not include any detailed explaination or code!
 
 scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/scenarios.csv")
 # tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
-tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx")
+tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", dtype=str)
 start = 0
-end = 4
+end = 15
 for row in scenes.itertuples(index=True, name=None):
     index = row[0]
     print(index)
@@ -168,7 +168,7 @@ for row in scenes.itertuples(index=True, name=None):
     print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - st))
 
 # save the database
-tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx")
+tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", index=False, index_label=False)
 # tests.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
 
 dist.destroy_process_group()
