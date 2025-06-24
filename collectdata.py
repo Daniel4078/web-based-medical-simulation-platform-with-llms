@@ -99,7 +99,7 @@ You should only suggeste an alternative when that prompt does not make sense and
 
 stepper = """As an educational and professional assistant, you will simulate how a low fidelity virtual patient's medical conditions change over time after applying certain medical interventions.
 
-The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
+The system will first provide the current physiology states of the virtual patient with each state described in the format below:
 <state>
     <index>XX</index>
     <time_elapsed_since_first_state format="Day/Hour/Minute">XX/XX/XX</time_elapsed_since_first_state>
@@ -202,7 +202,7 @@ The system will first provide the current and available previous physiology stat
 The user will then ask questions about the virtual patient, or request conducting some medical inspections / tests on the virtual patient.
 
 You should concisely answer the questions or simulate random plausible results for the requested tests, based on the given current state of the virtual patient.
-You only need to provide rough estimates for simulated numerical results, like the nursing observations and lab test results.
+You only need to provide rough estimates for simulatednumerical results, like the nursing observations and lab test results.
 In addition, you should add any new medical test results produced by the user's requests to the "medical_test_results" part of the current state and output it, using the same format as the given states.
 
 Your responses should not contain any code or explanatory text!
@@ -230,14 +230,14 @@ for row in data.itertuples(index=True, name=None):
     l = len(row) - 3
     state = [row[1]]
     for i in range(l // 2):
-        messages = [{"role": "system", "content": interpreter}, {"role": "system", "content": "\n".join(state)},
+        messages = [{"role": "system", "content": interpreter}, {"role": "system", "content": state[-1]},
                     {"role": "user", "content": row[i * 2 + 3]}]
         reply = getreply(messages)  # first interpret
         data.iat[index, i * 2 + 3] = reply  # store reply back to dataframe
         if re.search(r"<suggestion>[\S\s]+?<\/suggestion>", reply) is not None:
             continue # interpreter think input is not sensible
         elif re.search(r"1", reply) is not None:
-            messages = [{"role": "system", "content": stepper}, {"role": "system", "content": "\n".join(state)},
+            messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state[-1]},
                         {"role": "user", "content": row[i * 2 + 3]}]
             nreply = getreply(messages)  # update virtual patient
             ns = getnewstate(nreply)
@@ -245,7 +245,7 @@ for row in data.itertuples(index=True, name=None):
                 state.append(ns)
             data.iat[index, i * 2 + 3] = nreply # store reply to dataframe
         elif re.search(r"2", reply) is not None:
-            messages = [{"role": "system", "content": responder}, {"role": "system", "content": "\n".join(state)},
+            messages = [{"role": "system", "content": responder}, {"role": "system", "content": state[-1]},
                         {"role": "user", "content": row[i * 2 + 3]}]
             nreply = getreply(messages)  # process query
             ns = getnewstate(nreply)
