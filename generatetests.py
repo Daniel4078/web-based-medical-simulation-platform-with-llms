@@ -7,17 +7,25 @@ import re
 import pandas as pd
 from transformers.utils import logging
 
-logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
+# logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
+
+
 model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork" # average 400-800 second per scene
 # model_id = "/vol/bitbucket/jw2824/individual/HuatuoGPT" # average 1900-2100 second per scene
 filename = None
+
+# try out unsloth/medgemma-27b-text-it
+# medgemma wants system+user+assistent+user+... pattern
+# gguf is only for inference through llama.cpp, not in code or for further finetuning
+# model_id = "/vol/bitbucket/jw2824/individual/Medgamma27" # even after quantization is too large for current GPU RAM
+
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
     max_seq_length=2048,  # increase for longer reasoning traces
-    load_in_4bit=True,
+    # load_in_4bit=True,
     fast_inference=True,
     # max_lora_rank=32,  # Larger rank = smarter, but slower
     # gpu_memory_utilization=0.6,  # Reduce if out of memory
@@ -27,18 +35,9 @@ model, tokenizer = FastLanguageModel.from_pretrained(
 )
 FastLanguageModel.for_inference(model)
 
-# warshanks/medgemma-4b-it
-# try out unsloth/medgemma-4b-it and unsloth/medgemma-27b-text-it
-
-# medgemma wants system+user+assistent+user+... pattern
-# model_id = "medgemma27GGUF"
-# filename = "medgemma-27b-text-it-Q4_K_M.gguf"
-# model_id = "medgemma4GGUF"
-# filename = "medgemma-4b-it-Q4_K_M.gguf"
-
 from gradio_client import Client
 
-def medgemma4bBAPI(prompt): # only 1 system prompt, need to
+def medgemma4bBAPI(prompt): # only 1 system prompt, may be not suitable
     client = Client("warshanks/medgemma-4b-it")
     result = client.predict(
         message={"text":prompt},
@@ -47,15 +46,6 @@ def medgemma4bBAPI(prompt): # only 1 system prompt, need to
         api_name="/chat"
     )
     return result
-
-def medgemma27B(t, m, prompt):
-    inputs = t.apply_chat_template(prompt, tokenize=True, add_generation_prompt=True, return_dict=True, return_tensors="pt").to(
-    model.device)
-    prompt_length = inputs.shape[-1]
-    outputs = m.generate(input_ids=inputs, max_new_tokens=3000)
-    reply = t.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
-    return reply
-
 
 def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
@@ -130,7 +120,7 @@ Your output should not include any detailed explaination or code!
 
 
 scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/scenarios.csv")
-# tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
+# tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/testsmedgemma.csv")
 tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", dtype=str)
 start = 0
 end = 5 # 15
@@ -164,7 +154,7 @@ for row in scenes.itertuples(index=True, name=None):
     print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - st))
 
 # save the database
-tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", index=False, index_label=False)
+tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests_medgemma.xlsx", index=False, index_label=False)
 # tests.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
 
 dist.destroy_process_group()

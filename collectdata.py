@@ -7,12 +7,17 @@ import re
 import pandas as pd
 from transformers.utils import logging
 
-logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
+# logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
 model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
 filename = None
+
+# try out unsloth/medgemma-27b-text-it
+# medgemma wants system+user+assistent+user+... pattern
+# gguf is only for inference through llama.cpp, not in code or for further finetuning
+model_id = "/vol/bitbucket/jw2824/individual/Medgamma27"
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
