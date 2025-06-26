@@ -29,6 +29,38 @@ filename = None
 # model_id = "medgemma4GGUF"
 # filename = "medgemma-4b-it-Q4_K_M.gguf"
 
+# prepare linking with pulse physiology engine
+from pulse.engine.PulseEngine import PulseEngine
+from pulse.cdm.engine import SEDataRequest, SEDataRequestManager
+from pulse.cdm.scalars import ElectricPotentialUnit, FrequencyUnit, LengthUnit, MassUnit, MassPerVolumeUnit, \
+                              PressureUnit, TemperatureUnit, TimeUnit, VolumeUnit, VolumePerTimeUnit
+
+# Allocate a new C++ engine
+pulse = PulseEngine()
+
+# The data we want to get back from the engine
+data_req_mgr = SEDataRequestManager([])
+data_requests = [
+    SEDataRequest.create_physiology_request("HeartRate", unit=FrequencyUnit.Per_min),
+    SEDataRequest.create_physiology_request("RespirationRate",  unit=FrequencyUnit.Per_min),
+    SEDataRequest.create_physiology_request("EndTidalCarbonDioxidePressure",  unit=PressureUnit.mmHg),
+    SEDataRequest.create_gas_compartment_substance_request("Carina", "CarbonDioxide", "PartialPressure",  unit=PressureUnit.mmHg),
+    SEDataRequest.create_substance_request("Oxygen", "AlveolarTransfer", VolumePerTimeUnit.mL_Per_s),
+    SEDataRequest.create_substance_request("CarbonDioxide", "AlveolarTransfer", VolumePerTimeUnit.mL_Per_s),
+]
+data_req_mgr = SEDataRequestManager(data_requests)
+data_req_mgr.set_results_filename("./test_results/UseCase1.csv")
+
+# Load up a the engine state from a previously run engine
+if not pulse.serialize_from_file("./data/states/Soldier@0s.pbb", data_req_mgr):
+    print("Unable to load initial state file")
+    
+# Retrieve data from the C++ engine
+results = pulse.pull_data()
+
+# A convience method to print out the data returned from Pulse to the console
+data_req_mgr.to_console(results)
+
 context = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time according to the user's inputs. The system will first describe the initial state of the virtual patient.
 
 After the prompts from the system, the user may describe medical interventions to be applied to the virtual patient.

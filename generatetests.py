@@ -20,6 +20,7 @@ filename = None
 # try out unsloth/medgemma-27b-text-it
 # medgemma wants system+user+assistent+user+... pattern
 # gguf is only for inference through llama.cpp, not in code or for further finetuning
+# the medgemma 8B uses and image+text input that seems to not be supported
 # model_id = "/vol/bitbucket/jw2824/individual/Medgamma27" # even after quantization is too large for current GPU RAM
 
 model, tokenizer = FastLanguageModel.from_pretrained(
@@ -122,8 +123,8 @@ Your output should not include any detailed explaination or code!
 scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/scenarios.csv")
 # tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/testsmedgemma.csv")
 tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", dtype=str)
-start = 0
-end = 5 # 15
+start = 5 # [0-5) done
+end = 10 # 15
 for row in scenes.itertuples(index=True, name=None):
     index = row[0]
     print(index)
@@ -154,7 +155,7 @@ for row in scenes.itertuples(index=True, name=None):
     print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - st))
 
 # save the database
-tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests_medgemma.xlsx", index=False, index_label=False)
-# tests.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
+# tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests_medgemma.xlsx", index=False, index_label=False)
+tests.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
 
 dist.destroy_process_group()

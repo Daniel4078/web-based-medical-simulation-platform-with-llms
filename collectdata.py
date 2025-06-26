@@ -17,7 +17,8 @@ filename = None
 # try out unsloth/medgemma-27b-text-it
 # medgemma wants system+user+assistent+user+... pattern
 # gguf is only for inference through llama.cpp, not in code or for further finetuning
-model_id = "/vol/bitbucket/jw2824/individual/Medgamma27"
+# the medgemma 8B uses and image+text input that seems to not be supported
+# model_id = "/vol/bitbucket/jw2824/individual/Medgamma27" # even after quantization is too large for current GPU RAM
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
@@ -222,9 +223,9 @@ Your should not repeat the virtual patient's previous states in your response!
 # need to update data file to use the structure representation of virtual patient's state.
 # take about 400 seconds per scenario on average, with 71 scenarios, that takes like 24 hours, need to do in chunks
 # data = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
-data = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", dtype=str)
-start = 0 # 0
-end = 5 # 15
+data = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests_(1).xlsx", dtype=str)
+start = 5 # [0~5) done
+end = 10 # 15
 for row in data.itertuples(index=True, name=None):
     index = row[0]
     if index < start:
@@ -263,6 +264,6 @@ for row in data.itertuples(index=True, name=None):
     print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - t))
 
 # save the database
-data.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx")
+data.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests_(1).xlsx")
 # data.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
 dist.destroy_process_group()
