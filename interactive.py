@@ -73,16 +73,17 @@ You should then output the initial state of the virtual patient you generated in
         <body_temperature unit="degree Celsius">XX</body_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10">XX</pain_score>
+        <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
-        <blood_pressure unit="mmHg">XX</blood_pressure>
+        <blood_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</blood_pressure>
     </nursing_observations>
 </state>
 
-you should fill in all the entries (replacing all "XXX"s, except the treatments section) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
-You should ensure the state you output exactly follow the given format as plain text, you should not utlize any code or tools to generate them.
-The whole state you output should represent a living virtual patient likely to exist in real life without contradictions.
+you should fill in all entries (replacing all "XXX"s, except the treatments section) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
+You should ensure the state you output exactly follow the given format as plain text, you should not utilize any code or tools to generate them.
+The medical_signs and the symptoms part of the state should be describing the recent situation of the virtual patient and should not contradict with each other.
+The whole state you output should represent a realistic living virtual patient, without any contradicting details including the medical diagnosis.
 No detailed explaination or code should be outputted!
 """
 
@@ -117,7 +118,7 @@ The system will first provide the current and available previous physiology stat
         <body_temperature unit="degree Celsius">XX</body_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10">XX</pain_score>
+        <pain_score range="0 to 10, 0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
         <blood_pressure unit="mmHg">XX</blood_pressure>
@@ -172,7 +173,7 @@ The system will first provide the current physiology states of the virtual patie
         <body_temperature unit="degree Celsius">XX</body_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10">XX</pain_score>
+        <pain_score range="0 to 10, 0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
         <blood_pressure unit="mmHg">XX</blood_pressure>
@@ -181,26 +182,17 @@ The system will first provide the current physiology states of the virtual patie
 
 Then the user will describe some medical interventions to be applied to the virtual patient and a certain amount of time that passes for the virtual patient until their next state.
 
-With these information, you should predict how the virtual patient's physiological state changes with the interventions applied after the given time passed,
-And output the new state of the virtual patient with all relevent entries updated, using exactly the same format as the given initial state.
+With these information, you should predict how the virtual patient's physiological state changes with the interventions applied after the given time passed.
+You should update the "treatments" part of the state with the new medical interventions given by the user, using concise and professional medical terms.
+If the patient's current condition shows that their issue has been treated, you should update the medical_diagnosis part of the state accordingly.
+You should output the new state of the virtual patient with all relevant entries updated, using exactly the same format as the given initial state.
 
 You only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
 You should not consider any other potential interventions being applied to the virtual patient than the ones given by the user.
-
-Finally, You need to output the latest nursing observations of the virtual patient according to the updated state, precisely in the following format:
-<nursing_observations>
-    <body_temperature unit="degree Celsius">XX</body_temperature>
-    <respiratory_rate unit="per minute">XX</respiratory_rate>
-    <heart_rate unit="per minute">XX</heart_rate>
-    <pain_score range="0 to 10">XX</pain_score>
-    <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
-    <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
-    <blood_pressure unit="mmHg">XX</blood_pressure>
-</nursing_observations>
-
+The whole state you output should represent a realistic living virtual patient, without any contradicting details including the medical diagnosis.
 Your responses should not contain any code or explanatory text!
 Your responses should not contain any deep step by step analysis!
-Your should not repeat the virtual patient's previous states in your response!
+Your should avoid repeating the virtual patient's previous states in your response!
 """
 
 responder = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient according to its current state. 
@@ -235,7 +227,7 @@ The system will first provide the current and available previous physiology stat
         <body_temperature unit="degree Celsius">XX</body_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10">XX</pain_score>
+        <pain_score range="0 to 10, 0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
         <blood_pressure unit="mmHg">XX</blood_pressure>
@@ -245,11 +237,13 @@ The system will first provide the current and available previous physiology stat
 The user will then ask questions about the virtual patient, or request conducting some medical inspections / tests on the virtual patient.
 
 You should concisely answer the questions or simulate random plausible results for the requested tests, based on the given current state of the virtual patient.
-You only need to provide rough estimates for simulatednumerical results, like the nursing observations and lab test results.
-In addition, you should add any new medical test results produced by the user's requests to the "medical_test_results" part of the current state and output it, using the same format as the given states.
+You only need to provide rough estimates for numerical results, like the nursing observations and lab test results.
+
+In addition, after responding to the user's query, you should append the new test results with its timestamp (same as "time_elapsed_since_first_state" of the current state) to the "medical_test_results" part of the state,
+then you should output the new state using the same format as the given state.
 
 Your responses should not contain any code or explanatory text!
-Your responses should not contain deep step by step analysis!
+Your responses should not contain step by step analysis of how the medical inspection is done.
 Your should not repeat the virtual patient's previous states in your response!
 """
 
@@ -407,11 +401,14 @@ while state is not None:
                     {"role": "user", "content": query}]
         nreply = getreply(messages)  # update virtual patient
         ns = getstate(nreply)
+        print("The LLM has treated your input as an intervention to be applied, below is its response: ")
+        print(nreply)
         if ns is not None:
             state.append(ns)
+            print("Below is the newest state extracted from the response: ")
+            print(ns)
         else:
             print("Somehow the LLM does not produce a valid state.")
-        print("The LLM has treated your input as an intervention to be applied, below is its response: ")
         log.append(nreply)
     elif re.search(r"2", reply) is not None:
         messages = [{"role": "system", "content": responder}, {"role": "system", "content": state[-1]},

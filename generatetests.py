@@ -91,32 +91,35 @@ You should then output the initial state of the virtual patient you generated in
         <body_temperature unit="degree Celsius">XX</body_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10">XX</pain_score>
+        <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
-        <blood_pressure unit="mmHg">XX</blood_pressure>
+        <blood_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</blood_pressure>
     </nursing_observations>
 </state>
 
-you should fill in all the entries (replacing all "XXX"s, except the treatments section) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
-You should ensure the state you output exactly follow the given format as plain text, you should not utlize any code or tools to generate them.
-The whole state you output should represent a living virtual patient likely to exist in real life without contradictions.
+you should fill in all entries (replacing all "XXX"s, except the treatments section) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
+You should ensure the state you output exactly follow the given format as plain text, you should not utilize any code or tools to generate them.
+The medical_signs and the symptoms part of the state should be describing the recent situation of the virtual patient and should not contradict with each other.
+The whole state you output should represent a realistic living virtual patient, without any contradicting details including the medical diagnosis.
 No detailed explaination or code should be outputted!
 """
 # generate relevant questions and list of actions per scenario to test if the virtual patient react correctly
 extra = """Based on the initial state of the virtual patient you produced before and the medical scenario described by the user for teaching and training Advanced Life Support,
-you should then output a list of three sensible commands that are likely for a medical student to make when interacting with the virtual patient.
+you should then output a list of three sensible commands that are likely for a professional medical student to make when interacting with the virtual patient.
 
 The first and forth commands should be descriptions of medical interventions to be applied to the virtual patient one after another, both including a certain amount of time that passes for the virtual patient.
 You should output that as: <q1>XXX</q1> and <q4>XXX</q4>
 
-The second and fifth commands should be inquiries regarding the virtual patient's current physiological and medical details, focusing on treating the core issue of the virtual patient.
+The second and fifth commands should be inquiries regarding the virtual patient's current physiological and medical details (must not be asking about the info already included in the virtual patient's state), focused on treating the core issue of the virtual patient.
 You should output that as: <q2>XXX</q2> and <q5>XXX</q5>
 
-The third and sixth commands should be requests of conducting certain medical inspections or testes on the virtual patient to reveal more details about the virtual patient's medical conditions.
+The third and sixth commands should be requests of conducting medical inspections or testes on the virtual patient, to reveal more details about the virtual patient's medical conditions.
 You should output that as: <q3>XXX</q3> and <q6>XXX</q6>
 
-Your output should not include any detailed explaination or code!
+The commands you generate should be concise and realistic with respect to the given state of the virtual patient, focusing on quickly treating the virtual patient.
+The commands you generate do not need to include the reasoning of why they are asked.
+Your output should not include any explanation or code!
 """
 
 
