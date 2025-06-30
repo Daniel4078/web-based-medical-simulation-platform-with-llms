@@ -1,3 +1,7 @@
+import sys
+sys.path.insert(0,'/vol/bitbucket/jw2824/Pulse/engine/src/python')
+sys.path.insert(0,'/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
+
 from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager
 from pulse.cdm.patient import eSex, SEPatient, SEPatientConfiguration
@@ -54,9 +58,11 @@ editable_patient_properties = [
 # built engine bin folder includes json XML files of standard patient states
 
 # get all available patient actions for limiting LLM
-list_of_actions = [c for c in dir(actions) if inspect.isclass(getattr(actions, c)) and c.startswith("SE")]
+# list_of_actions = [c for c in dir(actions) if inspect.isclass(getattr(actions, c)) and c.startswith("SE")]
+list_of_actions = ['SEAction', 'SEAcuteRespiratoryDistressSyndromeExacerbation', 'SEAcuteStress', 'SEAirwayObstruction', 'SEArrhythmia', 'SEAsthmaAttack', 'SEBrainInjury', 'SEBronchoconstriction', 'SECardiovascularMechanicsModification', 'SECardiovascularMechanicsModifiers', 'SEChestCompression', 'SEChestCompressionAutomated', 'SEChestCompressionInstantaneous', 'SEChestOcclusiveDressing', 'SEChronicObstructivePulmonaryDiseaseExacerbation', 'SEConsciousRespiration', 'SEConsumeNutrients', 'SEDyspnea', 'SEExercise', 'SEForcedExhale', 'SEForcedInhale', 'SEForcedPause', 'SEHemorrhage', 'SEHemothorax', 'SEImpairedAlveolarExchangeExacerbation', 'SEIntubation', 'SEMechanicalVentilation', 'SENeedleDecompression', 'SENutrition', 'SEPatientAction', 'SEPericardialEffusion', 'SEPneumoniaExacerbation', 'SEPulmonaryShuntExacerbation', 'SERespiratoryFatigue', 'SERespiratoryMechanics', 'SERespiratoryMechanicsConfiguration', 'SERespiratoryMechanicsModification', 'SERespiratoryMechanicsModifiers', 'SEScalar0To1', 'SEScalarArea', 'SEScalarForce', 'SEScalarFrequency', 'SEScalarLength', 'SEScalarMassPerVolume', 'SEScalarPressure', 'SEScalarTime', 'SEScalarVolume', 'SEScalarVolumePerTime', 'SESubstanceBolus', 'SESubstanceCompoundInfusion', 'SESubstanceInfusion', 'SESupplementalOxygen', 'SETensionPneumothorax', 'SETubeThoracostomy', 'SEUrinate', 'SEUseInhaler']
 # get all available patient conditions for limiting LLM
-list_of_conditions = [c for c in dir(conditions) if inspect.isclass(getattr(conditions, c)) and c.startswith("SE")]
+# list_of_conditions = [c for c in dir(conditions) if inspect.isclass(getattr(conditions, c)) and c.startswith("SE")]
+list_of_conditions = ['SEAcuteRespiratoryDistressSyndrome', 'SEChronicAnemia', 'SEChronicHeartFailure', 'SEChronicObstructivePulmonaryDisease', 'SEChronicPericardialEffusion', 'SEChronicRenalStenosis', 'SEChronicVentricularSystolicDysfunction', 'SECondition', 'SEDehydration', 'SEImpairedAlveolarExchange', 'SEPatientCondition', 'SEPneumonia', 'SEPulmonaryFibrosis', 'SEPulmonaryShunt', 'SEScalar0To1', 'SEScalarArea', 'SEScalarVolume', 'SESepsis']
 # list of all condition types, in SEPatientConfiguration._condition_manager as type SEConditionManager
 __slots__ = ["_ards", "_anemia", "_copd", "_cvsd", "_impaired_alveolar_exchange",
              "_dehydration", "_pericardial_effusion", "_pneumonia",
