@@ -264,6 +264,6 @@ for row in data.itertuples(index=True, name=None):
     print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - t))
 
 # save the database
-data.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests_(1).xlsx")
+data.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests_(1).xlsx", index=False, index_label=False)
 # data.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
 dist.destroy_process_group()
