@@ -149,21 +149,9 @@ And output the new state of the virtual patient with all relevent entries update
 
 You only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
 You should not consider any other potential interventions being applied to the virtual patient than the ones given by the user.
-
-Finally, You need to output the latest nursing observations of the virtual patient according to the updated state, precisely in the following format:
-<nursing_observations>
-    <body_temperature unit="degree Celsius">XX</body_temperature>
-    <respiratory_rate unit="per minute">XX</respiratory_rate>
-    <heart_rate unit="per minute">XX</heart_rate>
-    <pain_score range="0 to 10">XX</pain_score>
-    <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
-    <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
-    <blood_pressure unit="mmHg">XX</blood_pressure>
-</nursing_observations>
-
 Your responses should not contain any code or explanatory text!
 Your responses should not contain any deep step by step analysis!
-Your should not repeat the virtual patient's previous states in your response!
+Your should avoid repeating the virtual patient's previous states in your response!
 """
 
 responder = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient according to its current state. 

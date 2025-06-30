@@ -1,6 +1,7 @@
 import sys
-sys.path.insert(0,'/vol/bitbucket/jw2824/Pulse/engine/src/python')
-sys.path.insert(0,'/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
+
+sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/engine/src/python')
+sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
 
 from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager
@@ -11,6 +12,7 @@ from pulse.cdm.scalars import ElectricPotentialUnit, FrequencyUnit, LengthUnit, 
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
 import inspect
+import re
 
 # Create our PatientConfiguration object
 pc = SEPatientConfiguration()
@@ -59,13 +61,74 @@ editable_patient_properties = [
 
 # get all available patient actions for limiting LLM
 # list_of_actions = [c for c in dir(actions) if inspect.isclass(getattr(actions, c)) and c.startswith("SE")]
-list_of_actions = ['SEAction', 'SEAcuteRespiratoryDistressSyndromeExacerbation', 'SEAcuteStress', 'SEAirwayObstruction', 'SEArrhythmia', 'SEAsthmaAttack', 'SEBrainInjury', 'SEBronchoconstriction', 'SECardiovascularMechanicsModification', 'SECardiovascularMechanicsModifiers', 'SEChestCompression', 'SEChestCompressionAutomated', 'SEChestCompressionInstantaneous', 'SEChestOcclusiveDressing', 'SEChronicObstructivePulmonaryDiseaseExacerbation', 'SEConsciousRespiration', 'SEConsumeNutrients', 'SEDyspnea', 'SEExercise', 'SEForcedExhale', 'SEForcedInhale', 'SEForcedPause', 'SEHemorrhage', 'SEHemothorax', 'SEImpairedAlveolarExchangeExacerbation', 'SEIntubation', 'SEMechanicalVentilation', 'SENeedleDecompression', 'SENutrition', 'SEPatientAction', 'SEPericardialEffusion', 'SEPneumoniaExacerbation', 'SEPulmonaryShuntExacerbation', 'SERespiratoryFatigue', 'SERespiratoryMechanics', 'SERespiratoryMechanicsConfiguration', 'SERespiratoryMechanicsModification', 'SERespiratoryMechanicsModifiers', 'SEScalar0To1', 'SEScalarArea', 'SEScalarForce', 'SEScalarFrequency', 'SEScalarLength', 'SEScalarMassPerVolume', 'SEScalarPressure', 'SEScalarTime', 'SEScalarVolume', 'SEScalarVolumePerTime', 'SESubstanceBolus', 'SESubstanceCompoundInfusion', 'SESubstanceInfusion', 'SESupplementalOxygen', 'SETensionPneumothorax', 'SETubeThoracostomy', 'SEUrinate', 'SEUseInhaler']
+list_of_actions = ['SEAction', 'SEAcuteRespiratoryDistressSyndromeExacerbation', 'SEAcuteStress', 'SEAirwayObstruction',
+                   'SEArrhythmia', 'SEAsthmaAttack', 'SEBrainInjury', 'SEBronchoconstriction',
+                   'SECardiovascularMechanicsModification', 'SECardiovascularMechanicsModifiers', 'SEChestCompression',
+                   'SEChestCompressionAutomated', 'SEChestCompressionInstantaneous', 'SEChestOcclusiveDressing',
+                   'SEChronicObstructivePulmonaryDiseaseExacerbation', 'SEConsciousRespiration', 'SEConsumeNutrients',
+                   'SEDyspnea', 'SEExercise', 'SEForcedExhale', 'SEForcedInhale', 'SEForcedPause', 'SEHemorrhage',
+                   'SEHemothorax', 'SEImpairedAlveolarExchangeExacerbation', 'SEIntubation', 'SEMechanicalVentilation',
+                   'SENeedleDecompression', 'SENutrition', 'SEPatientAction', 'SEPericardialEffusion',
+                   'SEPneumoniaExacerbation', 'SEPulmonaryShuntExacerbation', 'SERespiratoryFatigue',
+                   'SERespiratoryMechanics', 'SERespiratoryMechanicsConfiguration',
+                   'SERespiratoryMechanicsModification', 'SERespiratoryMechanicsModifiers', 'SEScalar0To1',
+                   'SEScalarArea', 'SEScalarForce', 'SEScalarFrequency', 'SEScalarLength', 'SEScalarMassPerVolume',
+                   'SEScalarPressure', 'SEScalarTime', 'SEScalarVolume', 'SEScalarVolumePerTime', 'SESubstanceBolus',
+                   'SESubstanceCompoundInfusion', 'SESubstanceInfusion', 'SESupplementalOxygen',
+                   'SETensionPneumothorax', 'SETubeThoracostomy', 'SEUrinate', 'SEUseInhaler']
 # get all available patient conditions for limiting LLM
 # list_of_conditions = [c for c in dir(conditions) if inspect.isclass(getattr(conditions, c)) and c.startswith("SE")]
-list_of_conditions = ['SEAcuteRespiratoryDistressSyndrome', 'SEChronicAnemia', 'SEChronicHeartFailure', 'SEChronicObstructivePulmonaryDisease', 'SEChronicPericardialEffusion', 'SEChronicRenalStenosis', 'SEChronicVentricularSystolicDysfunction', 'SECondition', 'SEDehydration', 'SEImpairedAlveolarExchange', 'SEPatientCondition', 'SEPneumonia', 'SEPulmonaryFibrosis', 'SEPulmonaryShunt', 'SEScalar0To1', 'SEScalarArea', 'SEScalarVolume', 'SESepsis']
+list_of_conditions = ['SEAcuteRespiratoryDistressSyndrome', 'SEChronicAnemia', 'SEChronicHeartFailure',
+                      'SEChronicObstructivePulmonaryDisease', 'SEChronicPericardialEffusion', 'SEChronicRenalStenosis',
+                      'SEChronicVentricularSystolicDysfunction', 'SECondition', 'SEDehydration',
+                      'SEImpairedAlveolarExchange', 'SEPatientCondition', 'SEPneumonia', 'SEPulmonaryFibrosis',
+                      'SEPulmonaryShunt', 'SEScalar0To1', 'SEScalarArea', 'SEScalarVolume', 'SESepsis']
 # list of all condition types, in SEPatientConfiguration._condition_manager as type SEConditionManager
 __slots__ = ["_ards", "_anemia", "_copd", "_cvsd", "_impaired_alveolar_exchange",
              "_dehydration", "_pericardial_effusion", "_pneumonia",
              "_pulmonary_fibrosis", "_pulmonary_shunt", "_renal_stenosis", "_sepsis",
              "_initial_environmental_conditions"]
 # need to have a map between the words used in the scenarios and the words used by the engine.
+
+# use regex to parse state from LLM output
+test_state = """<state>
+    <index>001</index>
+    <time_elapsed_since_first_state format="Day/Hour/Minute">0/00/00</time_elapsed_since_first_state>
+    <demographics>
+        <age>45</age>
+        <gender>Male</gender>
+        <ethnicity>Caucasian</ethnicity>
+    </demographics>
+    <medical_diagnosis description="the core issue to be handled">Ventricular Fibrillation (VF) Cardiac Arrest</medical_diagnosis>
+    <symptoms description="abnormalities felt or experienced by virtual patient">
+        <entry>Loss of consciousness</entry>
+        <entry>Palpitations</entry>
+        <entry>Chest pain</entry>
+    </symptoms>
+    <medical_signs description="observable indications of medical conditions on virtual patient">
+        <entry>Irregular heartbeats</entry>
+        <entry>Pale skin</entry>
+        <entry>Blue lips</entry>
+    </medical_signs>
+    <treatments description="list of applied medical interventions">
+    </treatments>
+    <medical_test_results description="results of medical tests conducted">
+    </medical_test_results>
+    <nursing_observations>
+        <body_temperature unit="degree Celsius">37.0</body_temperature>
+        <respiratory_rate unit="per minute">0</respiratory_rate>
+        <heart_rate unit="per minute">0</heart_rate>
+        <pain_score range="0 to 10">7</pain_score>
+        <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">unresponsive</level_of_alertness>
+        <blood_oxygen_saturation unit="%">95</blood_oxygen_saturation>
+        <blood_pressure unit="mmHg">0</blood_pressure>
+    </nursing_observations>
+</state>
+"""
+
+
+def getstate(reply):
+    match = re.search(
+        r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state format="Day\/Hour\/Minute">(\d+\/\d+\/\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender>(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<blood_pressure unit="mmHg">([\d.]+)<\/blood_pressure>\n +<\/nursing_observations>\n<\/state>',
+        reply)
+    return match
