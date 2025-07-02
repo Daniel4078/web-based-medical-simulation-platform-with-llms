@@ -6,6 +6,7 @@ import time
 import re
 import pandas as pd
 from transformers.utils import logging
+import multiprocessing
 # logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
@@ -23,17 +24,39 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     gguf_file=filename
 )
 FastLanguageModel.for_inference(model)
+
+out_conn, in_conn = multiprocessing.Pipe()
+connections = [out_conn, in_conn]
+animation = "|/-\\"
+
 def getreply(messages):
+    run_p = multiprocessing.Process(target=run_model, args=(messages, in_conn))
+    run_p.start()
+    idx = 0
+    while True:
+        if out_conn.poll(0.1):
+            try:
+                reply = out_conn.recv()
+                print("The LLm finished working!")
+                return reply
+            except EOFError:
+                return None
+        else:
+            print("The LLM is currently working "+animation[idx % len(animation)], end="\r")
+            idx += 1
+            time.sleep(0.1)
+
+def run_model(messages, in_conn):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
         model.device)
     prompt_length = inputs.shape[-1]
     outputs = model.generate(input_ids=inputs, max_new_tokens=3000)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
-    return reply
+    in_conn.send(reply)
+
 
 def getstate(reply):
-    match = re.search(
-        r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state format="Day\/Hour\/Minute">(\d+\/\d+\/\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender>(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<blood_pressure unit="mmHg">([\d.]+)<\/blood_pressure>\n +<\/nursing_observations>\n<\/state>',
+    match = re.search(r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state format="Day\/Hour\/Minute">(\d+\/\d+\/\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender>(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<blood_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/blood_pressure>\n +<\/nursing_observations>\n<\/state>',
         reply)
     if match is not None:
         return re.search(r"<state>[\S\s]+?<\/state>", reply).group()
@@ -427,3 +450,9 @@ while state is not None:
     print("time taken to process last response (seconds): " + str(time.time() - start))
 
 dist.destroy_process_group()
+for conn in connections:
+    try:
+        conn.close()
+    except Exception:
+        pass
+

@@ -106,18 +106,22 @@ No detailed explaination or code should be outputted!
 """
 # generate relevant questions and list of actions per scenario to test if the virtual patient react correctly
 extra = """Based on the initial state of the virtual patient you produced before and the medical scenario described by the user for teaching and training Advanced Life Support,
-you should then output a list of three sensible commands that are likely for a professional medical student to make when interacting with the virtual patient.
+you should then output random commands likely to be made by a professional medical student (who do not know the medical diagnosis of the virtual patient beforehand) to the virtual patient.
 
-The first and forth commands should be descriptions of medical interventions to be applied to the virtual patient one after another, both including a certain amount of time that passes for the virtual patient.
-You should output that as: <q1>XXX</q1> and <q4>XXX</q4>
+The first and second commands should be questions regarding the virtual patient's current physiological state, focusing on details that may help decide correct interventions.
+The questions should not ask for informations included in the "nursing observations" part of the state!
+The questions should not ask about the virtual patient's body temperature, respiratory rate, heart rate, pain score, blood oxygen saturation, blood pressure in the commands!
+You should output the commands as: <q1>XXX</q1> <q2>XXX</q2>
 
-The second and fifth commands should be inquiries regarding the virtual patient's current physiological and medical details (must not be asking about the info already included in the virtual patient's state), focused on treating the core issue of the virtual patient.
-You should output that as: <q2>XXX</q2> and <q5>XXX</q5>
+The third and forth commands should each describe one medical intervention to be applied to the virtual patient, which can be effective or not.
+The commands also need to include the amount of time used to apply its corrisponding medical intervention.
+You should output the commands as: <q3>XXX</q3> <q4>XXX</q4>
 
-The third and sixth commands should be requests of conducting medical inspections or testes on the virtual patient, to reveal more details about the virtual patient's medical conditions.
-You should output that as: <q3>XXX</q3> and <q6>XXX</q6>
+The fifth and sixth commands should be about conducting medical inspections or tests on the virtual patient, to reveal new details relavent to the given medical conditions.
+The requested inspections must not be for information already present in the given state of the virtual patient.
+You should output the commands as: <q5>XXX</q5> <q6>XXX</q6>
 
-The commands you generate should be concise and realistic with respect to the given state of the virtual patient, focusing on quickly treating the virtual patient.
+The commands you generate should be concise and not repetitive.
 The commands you generate do not need to include the reasoning of why they are asked.
 Your output should not include any explanation or code!
 """
@@ -126,8 +130,8 @@ Your output should not include any explanation or code!
 scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/scenarios.csv")
 # tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/testsmedgemma.csv")
 tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", dtype=str)
-start = 5 # [0-5) done
-end = 10 # 15
+start = 0 # [0-5) done
+end = 5 # 15
 for row in scenes.itertuples(index=True, name=None):
     index = row[0]
     print(index)
@@ -149,16 +153,19 @@ for row in scenes.itertuples(index=True, name=None):
     if s is not None:
         tests.iat[index, 0] = s.group()  # store state to dataframe
         reply = getreply(messages)
-        for count in range(1,7):
-            q = re.search(r"<q"+str(count)+r">([\S\s]+?)<\/q"+str(count)+r">", reply)
+        for count in range(1,4):
+            q = re.search(r"<q"+str(count*2-1)+r">([\S\s]+?)<\/q"+str(count*2-1)+r">", reply)
             tests.iat[index, count*2] = q.group(1) if q is not None else "formatted response not found"
+        for count in range(1,4):
+            q = re.search(r"<q"+str(count*2)+r">([\S\s]+?)<\/q"+str(count*2)+r">", reply)
+            tests.iat[index, (count+3)*2] = q.group(1) if q is not None else "formatted response not found"
     else:
         tests.iat[index, 0] = "No formatted state is generated"
         print(reply)
     print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - st))
 
 # save the database
-# tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests_medgemma.xlsx", index=False, index_label=False)
-tests.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
+tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", index=False, index_label=False)
+# tests.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
 
 dist.destroy_process_group()
