@@ -8,10 +8,10 @@ import pandas as pd
 from transformers.utils import logging
 import multiprocessing
 # logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
-os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
+os.environ['HF_HOME'] = '../cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
-os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
-model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
+os.environ["TRITON_CACHE_DIR"] = '../cache'
+model_id = "../HuatuoSkywork"
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
     max_seq_length=2048,  # increase for longer reasoning traces
@@ -20,7 +20,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     # max_lora_rank=32,  # Larger rank = smarter, but slower
     # gpu_memory_utilization=0.6,  # Reduce if out of memory
     local_files_only=True,
-    cache_dir="/vol/bitbucket/jw2824/cache",
+    cache_dir="../cache",
     gguf_file=filename
 )
 FastLanguageModel.for_inference(model)
@@ -107,7 +107,7 @@ you should fill in all entries (replacing all "XXX"s, except the treatments sect
 You should ensure the state you output exactly follow the given format as plain text, you should not utilize any code or tools to generate them.
 The medical_signs and the symptoms part of the state should be describing the recent situation of the virtual patient and should not contradict with each other.
 The whole state you output should represent a realistic living virtual patient, without any contradicting details including the medical diagnosis.
-No detailed explaination or code should be outputted!
+No detailed explanation or code should be outputted!
 """
 
 interpreter = """As an assistant, you will try to interpret the user's input in the context of interacting with a virtual patient.
@@ -150,18 +150,16 @@ The system will first provide the current and available previous physiology stat
 
 The user's input should be in only one of the following categories:
 1. Description of some medical interventions to be applied to the virtual patient with a certain amount of time that passes for the virtual patient. 
-2. General simple questions regarding the medical conditions of the virtual patient, or requests of conducting certain medical inspections / tests on the virtual patient.
+2. General simple questions regarding the medical conditions of the virtual patient, or requests of conducting medical inspections / tests on the virtual patient.
+3. Insensible as an interaction to the virtual patient, or inapplicable to the virtual patient, or contain requests for complex analysis of the virtual patient's future states.
 
-You should determine what category the user's input belongs to and whether it is sensible or applicable in the context of interacting with the given virtual patient.
-On one hand, if the user's input is not sensible or applicable to the current virtual patient due to potential spelling mistakes or misunderstandings; 
-or contain requests for complex analysis of the virtual patient's future states, then you should suggest a plausible alternative that make more sense in the following format:
+You should determine what category the user's input belongs to.
+You should output "[1]" when the input is in the first category, and "[2]" if the input is in the second category.
+If it is in the third category, then you should suggest a plausible alternative that make more sense in the following format:
 <suggestion>XXX</suggestion>
 
-On the other hand, if the user's input is sensible or applicable, then you should output "<1>" if it is in the first category, and "<2>" if it is in the second category.
-
-There should be no code,no discursive text, or too much explaination in your response!
-You should not answer the user's prompt and you should focus on deciding the category of that prompt.
-You should only suggeste an alternative when that prompt does not make sense and no category can be assigned!
+There should be no code, discursive text, or explanation in your response!
+You should not answer the user's prompt!
 """
 
 stepper = """As an educational and professional assistant, you will simulate how a low fidelity virtual patient's medical conditions change over time after applying certain medical interventions.
@@ -184,7 +182,7 @@ The system will first provide the current physiology states of the virtual patie
         <entry>XX</entry>
         ...
     </medical_signs>
-    <treatments description="list of medical interventions applied">
+    <treatments description="list of applied medical interventions">
         <entry>XX</entry>
         ...
     </treatments>
@@ -196,10 +194,10 @@ The system will first provide the current physiology states of the virtual patie
         <body_temperature unit="degree Celsius">XX</body_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10, 0 if unconscious">XX</pain_score>
+        <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
-        <blood_pressure unit="mmHg">XX</blood_pressure>
+        <blood_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</blood_pressure>
     </nursing_observations>
 </state>
 
@@ -250,10 +248,10 @@ The system will first provide the current and available previous physiology stat
         <body_temperature unit="degree Celsius">XX</body_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10, 0 if unconscious">XX</pain_score>
+        <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
-        <blood_pressure unit="mmHg">XX</blood_pressure>
+        <blood_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</blood_pressure>
     </nursing_observations>
 </state>
 
@@ -266,8 +264,8 @@ In addition, after responding to the user's query, you should append the new tes
 then you should output the new state using the same format as the given state.
 
 Your responses should not contain any code or explanatory text!
-Your responses should not contain step by step analysis of how the medical inspection is done.
-Your should not repeat the virtual patient's previous states in your response!
+You should not explain any detail about the requested medical inspections, like what is it or how to do it!
+You should not repeat the virtual patient's previous states in your response!
 """
 
 # ask user about the general scenario settings or manual setting initial states

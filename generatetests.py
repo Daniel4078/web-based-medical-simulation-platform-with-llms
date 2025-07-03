@@ -102,7 +102,7 @@ you should fill in all entries (replacing all "XXX"s, except the treatments sect
 You should ensure the state you output exactly follow the given format as plain text, you should not utilize any code or tools to generate them.
 The medical_signs and the symptoms part of the state should be describing the recent situation of the virtual patient and should not contradict with each other.
 The whole state you output should represent a realistic living virtual patient, without any contradicting details including the medical diagnosis.
-No detailed explaination or code should be outputted!
+No detailed explanation or code should be outputted!
 """
 # generate relevant questions and list of actions per scenario to test if the virtual patient react correctly
 extra = """Based on the initial state of the virtual patient you produced before and the medical scenario described by the user for teaching and training Advanced Life Support,

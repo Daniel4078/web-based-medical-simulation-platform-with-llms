@@ -13,3 +13,11 @@ The charts above are largely deprecated due to 1 team member leaving this projec
 
 This is a (lucidchart) link to a gantt chart showing the plan of the project a rough timeline with milestone.
 https://lucid.app/lucidchart/9fdaf5ba-8bc0-4162-82f9-14462163ac13/edit?viewport_loc=-2052%2C801%2C1735%2C766%2C0_0&invitationId=inv_32a7c3a4-3c06-46bc-a9cc-907aa6f32be5
+
+
+To run "interactive.py" (which allows the user to go through the whole process from designing the initial state of the virtual patient, 
+to interacting with the virtual patient through various commands, by chatting with the LLM model with pure text in real time in command line), 
+please go through the steps below to set up the environment:
+1. unzip from "unslothenv.zip" in the repo and activate the python virtual environment "unslothenv". Or install unsloth youself by following the guidance on https://docs.unsloth.ai/get-started/installing-+-updating/pip-install
+2. download model weight of grimjim/HuatuoSkywork-o1-Llama-3.1-8B through commandline **_to a local folder named "HuatuoSkywork" on the same level of this repo's folder_**: `huggingface-cli download grimjim/HuatuoSkywork-o1-Llama-3.1-8B --local-dir HuatuoSkywork`
+3. run "interactive.py" in the active virtual environment like: `python interactive.py`
