@@ -60,6 +60,49 @@ editable_patient_properties = [
     "TotalLungCapacity   	SEScalarVolume",
     "Weight   	SEScalarMass"]
 # need to redesign the state used by LLM (with the prompt) according to the capability of Pulse. Email supervisor for advice!
+# the default monitored data
+data_request_mgr = SEDataRequestManager()
+data_request_mgr.set_data_requests([
+    SEDataRequest.create_physiology_request("HeartRate", unit=FrequencyUnit.Per_min),
+    SEDataRequest.create_physiology_request("ArterialPressure", unit=PressureUnit.mmHg),
+    SEDataRequest.create_physiology_request("MeanArterialPressure", unit=PressureUnit.mmHg),
+    SEDataRequest.create_physiology_request("SystolicArterialPressure", unit=PressureUnit.mmHg),
+    SEDataRequest.create_physiology_request("DiastolicArterialPressure", unit=PressureUnit.mmHg),
+    SEDataRequest.create_physiology_request("OxygenSaturation"),
+    SEDataRequest.create_physiology_request("EndTidalCarbonDioxidePressure", unit=PressureUnit.mmHg),
+    SEDataRequest.create_physiology_request("RespirationRate", unit=FrequencyUnit.Per_min),
+    SEDataRequest.create_physiology_request("SkinTemperature", unit=TemperatureUnit.C),
+    SEDataRequest.create_physiology_request("CardiacOutput", unit=VolumePerTimeUnit.L_Per_min),
+    SEDataRequest.create_physiology_request("BloodVolume", unit=VolumeUnit.mL),
+    SEDataRequest.create_ecg_request("Lead3ElectricPotential", unit=ElectricPotentialUnit.mV),
+    # the engine only comes with Lead3 versions of ECG
+    SEDataRequest.create_gas_compartment_substance_request("Carina", "CarbonDioxide", "PartialPressure",
+                                                           unit=PressureUnit.mmHg)
+])
+# generate nursing observations as json from engine data
+# The results array contains a value for each of the data requests made above
+# The order of the array is in the same order as the data requests array is
+# NOTE that the results array also contains the simulation time at results[0]
+# So the length is Number of Data Requests + 1
+# Think of this array as starting at index 1, and in the same order as above
+results = pulse.pull_data()
+ns_root = ET.Element('nursing_observations')
+bt = ET.SubElement(ns_root, 'body_temperature', attrib={'unit': "degree Celsius"})
+bt.text = results[9]  # should be skin or body temp?
+rr = ET.SubElement(ns_root, 'respiratory_rate', attrib={'unit': "per minute"})
+rr.text = results[8]
+hr = ET.SubElement(ns_root, 'heart_rate', attrib={'unit': "per minute"})
+hr.text = results[1]
+ps = ET.SubElement(ns_root, 'pain_score', attrib={'range': "0 to 10", 'notice': "0 if unconscious"})
+# the engine does not model patient feelings like pain at all
+loa = ET.SubElement(ns_root, 'level_of_alertness',
+                    attrib={'range': "alert/verbal_responsive/pain_responsive/unresponsive"})
+# same as above
+bos = ET.SubElement(ns_root, 'blood_oxygen_saturation', attrib={'unit': "%"})
+bos.text = results[6]
+bp = ET.SubElement(ns_root, 'blood_pressure', attrib={'unit': "mmHg", 'notice': "0 if heart_rate is 0"})
+bp.text = results[2]  # or 3 or 4 + 5
+
 # convert state to json patient format!
 # example /vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/Soldier.json
 with open('/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/Soldier.json') as f:
@@ -135,14 +178,87 @@ list_of_actions = ['AcuteRespiratoryDistressSyndromeExacerbation', 'AcuteStress'
 # list_of_conditions = [c for c in dir(conditions) if inspect.isclass(getattr(conditions, c)) and c.startswith("SE")]
 list_of_conditions = ['AcuteRespiratoryDistressSyndrome', 'ChronicAnemia', 'ChronicHeartFailure',
                       'ChronicObstructivePulmonaryDisease', 'ChronicPericardialEffusion', 'ChronicRenalStenosis',
-                      'ChronicVentricularSystolicDysfunction', 'Dehydration',
-                      'ImpairedAlveolarExchange', 'Pneumonia', 'PulmonaryFibrosis',
-                      'PulmonaryShunt', 'Sepsis']
+                      'ChronicVentricularSystolicDysfunction', 'Dehydration', 'ImpairedAlveolarExchange', 'Pneumonia',
+                      'PulmonaryFibrosis', 'PulmonaryShunt', 'Sepsis']
 # list of all condition types, in SEPatientConfiguration._condition_manager as type SEConditionManager
-__slots__ = ["_ards", "_anemia", "_copd", "_cvsd", "_impaired_alveolar_exchange",
-             "_dehydration", "_pericardial_effusion", "_pneumonia",
-             "_pulmonary_fibrosis", "_pulmonary_shunt", "_renal_stenosis", "_sepsis",
-             "_initial_environmental_conditions"]
+__slots__ = ["_ards", "_anemia", "_copd", "_cvsd", "_impaired_alveolar_exchange", "_dehydration",
+             "_pericardial_effusion", "_pneumonia", "_pulmonary_fibrosis", "_pulmonary_shunt", "_renal_stenosis",
+             "_sepsis", "_initial_environmental_conditions"]
+# the list of all substances already available in builds/install/bin/substances.
+substances = ["Acetoacetate", "Carboxyhemoglobin", "ForestFireParticulate", "Lorazepam", "Oxygen", "Sodium", "Albumin",
+              "Chloride", "Furosemide", "Midazolam", "Oxyhemoglobin", "Succinylcholine", "Albuterol", "Blood",
+              "PackedRBC", "Saline", "Sweat", "Globulin", "Morphine", "Phenylephrine", "Tristearin",
+              "Bicarbonate", "Creatinine", "Glucose", "Naloxone", "Potassium", "Urea", "Calcium", "Desflurane",
+              "Hemoglobin", "Nitrogen", "Pralidoxime", "Carbaminohemoglobin", "Epinephrine", "Insulin",
+              "Norepinephrine", "Prednisone", "CarbonDioxide", "Etomidate", "Ketamine", "Oversedation", "Propofol",
+              "CarbonMonoxide", "Fentanyl", "Lactate", "OxyCarbaminohemoglobin", "Rocuronium"]
+# can add more customized substance by:
+"""{
+  "Name": "Calcium",
+  "MolarMass": {
+    "ScalarMassPerAmount": {
+      "Value": 40.08,
+      "Unit": "g/mol"
+    }
+  },
+  "State": "Liquid",
+  "Clearance": {
+    "SystemicClearance": {
+      "FractionExcretedInFeces": {
+        "Scalar0To1": {
+        }
+      },
+      "FractionUnboundInPlasma": {
+        "Scalar0To1": {
+          "Value": 1.0
+        }
+      },
+      "IntrinsicClearance": {
+        "ScalarVolumePerTimeMass": {
+          "Unit": "mL/min kg"
+        }
+      },
+      "RenalClearance": {
+        "ScalarVolumePerTimeMass": {
+          "Unit": "mL/min kg"
+        }
+      },
+      "SystemicClearance": {
+        "ScalarVolumePerTimeMass": {
+          "Value": 0.018,
+          "Unit": "mL/min kg"
+        }
+      }
+    },
+    "RenalClearance": {
+      "Clearance": {
+        "ScalarVolumePerTimeMass": {
+          "Unit": "mL/min kg"
+        }
+      },
+      "Regulation": {
+        "ChargeInBlood": "Positive",
+        "FractionUnboundInPlasma": {
+          "Scalar0To1": {
+            "Value": 1.0
+          }
+        },
+        "ReabsorptionRatio": {
+          "Value": 0.99
+        },
+        "TransportMaximum": {
+          "ScalarMassPerTime": {
+            "Value": "Infinity",
+            "Unit": "mg/min"
+          }
+        }
+      }
+    }
+  },
+  "Valence": {
+    "Value": 2.0
+  }
+}"""
 # need to have a map between the words used in the scenarios and the words used by the engine.
 
 # use regex to parse state from LLM output
@@ -156,39 +272,39 @@ test_state = """<state>
     </demographics>
     <medical_diagnosis description="the core issue to be handled">Ventricular Fibrillation (VF) Cardiac Arrest</medical_diagnosis>
     <symptoms description="abnormalities felt or experienced by virtual patient">
-        <entry>Loss of consciousness</entry>
-        <entry>Palpitations</entry>
-        <entry>Chest pain</entry>
+        <entry>Unconsciousness</entry>
+        <entry>Seizure activity</entry>
+        <entry>Blue discoloration of the skin</entry>
     </symptoms>
     <medical_signs description="observable indications of medical conditions on virtual patient">
-        <entry>Irregular heartbeats</entry>
-        <entry>Pale skin</entry>
-        <entry>Blue lips</entry>
+        <entry>Ventricular fibrillation on ECG</entry>
+        <entry>Pale and cool skin</entry>
+        <entry>Weak or absent pulses</entry>
     </medical_signs>
     <treatments description="list of applied medical interventions">
     </treatments>
     <medical_test_results description="results of medical tests conducted">
     </medical_test_results>
     <nursing_observations>
-        <body_temperature unit="degree Celsius">37.0</body_temperature>
-        <respiratory_rate unit="per minute">0</respiratory_rate>
+        <body_temperature unit="degree Celsius">35.5</body_temperature>
+        <respiratory_rate unit="per minute">12</respiratory_rate>
         <heart_rate unit="per minute">0</heart_rate>
-        <pain_score range="0 to 10">7</pain_score>
+        <pain_score range="0 to 10" notice= "0 if unconscious">0</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">unresponsive</level_of_alertness>
-        <blood_oxygen_saturation unit="%">95</blood_oxygen_saturation>
-        <blood_pressure unit="mmHg">0</blood_pressure>
+        <blood_oxygen_saturation unit="%">85</blood_oxygen_saturation>
+        <blood_pressure unit="mmHg" notice="0 if heart_rate is 0">0</blood_pressure>
     </nursing_observations>
-</state>
-"""
+</state>"""
 
 
 def getstate(reply):
-    match = re.search(r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state format="Day\/Hour\/Minute">(\d+\/\d+\/\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender>(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<blood_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/blood_pressure>\n +<\/nursing_observations>\n<\/state>',
+    match = re.search(
+        r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state format="Day\/Hour\/Minute">(\d+\/\d+\/\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender>(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<blood_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/blood_pressure>\n +<\/nursing_observations>\n<\/state>',
         reply)
     if match is None:
         return None
-    base = '<?xml version="1.0"?>\n'+reply
-    root = ET.fromstring(base) # a recursive tree of Elements, example:
+    base = '<?xml version="1.0"?>\n' + reply
+    root = ET.fromstring(base)  # a recursive tree of Elements, example:
     # root.tag = "state"
     # root.attrib = {}
     # root.text = everthing between <state> and <\state>

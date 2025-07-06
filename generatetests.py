@@ -12,8 +12,7 @@ os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
 
-
-model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork" # average 400-800 second per scene
+model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"  # average 400-800 second per scene
 # model_id = "/vol/bitbucket/jw2824/individual/HuatuoGPT" # average 1900-2100 second per scene
 filename = None
 
@@ -38,15 +37,17 @@ FastLanguageModel.for_inference(model)
 
 from gradio_client import Client
 
-def medgemma4bBAPI(prompt): # only 1 system prompt, may be not suitable
+
+def medgemma4bBAPI(prompt):  # only 1 system prompt, may be not suitable
     client = Client("warshanks/medgemma-4b-it")
     result = client.predict(
-        message={"text":prompt},
+        message={"text": prompt},
         param_2=context,
         param_3=2048,
         api_name="/chat"
     )
     return result
+
 
 def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
@@ -106,7 +107,8 @@ No detailed explanation or code should be outputted!
 """
 # generate relevant questions and list of actions per scenario to test if the virtual patient react correctly
 extra = """Based on the initial state of the virtual patient you produced before and the medical scenario described by the user for teaching and training Advanced Life Support,
-you should then output random commands likely to be made by a professional medical student (who do not know the medical diagnosis of the virtual patient beforehand) to the virtual patient.
+you should then output commands likely to be made by a professional medical student (who do not know the medical diagnosis of the virtual patient beforehand) to the virtual patient.
+The commands you generate should reflect the key knowledge points of this medical scenario given before.
 
 The first and second commands should be questions regarding the virtual patient's current physiological state, focusing on details that may help decide correct interventions.
 The questions should not ask for informations included in the "nursing observations" part of the state!
@@ -126,12 +128,12 @@ The commands you generate do not need to include the reasoning of why they are a
 Your output should not include any explanation or code!
 """
 
-
 scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/scenarios.csv")
 # tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/testsmedgemma.csv")
-tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", dtype=str)
-start = 0 # [0-5) done
-end = 5 # 15
+tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx",
+                      dtype=str)
+start = 0  # [0-5) done
+end = 5  # 15
 for row in scenes.itertuples(index=True, name=None):
     index = row[0]
     print(index)
@@ -153,19 +155,20 @@ for row in scenes.itertuples(index=True, name=None):
     if s is not None:
         tests.iat[index, 0] = s.group()  # store state to dataframe
         reply = getreply(messages)
-        for count in range(1,4):
-            q = re.search(r"<q"+str(count*2-1)+r">([\S\s]+?)<\/q"+str(count*2-1)+r">", reply)
-            tests.iat[index, count*2] = q.group(1) if q is not None else "formatted response not found"
-        for count in range(1,4):
-            q = re.search(r"<q"+str(count*2)+r">([\S\s]+?)<\/q"+str(count*2)+r">", reply)
-            tests.iat[index, (count+3)*2] = q.group(1) if q is not None else "formatted response not found"
+        for count in range(1, 4):
+            q = re.search(r"<q" + str(count * 2 - 1) + r">([\S\s]+?)<\/q" + str(count * 2 - 1) + r">", reply)
+            tests.iat[index, count * 2] = q.group(1) if q is not None else "formatted response not found"
+        for count in range(1, 4):
+            q = re.search(r"<q" + str(count * 2) + r">([\S\s]+?)<\/q" + str(count * 2) + r">", reply)
+            tests.iat[index, (count + 3) * 2] = q.group(1) if q is not None else "formatted response not found"
     else:
         tests.iat[index, 0] = "No formatted state is generated"
         print(reply)
-    print("time taken to go through " + str(index+1) + " scenario (seconds): " + str(time.time() - st))
+    print("time taken to go through " + str(index + 1) + " scenario (seconds): " + str(time.time() - st))
 
 # save the database
-tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx", index=False, index_label=False)
+tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx",
+               index=False, index_label=False)
 # tests.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
 
 dist.destroy_process_group()
