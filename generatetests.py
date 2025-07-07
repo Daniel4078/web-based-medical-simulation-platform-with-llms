@@ -28,7 +28,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     # load_in_4bit=True,
     fast_inference=True,
     # max_lora_rank=32,  # Larger rank = smarter, but slower
-    # gpu_memory_utilization=0.6,  # Reduce if out of memory
+    gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
     cache_dir="/vol/bitbucket/jw2824/cache",
     gguf_file=filename

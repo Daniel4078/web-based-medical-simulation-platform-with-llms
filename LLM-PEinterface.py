@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 import simplejson as json
 
 # Create our PatientConfiguration object
+pulse = PulseEngine()
 pc = SEPatientConfiguration()
 # By default, pulse will look for data files in the working directory of your program "./"
 # You can change that in your patient configuration
@@ -100,10 +101,11 @@ loa = ET.SubElement(ns_root, 'level_of_alertness',
 # same as above
 bos = ET.SubElement(ns_root, 'blood_oxygen_saturation', attrib={'unit': "%"})
 bos.text = results[6]
-bp = ET.SubElement(ns_root, 'blood_pressure', attrib={'unit': "mmHg", 'notice': "0 if heart_rate is 0"})
-bp.text = results[2]  # or 3 or 4 + 5
+bp = ET.SubElement(ns_root, 'mean_arterial_pressure', attrib={'unit': "mmHg", 'notice': "0 if heart_rate is 0"})
+bp.text = results[2]  # or 3 or 4 + 5, use mean should be good
 
 # convert state to json patient format!
+
 # example /vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/Soldier.json
 with open('/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/Soldier.json') as f:
     d = json.load(f)

@@ -18,10 +18,9 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     # load_in_4bit=True,
     fast_inference=True,
     # max_lora_rank=32,  # Larger rank = smarter, but slower
-    # gpu_memory_utilization=0.6,  # Reduce if out of memory
+    gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
     cache_dir="../cache",
-    gguf_file=filename
 )
 FastLanguageModel.for_inference(model)
 
@@ -53,6 +52,7 @@ def run_model(messages, in_conn):
     outputs = model.generate(input_ids=inputs, max_new_tokens=3000)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
     in_conn.send(reply)
+    return None
 
 
 def getstate(reply):
@@ -267,7 +267,7 @@ Your responses should not contain any code or explanatory text!
 You should not explain any detail about the requested medical inspections, like what is it or how to do it!
 You should not repeat the virtual patient's previous states in your response!
 """
-
+temp = [""]*10
 # ask user about the general scenario settings or manual setting initial states
 while True:
     mode = input("Type '1' if want to fill in the initial patient state manually; \ntype '2' if want to given descriptions of a scenario and auto-generate a corresponding initial patient state; \ntype 'exit' to exit :")
@@ -283,14 +283,15 @@ while True:
     <medical_diagnosis description="the core issue to be handled">{medical_diagnosis}</medical_diagnosis>"""
         print("______________________________________")
         print("Lets start fill in the details of the virtual patient.")
-        state.format(index=input("input the index number of the state, usually '1' as the initial state: "))
-        state.format(Day=input("input the number of days past since the first state, use '0' for the initial state: "))
-        state.format(Hour=input("input the number of hours past since the first state, use '0' for the initial state: "))
-        state.format(Minute=input("input the number of minutes past since the first state, use '0' for the initial state: "))
-        state.format(age=input("input the age of the virtual patient: "))
-        state.format(gender=input("input the gender of the virtual patient: "))
-        state.format(ethnicity=input("input the ethnicity of the virtual patient: "))
-        state.format(medical_diagnosis=input("input the medical diagnosis of the main issue on the virtual patient: "))
+        temp[0] = input("input the index number of the state, usually '1' as the initial state: ")
+        temp[1] = input("input the number of days past since the first state, use '0' for the initial state: ")
+        temp[2] = input("input the number of hours past since the first state, use '0' for the initial state: ")
+        temp[3] = input("input the number of minutes past since the first state, use '0' for the initial state: ")
+        temp[4] = input("input the age of the virtual patient: ")
+        temp[5] = input("input the gender of the virtual patient: ")
+        temp[6] = input("input the ethnicity of the virtual patient: ")
+        temp[7] = input("input the medical diagnosis of the main issue on the virtual patient: ")
+        state = state.format(index=temp[0], Day=temp[1], Hour=temp[2], Minute=temp[3], age=temp[4], gender=temp[5], ethnicity=temp[6], medical_diagnosis=temp[7])
         print("______________________________________")
         print("Lets fill in a list of symptoms on the virtual patient.")
         state += """
@@ -348,13 +349,14 @@ while True:
 </state>"""
         print("______________________________________")
         print("Lets fill in the first nursing observation details of the virtual patient.")
-        state.format(body_temperature=input("input the body temperature of the virtual patient, unit is degree Celsius: "))
-        state.format(respiratory_rate=input("input the respiratory rate of the virtual patient, unit is beats per minute: "))
-        state.format(heart_rate=input("input the heart rate of the virtual patient, unit is beats per minute: "))
-        state.format(pain_score=input("input the pain score of the virtual patient, from 0 to 10: "))
-        state.format(level_of_alertness=input("input the level of alertness of the virtual patient, from 'alert/verbal_responsive/pain_responsive/unresponsive': "))
-        state.format(blood_oxygen_saturation=input("input the blood oxygen saturation of the virtual patient, unit is %: "))
-        state.format(blood_pressure=input("input the blood pressure of the virtual patient, unit is mmHg: "))
+        temp[0] = input("input the body temperature of the virtual patient, unit is degree Celsius: ")
+        temp[1] = input("input the respiratory rate of the virtual patient, unit is beats per minute: ")
+        temp[2] = input("input the heart rate of the virtual patient, unit is beats per minute: ")
+        temp[3] = input("input the pain score of the virtual patient, from 0 to 10: ")
+        temp[4] = input("input the level of alertness of the virtual patient, from 'alert/verbal_responsive/pain_responsive/unresponsive': ")
+        temp[5] = input("input the blood oxygen saturation of the virtual patient, unit is %: ")
+        temp[6] = input("input the blood pressure of the virtual patient, unit is mmHg: ")
+        state = state.format(body_temperature=temp[0], respiratory_rate=temp[1], heart_rate=temp[2], pain_score=temp[3], level_of_alertness=temp[4], blood_oxygen_saturation=temp[5], blood_pressure=temp[6])
         print("______________________________________")
         print("Thanks! Below is the initial state created from your inputs: ")
         print(state)
@@ -365,10 +367,11 @@ while True:
 2. The general type of medical scenario the virtual patient represents: {type}
 3. The overall initial rhythms and conditions the virtual patient is in: {rhythms}
 4. The key knowledge points that the virtual patient will help students to practice and learn: {knowledge}"""
-        p.format(nature=input("Input the main problem that the virtual patient suffers from, like 'Asystole Cardiac Arrest' or 'Airway Obstruction': "))
-        p.format(type=input("Input the general type of medical scenario the virtual patient represents, like 'Arrest (shockable)' or 'Peri-arrest': "))
-        p.format(rhythms=input("Input the starting rhythms and conditions of the virtual patient, like 'Ventricular Fibrillation' or 'Asystole': "))
-        p.format(knowledge=input("Input the key knowledge points that this scenario focuses on, like 'Atropine, pacing, monitor for deterioration': "))
+        temp[0] = input("Input the main problem that the virtual patient suffers from, like 'Asystole Cardiac Arrest' or 'Airway Obstruction': ")
+        temp[1] = input("Input the general type of medical scenario the virtual patient represents, like 'Arrest (shockable)' or 'Peri-arrest': ")
+        temp[2] = input("Input the starting rhythms and conditions of the virtual patient, like 'Ventricular Fibrillation' or 'Asystole': ")
+        temp[3] = input("Input the key knowledge points that this scenario focuses on, like 'Atropine, pacing, monitor for deterioration': ")
+        p = p.format(nature=temp[0], type=temp[1], rhythms=temp[2], knowledge=temp[3])
         print("Now LLM will try to generate an initial state according to the scenario you give. Please wait.")
         messages = [{"role": "system", "content": context}, {"role": "user", "content": p}]
         reply = getreply(messages)
@@ -406,7 +409,7 @@ while state is not None:
         outputs = ["Below is a series of states the virtual patient go through during this trial: "]
         outputs += state
         outputs.append("Below is the log of conversation between user and LLM during this trial:")
-        outputs += logs
+        outputs += log
         with open(save, "w") as text_file:
             text_file.writelines(outputs)
         break
@@ -435,7 +438,7 @@ while state is not None:
         messages = [{"role": "system", "content": responder}, {"role": "system", "content": state[-1]},
                     {"role": "user", "content": query}]
         nreply = getreply(messages)  # process query
-        ns = getnewstate(nreply)
+        ns = getstate(nreply)
         if ns is not None:
             state.append(ns)
         print("The LLM has treated your input as an query for medical inspection or information, below is its response: ")
