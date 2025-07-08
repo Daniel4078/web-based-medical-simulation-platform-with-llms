@@ -6,7 +6,6 @@ sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
 from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager
 from pulse.cdm.patient import eSex, SEPatient, SEPatientConfiguration
-from pulse.cdm.io.patient import serialize_patient_from_file
 from pulse.cdm.scalars import ElectricPotentialUnit, FrequencyUnit, LengthUnit, MassUnit, MassPerVolumeUnit, \
     PressureUnit, TemperatureUnit, TimeUnit, VolumeUnit, VolumePerTimeUnit, PressureTimePerVolumeUnit, VolumePerPressureUnit
 import pulse.cdm.patient_actions as actions
@@ -20,7 +19,7 @@ import re
 import pandas as pd
 from transformers.utils import logging
 import xml.etree.ElementTree as ET
-import simplejson as json
+# import simplejson as json
 
 # logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
@@ -225,16 +224,14 @@ pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/Sta
 pc.set_data_root_dir("/vol/bitbucket/jw2824/Pulse/builds/install/bin")
 pulse.set_log_filename("LLMvsPEtests.log")
 pulse.log_to_console(True)
-data_request_mgr = SEDataRequestManager()
-data_request_mgr.set_data_requests([
+data_request_mgr = [
     SEDataRequest.create_physiology_request("SkinTemperature", unit=TemperatureUnit.C),
     SEDataRequest.create_physiology_request("RespirationRate", unit=FrequencyUnit.Per_min),
     SEDataRequest.create_physiology_request("HeartRate", unit=FrequencyUnit.Per_min),
     SEDataRequest.create_physiology_request("OxygenSaturation"),
     SEDataRequest.create_physiology_request("MeanArterialPressure", unit=PressureUnit.mmHg),
-])
+]
 data_mgr = SEDataRequestManager(data_request_mgr)
-data_mgr.set_results_filename("LLMvsPE(PE).csv")
 
 # pulse.serialize_from_file("./states/StandardMale@0s.json", data_mgr)
 # pulse.serialize_from_file("./states/StandardFemale@0s.json", data_mgr)
@@ -270,15 +267,24 @@ bstate = """<state>
     </nursing_observations>
 </state>"""
 
-# Pneumonia
-pneumonia = pc.get_conditions().get_pneumonia()
-pneumonia.get_severity(conditions.eLungCompartment.LeftLung).set_value(0.8)
-pneumonia.get_severity(conditions.eLungCompartment.RightLung).set_value(0.8)
-pulse.initialize_engine(pc, data_mgr)
-results = pulse.pull_data()
-state = bstate.format(issue="Pneumonia", symptoms="severe chest pain, difficulty breathing", signs="coughing, fever", temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert", oxysaturate=results[4], arterialp=results[5])
-# Sepsis
-# Haemorrhage
+mode = 1
+if mode == 0:# Pneumonia
+    data_mgr.set_results_filename("LLMvsPE(PE)_penumonia.csv")
+    pneumonia = pc.get_conditions().get_pneumonia()
+    pneumonia.get_severity(conditions.eLungCompartment.LeftLung).set_value(0.8)
+    pneumonia.get_severity(conditions.eLungCompartment.RightLung).set_value(0.8)
+    pulse.initialize_engine(pc, data_mgr)
+    results = pulse.pull_data()
+    state = bstate.format(issue="severe Pneumonia", symptoms="severe chest pain, difficulty breathing", signs="coughing, fever", temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert", oxysaturate=results[4], arterialp=results[5])
+elif mode == 1:# Sepsis
+    data_mgr.set_results_filename("LLMvsPE(PE)_sepsis.csv")
+    sepsis = pc.get_conditions().get_sepsis()
+    sepsis.get_severity().set_value(.8)
+    pulse.initialize_engine(pc, data_mgr)
+    results = pulse.pull_data()
+    state = bstate.format(issue="severe Sepsis", symptoms="severe shivering, rapid breathing", signs="pale skin, rash", temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert", oxysaturate=results[4], arterialp=results[5])
+elif mode == 2:# Haemorrhage
+    data_mgr.set_results_filename("LLMvsPE(PE)_haemorrhage.csv")
 # Cardiac arrest of different kinds – e.g. ventricular fibrillation, pulseless electrical activity
 # Tension pneumothorax
 # Status epilepticus
@@ -286,23 +292,23 @@ state = bstate.format(issue="Pneumonia", symptoms="severe chest pain, difficulty
 
 # prepare result storage
 data = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/LLMvsPE(LLM).xlsx", dtype=str)
-data.iat[0, 1] = state
-# get results for 10 iterations over 10 mins intervals, no intervention
-for i in range(10):
+data.iat[mode, 1] = state
+# get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes
+for i in range(20):
     t = time.time()
     pulse.advance_time_s(60*10)
     results = pulse.pull_data()
-    # data_mgr.to_console(results) # another way to print results?
+    data_mgr.to_console(results) # another way to print results?
     pulse.print_results()
     messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state},{"role": "user", "content": con}]
     reply = getreply(messages)
     ns = getnewstate(reply)
-    data.iat[0, i+2] = ns
+    data.iat[mode, i+2] = ns
     state = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
 # store LLM results
 data.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/LLMvsPE(LLM).xlsx",
               index=False, index_label=False)
 
-
+pulse.clear()
 dist.destroy_process_group()
