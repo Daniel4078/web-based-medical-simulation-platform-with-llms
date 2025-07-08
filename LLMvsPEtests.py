@@ -52,8 +52,6 @@ def getreply(messages):
 def getnewstate(reply):
     print("___________________________________________________________________")
     print(reply)
-    # s = re.search(r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state format="Day\/Hour\/Minute">(\d+\/\d+\/\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>',
-    #     reply)
     s = re.search(r'<state>([\S\s]+?)<\/state>', reply)
     return s.group() if s is not None else "no new state"
 
@@ -62,7 +60,7 @@ interpreter = """As an assistant, you will try to interpret the user's input in 
 The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
 <state>
     <index>XX</index>
-    <time_elapsed_since_first_state format="Day/Hour/Minute">XX/XX/XX</time_elapsed_since_first_state>
+    <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
     <demographics>
         <age>XX</age>
         <gender>XX</gender>
@@ -91,7 +89,7 @@ The system will first provide the current and available previous physiology stat
         <heart_rate unit="per minute">XX</heart_rate>
         <pain_score range="0 to 10, 0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
-        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
+        <blood_oxygen_saturation>XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg">XX</mean_arterial_pressure>
     </nursing_observations>
 </state>
@@ -115,7 +113,7 @@ stepper = """As an educational and professional assistant, you will simulate how
 The system will first provide the current physiology states of the virtual patient with each state described in the format below:
 <state>
     <index>XX</index>
-    <time_elapsed_since_first_state format="Day/Hour/Minute">XX/XX/XX</time_elapsed_since_first_state>
+    <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
     <demographics>
         <age>XX</age>
         <gender>XX</gender>
@@ -144,7 +142,7 @@ The system will first provide the current physiology states of the virtual patie
         <heart_rate unit="per minute">XX</heart_rate>
         <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
-        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
+        <blood_oxygen_saturation>XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
     </nursing_observations>
 </state>
@@ -169,7 +167,7 @@ responder = """As an educational and professional assistant, you will respond to
 The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
 <state>
     <index>XX</index>
-    <time_elapsed_since_first_state format="Day/Hour/Minute">XX/XX/XX</time_elapsed_since_first_state>
+    <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
     <demographics>
         <age>XX</age>
         <gender>XX</gender>
@@ -198,7 +196,7 @@ The system will first provide the current and available previous physiology stat
         <heart_rate unit="per minute">XX</heart_rate>
         <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
-        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
+        <blood_oxygen_saturation>XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
     </nursing_observations>
 </state>
@@ -239,7 +237,7 @@ data_mgr = SEDataRequestManager(data_request_mgr)
 # set up initial state of patient StandardMale
 bstate = """<state>
     <index>1</index>
-    <time_elapsed_since_first_state format="Day/Hour/Minute">0/0/0</time_elapsed_since_first_state>
+    <time_elapsed_since_first_state unit="Minute">0</time_elapsed_since_first_state>
     <demographics>
         <age>44</age>
         <gender range="Male/Female">Male</gender>
@@ -257,13 +255,13 @@ bstate = """<state>
     <medical_test_results description="results of medical tests conducted">
     </medical_test_results>
     <nursing_observations>
-        <body_temperature unit="degree Celsius">{temp}/body_temperature>
-        <respiratory_rate unit="per minute">{rrate}</respiratory_rate>
-        <heart_rate unit="per minute">{hrate}</heart_rate>
+        <body_temperature unit="degree Celsius">{temp:.2f}/body_temperature>
+        <respiratory_rate unit="per minute">{rrate:.2f}</respiratory_rate>
+        <heart_rate unit="per minute">{hrate:.2f}</heart_rate>
         <pain_score range="0 to 10" notice= "0 if unconscious">{pain}</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">{alertness}</level_of_alertness>
-        <blood_oxygen_saturation unit="%">{oxysaturate}</blood_oxygen_saturation>
-        <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">{arterialp}</mean_arterial_pressure>
+        <blood_oxygen_saturation>{oxysaturate:.2f}</blood_oxygen_saturation>
+        <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">{arterialp:.2f}</mean_arterial_pressure>
     </nursing_observations>
 </state>"""
 
