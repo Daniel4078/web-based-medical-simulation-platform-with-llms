@@ -4,7 +4,7 @@ sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/engine/src/python')
 sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
 
 from pulse.engine.PulseEngine import PulseEngine
-from pulse.cdm.engine import SEDataRequest, SEDataRequestManager
+from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwitch, eSide, eGate
 from pulse.cdm.patient import SEPatient, SEPatientConfiguration
 from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit
 import pulse.cdm.patient_actions as actions
@@ -227,7 +227,7 @@ data_request_mgr = [
     SEDataRequest.create_physiology_request("MeanArterialPressure", unit=PressureUnit.mmHg),
 ]
 data_mgr = SEDataRequestManager(data_request_mgr)
-
+data_mgr.set_samples_per_second(0.05)
 # pulse.serialize_from_file("./states/StandardMale@0s.json", data_mgr)
 # pulse.serialize_from_file("./states/StandardFemale@0s.json", data_mgr)
 
@@ -278,11 +278,64 @@ elif mode == 1:# Sepsis
     pulse.initialize_engine(pc, data_mgr)
     results = pulse.pull_data()
     state = bstate.format(issue="severe Sepsis", symptoms="severe shivering, rapid breathing", signs="pale skin, rash", temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert", oxysaturate=results[4], arterialp=results[5])
-elif mode == 2:# Haemorrhage
+elif mode == 2:# Haemorrhage, as an action, need to start actual scenario after it active for some time
     pa = "LLMvsPE(PE)_haemorrhage.csv"
-# Cardiac arrest of different kinds – e.g. ventricular fibrillation, pulseless electrical activity
-# Tension pneumothorax
-# Status epilepticus
+    pulse.initialize_engine(pc, data_mgr)
+    hemorrhage = action.SEHemorrhage()
+    hemorrhage.set_comment("Laceration to the right leg")
+    hemorrhage.set_compartment(eHemorrhage_Compartment.RightLeg) # can customize where it happened
+    hemorrhage.get_severity().set_value(0.8)
+    pulse.process_action(hemorrhage)
+    pulse.advance_time_s(60*3) # need to have it run for some time first to get realistic state for LLM
+    results = pulse.pull_data()
+    # manually make sure the symptoms, signs, alert level, and pain scores are correct!
+    state = bstate.format(issue="deep laceration to the right leg", symptoms="weakness, dizziness", signs="pale and swelling skin, bleeding from wound on leg", temp=results[1], rrate=results[2], hrate=results[3], pain="6", alertness="alert", oxysaturate=results[4], arterialp=results[5])
+elif mode == 3:# Cardiac arrest of different kinds – e.g. ventricular fibrillation, pulseless electrical activity
+    pa = "LLMvsPE(PE)_arrhythmia.csv"
+    pulse.initialize_engine(pc, data_mgr)
+    # check these scenario files for examples
+    # Cardiac Arrest to Normal Sinus
+    # acls / AsystoleToNormalSinus.json = ScenarioTest
+    # acls / CoarseVentricularFibrillationToNormalSinus.json = ScenarioTest
+    # acls / FineVentricularFibrillationToNormalSinus.json = ScenarioTest
+    # acls / PulselessVentricularTachycardiaToNormalSinus.json = ScenarioTest
+    # acls / SinusPulselessElectricalActivityToNormalSinus.json = ScenarioTest
+    # Cardiac Arrest to a Non Normal Sinus Beating Rhythm
+    # acls / AsystoleToSinusBradycardia.json = ScenarioTest
+    # acls / AsystoleToSinusTachycardia.json = ScenarioTest
+    # acls / AsystoleToStableVentricularTachycardia.json = ScenarioTest
+    # acls / AsystoleToUnstableVentricularTachycardia.json = ScenarioTest
+    arrhythmia = action.SEArrhythmia()
+    arrhythmia.set_rhythm(action.eHeartRhythm.CoarseVentricularFibrillation)
+    #     NormalSinus = 0
+    #     SinusBradycardia = 1
+    #     SinusTachycardia = 2
+    #     SinusPulselessElectricalActivity = 3
+    #     Asystole = 4
+    #     CoarseVentricularFibrillation = 5
+    #     FineVentricularFibrillation = 6
+    #     PulselessVentricularTachycardia = 7
+    #     StableVentricularTachycardia = 8
+    #     UnstableVentricularTachycardia = 9
+    pulse.process_action(arrhythmia)
+    pulse.advance_time_s(60*3) # need to have it run for some time first to get realistic state for LLM
+    results = pulse.pull_data()
+    # manually make sure the symptoms, signs, alert level, and pain scores are correct!
+    state = bstate.format(issue="coarse ventricular fibrillation", symptoms="??", signs="??", temp=results[1], rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4], arterialp=results[5])
+elif mode == 4:# Tension pneumothorax
+    pa = "LLMvsPE(PE)_tension_pneumothorax.csv"
+    pulse.initialize_engine(pc, data_mgr)
+    pneumothorax = action.SETensionPneumothorax()
+    pneumothorax.set_type(eGate.Closed) # NullGate Open Closed
+    pneumothorax.set_side(eSide.Left) # NullSide Left Right
+    pneumothorax.get_severity().set_value(0.8)
+    pulse.process_action(pneumothorax)
+    pulse.advance_time_s(60*3) # need to have it run for some time first to get realistic state for LLM
+    results = pulse.pull_data()
+    # manually make sure the symptoms, signs, alert level, and pain scores are correct!
+    state = bstate.format(issue="closed tension pneumothorax", symptoms="??", signs="??", temp=results[1], rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4], arterialp=results[5])
+elif mode == 5:# Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does not contain direct inflicting of seizure as it does not model brain stuff
+    # not doable for Pulse PE for it does not model brain or neural activities
 
 
 # prepare result storage
