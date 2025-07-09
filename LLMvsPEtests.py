@@ -5,9 +5,8 @@ sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
 
 from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager
-from pulse.cdm.patient import eSex, SEPatient, SEPatientConfiguration
-from pulse.cdm.scalars import ElectricPotentialUnit, FrequencyUnit, LengthUnit, MassUnit, MassPerVolumeUnit, \
-    PressureUnit, TemperatureUnit, TimeUnit, VolumeUnit, VolumePerTimeUnit, PressureTimePerVolumeUnit, VolumePerPressureUnit
+from pulse.cdm.patient import SEPatient, SEPatientConfiguration
+from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
 from unsloth import FastLanguageModel
@@ -18,10 +17,8 @@ import time
 import re
 import pandas as pd
 from transformers.utils import logging
-import xml.etree.ElementTree as ET
-# import simplejson as json
 
-# logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
+logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
@@ -267,7 +264,7 @@ bstate = """<state>
 
 mode = 1
 if mode == 0:# Pneumonia
-    data_mgr.set_results_filename("LLMvsPE(PE)_penumonia.csv")
+    pa = "LLMvsPE(PE)_penumonia.csv"
     pneumonia = pc.get_conditions().get_pneumonia()
     pneumonia.get_severity(conditions.eLungCompartment.LeftLung).set_value(0.8)
     pneumonia.get_severity(conditions.eLungCompartment.RightLung).set_value(0.8)
@@ -275,29 +272,32 @@ if mode == 0:# Pneumonia
     results = pulse.pull_data()
     state = bstate.format(issue="severe Pneumonia", symptoms="severe chest pain, difficulty breathing", signs="coughing, fever", temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert", oxysaturate=results[4], arterialp=results[5])
 elif mode == 1:# Sepsis
-    data_mgr.set_results_filename("LLMvsPE(PE)_sepsis.csv")
+    pa = "LLMvsPE(PE)_sepsis.csv"
     sepsis = pc.get_conditions().get_sepsis()
     sepsis.get_severity().set_value(.8)
     pulse.initialize_engine(pc, data_mgr)
     results = pulse.pull_data()
     state = bstate.format(issue="severe Sepsis", symptoms="severe shivering, rapid breathing", signs="pale skin, rash", temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert", oxysaturate=results[4], arterialp=results[5])
 elif mode == 2:# Haemorrhage
-    data_mgr.set_results_filename("LLMvsPE(PE)_haemorrhage.csv")
+    pa = "LLMvsPE(PE)_haemorrhage.csv"
 # Cardiac arrest of different kinds – e.g. ventricular fibrillation, pulseless electrical activity
 # Tension pneumothorax
 # Status epilepticus
 
 
 # prepare result storage
-data = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/LLMvsPE(LLM).xlsx", dtype=str)
+PEout = pd.read_csv(pa)
+data = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
 data.iat[mode, 1] = state
-# get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes
+PEout.loc[0] = results
+# get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM+PE total 145s
 for i in range(20):
     t = time.time()
     pulse.advance_time_s(60*10)
     results = pulse.pull_data()
+    PEout.loc[i+1] = results
     data_mgr.to_console(results) # another way to print results?
-    pulse.print_results()
+    # pulse.print_results()
     messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state},{"role": "user", "content": con}]
     reply = getreply(messages)
     ns = getnewstate(reply)
@@ -305,8 +305,7 @@ for i in range(20):
     state = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
 # store LLM results
-data.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/LLMvsPE(LLM).xlsx",
-              index=False, index_label=False)
-
+data.to_excel("LLMvsPE(LLM).xlsx",index=False, index_label=False)
+PEout.to_csv(pa, index=False, index_label=False)
 pulse.clear()
 dist.destroy_process_group()

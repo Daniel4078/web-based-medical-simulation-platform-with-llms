@@ -1,5 +1,10 @@
 import pandas as pd
-PE = pd.read_csv("LLMvsPE(PE)_penumonia.csv") # [Time(s),SkinTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg)]
+import re
+mode = 1
+if mode == 0:
+    PE = pd.read_csv("LLMvsPE(PE)_penumonia.csv") # [Time(s),SkinTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg)]
+elif mode == 1:
+    PE = pd.read_csv("LLMvsPE(PE)_sepsis.csv")
 LLM = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
 combined = []
 titles = ["index","SkinTemperature(degC) PE", "SkinTemperature(degC) LLM","RespirationRate(1/min) PE", "RespirationRate(1/min) LLM","HeartRate(1/min) PE","HeartRate(1/min) LLM","OxygenSaturation PE", "OxygenSaturation LLM","MeanArterialPressure(mmHg) PE", "MeanArterialPressure(mmHg) LLM","extra notes"]
@@ -9,7 +14,7 @@ def getstatedetail(reply):
 
 for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes intervals
     index = row[0]
-    details = getstatedetail(LLM.iat[0, index+1])
+    details = getstatedetail(LLM.iat[mode, index+1])
     temp = [""]*12
     temp[0] = index
     if details == "state is not in correct format!":
@@ -37,4 +42,7 @@ for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes
     combined.append(temp)
 
 results = pd.DataFrame(data=combined, columns=titles)
-results.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/LLMvsPE_penumonia.xlsx",index=False, index_label=False)
+if mode == 0:
+    results.to_excel("LLMvsPE_penumonia.xlsx",index=False, index_label=False)
+elif mode == 1:
+    results.to_excel("LLMvsPE_sepsis.xlsx",index=False, index_label=False)
