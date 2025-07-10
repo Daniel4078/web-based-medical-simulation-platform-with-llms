@@ -210,7 +210,7 @@ Your responses should not contain any code or explanatory text!
 You should not explain any detail about the requested medical inspections, like what is it or how to do it!
 You should not repeat the virtual patient's previous states in your response!
 """
-con = "Do nothing to the virtual patient, wait for 10 minutes."
+con = "Do nothing to the virtual patient, wait for 120 minutes."
 
 # set up engine
 pulse = PulseEngine()
@@ -262,15 +262,16 @@ bstate = """<state>
     </nursing_observations>
 </state>"""
 
-mode = 1
+mode = 2
 if mode == 0:# Pneumonia
     pa = "LLMvsPE(PE)_penumonia.csv"
-    pneumonia = pc.get_conditions().get_pneumonia()
+    pneumonia = pc.get_conditions().get_pneumonia() # the PE engine fails to actually model the usualy side effects (immunal responses) happens together with pneumonia
+    # thus it does not model the natural fever caused by the body's response to the bacterial or viral source of penumonia
     pneumonia.get_severity(conditions.eLungCompartment.LeftLung).set_value(0.8)
     pneumonia.get_severity(conditions.eLungCompartment.RightLung).set_value(0.8)
     pulse.initialize_engine(pc, data_mgr)
     results = pulse.pull_data()
-    state = bstate.format(issue="severe Pneumonia", symptoms="severe chest pain, difficulty breathing", signs="coughing, fever", temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert", oxysaturate=results[4], arterialp=results[5])
+    state = bstate.format(issue="severe Pneumonia", symptoms="severe difficulty in breathing ;coughing ;fever ; chest pain", signs="coughing, fever", temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert", oxysaturate=results[4], arterialp=results[5])
 elif mode == 1:# Sepsis
     pa = "LLMvsPE(PE)_sepsis.csv"
     sepsis = pc.get_conditions().get_sepsis()
@@ -289,7 +290,7 @@ elif mode == 2:# Haemorrhage, as an action, need to start actual scenario after 
     pulse.advance_time_s(60*3) # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
-    state = bstate.format(issue="deep laceration to the right leg", symptoms="weakness, dizziness", signs="pale and swelling skin, bleeding from wound on leg", temp=results[1], rrate=results[2], hrate=results[3], pain="6", alertness="alert", oxysaturate=results[4], arterialp=results[5])
+    state = bstate.format(issue="deep laceration to the right leg", symptoms="general weakness, dizziness", signs="pale and swelling skin, bleeding from wound on leg", temp=results[1], rrate=results[2], hrate=results[3], pain="6", alertness="alert", oxysaturate=results[4], arterialp=results[5])
 elif mode == 3:# Cardiac arrest of different kinds – e.g. ventricular fibrillation, pulseless electrical activity
     pa = "LLMvsPE(PE)_arrhythmia.csv"
     pulse.initialize_engine(pc, data_mgr)
@@ -335,6 +336,7 @@ elif mode == 4:# Tension pneumothorax
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
     state = bstate.format(issue="closed tension pneumothorax", symptoms="??", signs="??", temp=results[1], rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4], arterialp=results[5])
 elif mode == 5:# Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does not contain direct inflicting of seizure as it does not model brain stuff
+    pass
     # not doable for Pulse PE for it does not model brain or neural activities
 
 
@@ -346,7 +348,7 @@ PEout.loc[0] = results
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM+PE total 145s
 for i in range(20):
     t = time.time()
-    pulse.advance_time_s(60*10)
+    pulse.advance_time_s(60*60*2)
     results = pulse.pull_data()
     PEout.loc[i+1] = results
     data_mgr.to_console(results) # another way to print results?
