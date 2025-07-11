@@ -6,7 +6,7 @@ sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
 from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwitch, eSide, eGate
 from pulse.cdm.patient import SEPatient, SEPatientConfiguration
-from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit
+from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit, VolumePerTimeUnit
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
 from unsloth import FastLanguageModel
@@ -210,7 +210,6 @@ Your responses should not contain any code or explanatory text!
 You should not explain any detail about the requested medical inspections, like what is it or how to do it!
 You should not repeat the virtual patient's previous states in your response!
 """
-con = "Do nothing to the virtual patient, wait for 120 minutes."
 
 # set up engine
 pulse = PulseEngine()
@@ -285,9 +284,10 @@ elif mode == 2:# Haemorrhage, as an action, need to start actual scenario after 
     hemorrhage = actions.SEHemorrhage()
     hemorrhage.set_comment("Laceration to the right leg")
     hemorrhage.set_compartment(actions.eHemorrhage_Compartment.RightLeg) # can customize where it happened
-    hemorrhage.get_severity().set_value(0.8)
+    # hemorrhage.get_severity().set_value(0.8) reached a strange balance
+    hemorrhage.get_flow_rate().set_value(value=100.0, units=VolumePerTimeUnit("mL/min")) # SEScalarVolumePerTime
     pulse.process_action(hemorrhage)
-    pulse.advance_time_s(60*3) # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(60) # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
     state = bstate.format(issue="deep laceration to the right leg", symptoms="general weakness, dizziness", signs="pale and swelling skin, bleeding from wound on leg", temp=results[1], rrate=results[2], hrate=results[3], pain="6", alertness="alert", oxysaturate=results[4], arterialp=results[5])
@@ -346,10 +346,16 @@ data = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
 data.iat[mode, 1] = state
 PEout.loc[0] = results
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM+PE total 145s
-# for 2 hour intervals, each interval need 700 secs
+# for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:
+# [FATAL] [1585.24(s)] Can't transport with a negative volume included. Node = RightPulmonaryVeins. Volume = -8.29623 mL
+# [INFO] [1585.24(s)] [Event IrreversibleState 1]  Patient has entered irreversible state.
+# try constant flow rate, 1 mins interval, as anything more would cause engine to stop progressing
+con = "Wait for 1 minutes."
 for i in range(20):
     t = time.time()
-    pulse.advance_time_s(60*60*2)
+    if not pulse.advance_time_s(60):
+        print("engine does not advance time!")
+        break
     results = pulse.pull_data()
     PEout.loc[i+1] = results
     data_mgr.to_console(results) # another way to print results?
