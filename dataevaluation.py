@@ -1,10 +1,16 @@
 import pandas as pd
 import re
-mode = 1
+mode = 2
 if mode == 0:
     PE = pd.read_csv("LLMvsPE(PE)_penumonia.csv") # [Time(s),SkinTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg)]
 elif mode == 1:
     PE = pd.read_csv("LLMvsPE(PE)_sepsis.csv")
+elif mode == 2:
+    PE = pd.read_csv("LLMvsPE(PE)_haemorrhage.csv")
+elif mode == 3:
+    PE = pd.read_csv("LLMvsPE(PE)_arrhythmia.csv")
+elif mode == 4:
+    PE = pd.read_csv("LLMvsPE(PE)_tension_pneumothorax.csv")
 LLM = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
 combined = []
 titles = ["index","SkinTemperature(degC) PE", "SkinTemperature(degC) LLM","RespirationRate(1/min) PE", "RespirationRate(1/min) LLM","HeartRate(1/min) PE","HeartRate(1/min) LLM","OxygenSaturation PE", "OxygenSaturation LLM","MeanArterialPressure(mmHg) PE", "MeanArterialPressure(mmHg) LLM","extra notes"]
@@ -46,3 +52,9 @@ if mode == 0:
     results.to_excel("LLMvsPE_penumonia.xlsx",index=False, index_label=False)
 elif mode == 1:
     results.to_excel("LLMvsPE_sepsis.xlsx",index=False, index_label=False)
+elif mode == 2:
+    results.to_excel("LLMvsPE_haemorrhage.xlsx",index=False, index_label=False)
+elif mode == 3:
+    results.to_excel("LLMvsPE_arrhythmia.xlsx",index=False, index_label=False)
+elif mode == 4:
+    results.to_excel("LLMvsPE_tension_pneumothorax.xlsx",index=False, index_label=False)

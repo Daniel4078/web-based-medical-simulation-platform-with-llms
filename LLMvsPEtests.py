@@ -282,9 +282,9 @@ elif mode == 1:# Sepsis
 elif mode == 2:# Haemorrhage, as an action, need to start actual scenario after it active for some time
     pa = "LLMvsPE(PE)_haemorrhage.csv"
     pulse.initialize_engine(pc, data_mgr)
-    hemorrhage = action.SEHemorrhage()
+    hemorrhage = actions.SEHemorrhage()
     hemorrhage.set_comment("Laceration to the right leg")
-    hemorrhage.set_compartment(eHemorrhage_Compartment.RightLeg) # can customize where it happened
+    hemorrhage.set_compartment(actions.eHemorrhage_Compartment.RightLeg) # can customize where it happened
     hemorrhage.get_severity().set_value(0.8)
     pulse.process_action(hemorrhage)
     pulse.advance_time_s(60*3) # need to have it run for some time first to get realistic state for LLM
@@ -306,8 +306,8 @@ elif mode == 3:# Cardiac arrest of different kinds – e.g. ventricular fibrilla
     # acls / AsystoleToSinusTachycardia.json = ScenarioTest
     # acls / AsystoleToStableVentricularTachycardia.json = ScenarioTest
     # acls / AsystoleToUnstableVentricularTachycardia.json = ScenarioTest
-    arrhythmia = action.SEArrhythmia()
-    arrhythmia.set_rhythm(action.eHeartRhythm.CoarseVentricularFibrillation)
+    arrhythmia = actions.SEArrhythmia()
+    arrhythmia.set_rhythm(actions.eHeartRhythm.CoarseVentricularFibrillation)
     #     NormalSinus = 0
     #     SinusBradycardia = 1
     #     SinusTachycardia = 2
@@ -326,7 +326,7 @@ elif mode == 3:# Cardiac arrest of different kinds – e.g. ventricular fibrilla
 elif mode == 4:# Tension pneumothorax
     pa = "LLMvsPE(PE)_tension_pneumothorax.csv"
     pulse.initialize_engine(pc, data_mgr)
-    pneumothorax = action.SETensionPneumothorax()
+    pneumothorax = actions.SETensionPneumothorax()
     pneumothorax.set_type(eGate.Closed) # NullGate Open Closed
     pneumothorax.set_side(eSide.Left) # NullSide Left Right
     pneumothorax.get_severity().set_value(0.8)
@@ -346,6 +346,7 @@ data = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
 data.iat[mode, 1] = state
 PEout.loc[0] = results
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM+PE total 145s
+# for 2 hour intervals, each interval need 700 secs
 for i in range(20):
     t = time.time()
     pulse.advance_time_s(60*60*2)

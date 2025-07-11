@@ -5,7 +5,7 @@
 [INFO] [0(s)] Human Adult Whole Body
 [INFO] [0(s)] Version : 4.3.1
 [INFO] [0(s)] GitHash : 46d10cca0
-[INFO] [0(s)] Build Time : Tue Jul  8 23:44:50 2025
+[INFO] [0(s)] Build Time : Fri Jul 11 10:10:18 2025
 [INFO] [0(s)] Looking for files in /vol/bitbucket/jw2824/Pulse/builds/install/bin
 [INFO] [0(s)] [Provided Patient] Name: "StandardMale"
 Age {
@@ -348,79 +348,79 @@ SystolicArterialPressureBaseline {
 [INFO] [0(s)] Successfully tuned circuit with tissue resistances. Final values : HeartRate(bpm):72 Systolic(mmHg):114.311 Diastolic(mmHg):73.606 Cardiac Output(mL/min):5791.92 Mean CVP(mmHg):4.69886 MAP(mmHg):95.3607 BloodVolume(mL): 5488.15
 [INFO] [0(s)] Cardiovascular Graph does not have cmpt Pericardium
 [INFO] [0(s)] [Event Stabilizing 1]  Engine is stabilizing
-[INFO] [10.02(s)] Converging System... it took 0.88s to simulate the past 10s
-[INFO] [20.04(s)] Converging System... it took 0.883s to simulate the past 10s
+[INFO] [10.02(s)] Converging System... it took 0.835s to simulate the past 10s
+[INFO] [20.04(s)] Converging System... it took 0.835s to simulate the past 10s
 [INFO] [27.1(s)] 27.1s - Resetting the target for TidalVolume to 0.374886, the last target value was 0.404409
-[INFO] [30.06(s)] Converging System... it took 0.909s to simulate the past 10s
+[INFO] [30.06(s)] Converging System... it took 0.843s to simulate the past 10s
 [INFO] [32.56(s)] 32.56s - Resetting the target for OxygenSaturation to 0.984419, the last target value was 0.986887
 [INFO] [33.18(s)] 33.18s - Resetting the target for TidalVolume to 0.348417, the last target value was 0.374886
 [INFO] [39.08(s)] 39.08s - Resetting the target for TidalVolume to 0.332062, the last target value was 0.348417
-[INFO] [40.08(s)] Converging System... it took 0.93s to simulate the past 10s
+[INFO] [40.08(s)] Converging System... it took 0.839s to simulate the past 10s
 [INFO] [40.12(s)] 40.12s - Resetting the target for OxygenSaturation to 0.981941, the last target value was 0.984419
 [INFO] [44.58(s)] 44.58s - Resetting the target for TidalVolume to 0.324671, the last target value was 0.332062
 [INFO] [47.7(s)] 47.7s - Resetting the target for OxygenSaturation to 0.979475, the last target value was 0.981941
-[INFO] [50.1(s)] Converging System... it took 0.95s to simulate the past 10s
+[INFO] [50.1(s)] Converging System... it took 0.839s to simulate the past 10s
 [INFO] [54.2(s)] 54.2s - Resetting the target for TidalVolume to 0.331282, the last target value was 0.324671
 [INFO] [56.06(s)] 56.06s - Resetting the target for OxygenSaturation to 0.977006, the last target value was 0.979475
 [INFO] [58.54(s)] 58.54s - Resetting the target for TidalVolume to 0.347588, the last target value was 0.331282
-[INFO] [60.12(s)] Converging System... it took 0.925s to simulate the past 10s
+[INFO] [60.12(s)] Converging System... it took 0.837s to simulate the past 10s
 [INFO] [62.76(s)] 62.76s - Resetting the target for TidalVolume to 0.376064, the last target value was 0.347588
 [INFO] [67.02(s)] 67.02s - Resetting the target for TidalVolume to 0.417493, the last target value was 0.376064
-[INFO] [70.14(s)] Converging System... it took 0.933s to simulate the past 10s
+[INFO] [70.14(s)] Converging System... it took 0.836s to simulate the past 10s
 [INFO] [71.42(s)] 71.42s - Resetting the target for TidalVolume to 0.466583, the last target value was 0.417493
 [INFO] [76(s)] 76s - Resetting the target for TidalVolume to 0.512387, the last target value was 0.466583
-[INFO] [80.16(s)] Converging System... it took 0.927s to simulate the past 10s
+[INFO] [80.16(s)] Converging System... it took 0.84s to simulate the past 10s
 [INFO] [80.72(s)] 80.72s - Resetting the target for TidalVolume to 0.546606, the last target value was 0.512387
 [INFO] [85.58(s)] 85.58s - Resetting the target for TidalVolume to 0.564794, the last target value was 0.546606
-[INFO] [90.18(s)] Converging System... it took 0.921s to simulate the past 10s
+[INFO] [90.18(s)] Converging System... it took 0.831s to simulate the past 10s
 [INFO] [90.56(s)] 90.56s - Resetting the target for TidalVolume to 0.568769, the last target value was 0.564794
 [INFO] [95.6(s)] 95.6s - Resetting the target for TidalVolume to 0.561199, the last target value was 0.568769
-[INFO] [100.2(s)] Converging System... it took 0.895s to simulate the past 10s
+[INFO] [100.2(s)] Converging System... it took 0.835s to simulate the past 10s
 [INFO] [100.7(s)] 100.7s - Resetting the target for TidalVolume to 0.546373, the last target value was 0.561199
 [INFO] [105.86(s)] 105.86s - Resetting the target for TidalVolume to 0.528486, the last target value was 0.546373
-[INFO] [110.22(s)] Converging System... it took 0.879s to simulate the past 10s
+[INFO] [110.22(s)] Converging System... it took 0.835s to simulate the past 10s
 [INFO] [111.02(s)] 111.02s - Resetting the target for TidalVolume to 0.51089, the last target value was 0.528486
 [INFO] [116.16(s)] 116.16s - Resetting the target for TidalVolume to 0.496143, the last target value was 0.51089
-[INFO] [120.24(s)] Converging System... it took 0.869s to simulate the past 10s
+[INFO] [120.24(s)] Converging System... it took 0.832s to simulate the past 10s
 [INFO] [121.28(s)] 121.28s - Resetting the target for TidalVolume to 0.485588, the last target value was 0.496143
 [INFO] [126.34(s)] 126.34s - Resetting the target for TidalVolume to 0.479763, the last target value was 0.485588
-[INFO] [130.26(s)] Converging System... it took 0.868s to simulate the past 10s
+[INFO] [130.26(s)] Converging System... it took 0.829s to simulate the past 10s
 [INFO] [130.78(s)] 130.78s - Resetting the target for OxygenSaturation to 0.97456, the last target value was 0.977006
 [INFO] [136.3(s)] 136.3s - Resetting the target for TidalVolume to 0.481903, the last target value was 0.479763
-[INFO] [140.28(s)] Converging System... it took 0.873s to simulate the past 10s
+[INFO] [140.28(s)] Converging System... it took 0.832s to simulate the past 10s
 [INFO] [141.22(s)] 141.22s - Resetting the target for TidalVolume to 0.488628, the last target value was 0.481903
 [INFO] [146.12(s)] 146.12s - Resetting the target for TidalVolume to 0.497663, the last target value was 0.488628
-[INFO] [150.3(s)] Converging System... it took 0.879s to simulate the past 10s
+[INFO] [150.3(s)] Converging System... it took 0.83s to simulate the past 10s
 [INFO] [151(s)] 151s - Resetting the target for TidalVolume to 0.507622, the last target value was 0.497663
 [INFO] [155.9(s)] 155.9s - Resetting the target for TidalVolume to 0.517473, the last target value was 0.507622
-[INFO] [160.32(s)] Converging System... it took 0.877s to simulate the past 10s
+[INFO] [160.32(s)] Converging System... it took 0.834s to simulate the past 10s
 [INFO] [160.82(s)] 160.82s - Resetting the target for TidalVolume to 0.525859, the last target value was 0.517473
 [INFO] [165.76(s)] 165.76s - Resetting the target for TidalVolume to 0.531833, the last target value was 0.525859
-[INFO] [170.34(s)] Converging System... it took 0.879s to simulate the past 10s
+[INFO] [170.34(s)] Converging System... it took 0.836s to simulate the past 10s
 [INFO] [170.72(s)] 170.72s - Resetting the target for TidalVolume to 0.535063, the last target value was 0.531833
-[INFO] [180.36(s)] Converging System... it took 0.874s to simulate the past 10s
+[INFO] [180.36(s)] Converging System... it took 0.826s to simulate the past 10s
 [INFO] [185.72(s)] 185.72s - Resetting the target for TidalVolume to 0.531256, the last target value was 0.535063
-[INFO] [190.38(s)] Converging System... it took 0.874s to simulate the past 10s
+[INFO] [190.38(s)] Converging System... it took 0.827s to simulate the past 10s
 [INFO] [190.74(s)] 190.74s - Resetting the target for TidalVolume to 0.52784, the last target value was 0.531256
 [INFO] [195.76(s)] 195.76s - Resetting the target for TidalVolume to 0.524631, the last target value was 0.52784
-[INFO] [200.4(s)] Converging System... it took 0.877s to simulate the past 10s
+[INFO] [200.4(s)] Converging System... it took 0.827s to simulate the past 10s
 [INFO] [200.78(s)] 200.78s - Resetting the target for TidalVolume to 0.522169, the last target value was 0.524631
 [INFO] [205.78(s)] 205.78s - Resetting the target for TidalVolume to 0.520774, the last target value was 0.522169
-[INFO] [210.42(s)] Converging System... it took 0.88s to simulate the past 10s
-[INFO] [220.44(s)] Converging System... it took 0.885s to simulate the past 10s
+[INFO] [210.42(s)] Converging System... it took 0.83s to simulate the past 10s
+[INFO] [220.44(s)] Converging System... it took 0.831s to simulate the past 10s
 [INFO] [220.74(s)] 220.74s - Resetting the target for TidalVolume to 0.523555, the last target value was 0.520774
 [INFO] [221.38(s)] 221.38s - Resetting the target for SkinTemperature to 32.9062, the last target value was 32.9887
 [INFO] [225.7(s)] 225.7s - Resetting the target for TidalVolume to 0.526343, the last target value was 0.523555
-[INFO] [230.46(s)] Converging System... it took 0.876s to simulate the past 10s
+[INFO] [230.46(s)] Converging System... it took 0.837s to simulate the past 10s
 [INFO] [230.66(s)] 230.66s - Resetting the target for TidalVolume to 0.529423, the last target value was 0.526343
 [INFO] [235.62(s)] 235.62s - Resetting the target for TidalVolume to 0.532359, the last target value was 0.529423
-[INFO] [240.48(s)] Converging System... it took 0.87s to simulate the past 10s
+[INFO] [240.48(s)] Converging System... it took 0.832s to simulate the past 10s
 [INFO] [240.58(s)] 240.58s - Resetting the target for TidalVolume to 0.534799, the last target value was 0.532359
 [INFO] [245.56(s)] 245.56s - Resetting the target for TidalVolume to 0.536522, the last target value was 0.534799
-[INFO] [250.5(s)] Converging System... it took 0.88s to simulate the past 10s
-[INFO] [260.52(s)] Converging System... it took 0.889s to simulate the past 10s
+[INFO] [250.5(s)] Converging System... it took 0.834s to simulate the past 10s
+[INFO] [260.52(s)] Converging System... it took 0.831s to simulate the past 10s
 [INFO] [260.58(s)] We have passed required and optional convergence criteria.
-[INFO] [260.58(s)] Convergence took 23.2s to simulate 261s to get engine to a steady state
+[INFO] [260.58(s)] Convergence took 21.7s to simulate 261s to get engine to a steady state
 [INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient heart rate = 72(1/min)
 [INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient diastolic arterial pressure = 73.5794(mmHg)
 [INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient systolic arterial pressure = 114.255(mmHg)
@@ -428,15 +428,32 @@ SystolicArterialPressureBaseline {
 [INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient tidal volume = 0.537377 L.
 [INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient inspiratory reserve volume = 3.22762 L.
 [INFO] [260.58(s)] Activating Chemoreceptors
-[INFO] [260.58(s)] [Condition]
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient heart rate = 72(1/min)
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient diastolic arterial pressure = 73.5794(mmHg)
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient systolic arterial pressure = 114.255(mmHg)
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient mean arterial pressure = 95.322(mmHg)
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient tidal volume = 0.537377 L.
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient inspiratory reserve volume = 3.22762 L.
+[INFO] [260.58(s)] Activating Baroreceptors
+[INFO] [260.58(s)] [Event Stabilizing 0]  Engine completed stabilizing
+[INFO] [0(s)] Starting Patient heart rate = 72(1/min)
+[INFO] [0(s)] Starting Patient diastolic arterial pressure = 73.5794(mmHg)
+[INFO] [0(s)] Starting Patient systolic arterial pressure = 114.255(mmHg)
+[INFO] [0(s)] Starting Patient mean arterial pressure = 95.322(mmHg)
+[INFO] [0(s)] Starting Patient tidal volume = 0.537377 L.
+[INFO] [0(s)] Starting Patient inspiratory reserve volume = 3.22762 L.
+[INFO] [0(s)] [Initial SimTime(s)] 0(s)
+[INFO] [0(s)] [Action]
 {
- "PatientCondition": {
-  "Sepsis": {
-   "PatientCondition": {
-    "Condition": {
-     "Comment": ""
+ "PatientAction": {
+  "Hemorrhage": {
+   "PatientAction": {
+    "Action": {
+     "Comment": "Laceration to the right leg"
     }
    },
+   "Compartment": "RightLeg",
+   "Type": "External",
    "Severity": {
     "Scalar0To1": {
      "Value": 0.8,
@@ -448,29 +465,27 @@ SystolicArterialPressureBaseline {
  }
 }
 
-[INFO] [260.58(s)] Converging provided condition to a steady state
-[INFO] [270.6(s)] Converging System... it took 0.876s to simulate the past 10s
-[INFO] [280.62(s)] Converging System... it took 0.879s to simulate the past 10s
-[INFO] [290.64(s)] Converging System... it took 0.87s to simulate the past 10s
-[INFO] [300.62(s)] We have passed required and optional convergence criteria.
-[INFO] [300.62(s)] Convergence took 3.5s to simulate 40s to get engine to a steady state
-[INFO] [300.62(s)] Secondary Stabilization Homeostasis: Patient heart rate = 72.0488(1/min)
-[INFO] [300.62(s)] Secondary Stabilization Homeostasis: Patient diastolic arterial pressure = 73.5882(mmHg)
-[INFO] [300.62(s)] Secondary Stabilization Homeostasis: Patient systolic arterial pressure = 114.259(mmHg)
-[INFO] [300.62(s)] Secondary Stabilization Homeostasis: Patient mean arterial pressure = 95.3265(mmHg)
-[INFO] [300.62(s)] Secondary Stabilization Homeostasis: Patient tidal volume = 0.536504 L.
-[INFO] [300.62(s)] Secondary Stabilization Homeostasis: Patient inspiratory reserve volume = 3.2285 L.
-[INFO] [300.62(s)] Activating Baroreceptors
-[INFO] [300.62(s)] [Event Stabilizing 0]  Engine completed stabilizing
-[INFO] [0(s)] Starting Patient heart rate = 72.0488(1/min)
-[INFO] [0(s)] Starting Patient diastolic arterial pressure = 73.5882(mmHg)
-[INFO] [0(s)] Starting Patient systolic arterial pressure = 114.259(mmHg)
-[INFO] [0(s)] Starting Patient mean arterial pressure = 95.3265(mmHg)
-[INFO] [0(s)] Starting Patient tidal volume = 0.536504 L.
-[INFO] [0(s)] Starting Patient inspiratory reserve volume = 3.2285 L.
-[INFO] [0(s)] [Initial SimTime(s)] 0(s)
-[INFO] [868.26(s)] [Event Hypernatremia 1]  Patient has Hypernatremia
+[INFO] [368.94(s)] [Event Tachycardia 1]  Patient has Tachycardia
+[INFO] [460.34(s)] Baroreceptors Saturated 
+[INFO] [471.88(s)] Baroreceptors Saturated 
+[INFO] [498.88(s)] Starting Baroreceptor timer 
+[INFO] [504.82(s)] [Event Antidiuresis 1]  Patient has Antidiuresis
+[INFO] [574.58(s)] [Event IntracranialHypotension 1]  Patient has Intracranial Hypotension
+[INFO] [674.34(s)] [Event BrainOxygenDeficit 1]  Oxygen tension in the brain is dangerously low
+[INFO] [693.68(s)] [Event RespiratoryAlkalosis 1]  Patient has Respiratory Alkalosis
+[INFO] [740.94(s)] [Event RespiratoryAlkalosis 0]  Patient no longer has Respiratory Alkalosis
+[INFO] [766.18(s)] [Event Hypoxia 1]  Patient has Hypoxia
+[INFO] [776.22(s)] [Event Hypernatremia 1]  Patient has Hypernatremia
+[INFO] [889.5(s)] [Event HypovolemicShock 1]  Patient is in Hypovolemic Shock
+[INFO] [918.9(s)] Baroreceptor MAP Baseline updated to 77.0051 mmHg
 [INFO] [1199.04(s)] Stomach is out of Sodium
-[INFO] [4649.68(s)] [Event Hypernatremia 0]  Patient no longer has Hypernatremia
+[INFO] [1338.92(s)] Baroreceptor MAP Baseline updated to 64.8815 mmHg
+[INFO] [1578(s)] [Event RenalHypoperfusion 1]  Patient has Renal Hypoperfusion
+[INFO] [1578.06(s)] [Event MyocardiumOxygenDeficit 1]  The patient's heart is not receiving enough oxygen
+[INFO] [1579.64(s)] [Event CriticalBrainOxygenDeficit 1]  Oxygen tension in the brain is critically low
+[INFO] [1579.68(s)] [Event CardiovascularCollapse 1]  Patient has low blood pressure and the vasculature has collapsed
+[INFO] [1584.88(s)] [Event MildDehydration 1]  The patient is in a state of mild dehydration
+[FATAL] [1585.24(s)] Can't transport with a negative volume included. Node = RightPulmonaryVeins. Volume = -8.29623 mL
+[INFO] [1585.24(s)] [Event IrreversibleState 1]  Patient has entered irreversible state
 [INFO] [0(s)] Clearing engine
 [INFO] [Final SimTime(s)] 0(s)
