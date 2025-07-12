@@ -53,61 +53,9 @@ def getnewstate(reply):
     return s.group() if s is not None else "no new state"
 
 # LLM's instructions
-interpreter = """As an assistant, you will try to interpret the user's input in the context of interacting with a virtual patient.
-The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
-<state>
-    <index>XX</index>
-    <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
-    <demographics>
-        <age>XX</age>
-        <gender>XX</gender>
-        <ethnicity>XX</ethnicity>
-    </demographics>
-    <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
-    <symptoms description="abnormalities felt or experienced by virtual patient">
-        <entry>XX</entry>
-        ...
-    </symptoms>
-    <medical_signs description="observable indications of medical conditions on virtual patient">
-        <entry>XX</entry>
-        ...
-    </medical_signs>
-    <treatments description="list of applied medical interventions">
-        <entry>XX</entry>
-        ...
-    </treatments>
-    <medical_test_results description="results of medical tests conducted">
-        <entry>XX</entry>
-        ...
-    </medical_test_results>
-    <nursing_observations>
-        <body_temperature unit="degree Celsius">XX</body_temperature>
-        <respiratory_rate unit="per minute">XX</respiratory_rate>
-        <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10, 0 if unconscious">XX</pain_score>
-        <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
-        <blood_oxygen_saturation>XX</blood_oxygen_saturation>
-        <mean_arterial_pressure unit="mmHg">XX</mean_arterial_pressure>
-    </nursing_observations>
-</state>
+stepper = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time after applying medical interventions.
 
-The user's input should be in only one of the following categories:
-1. Description of some medical interventions to be applied to the virtual patient with a certain amount of time that passes for the virtual patient. 
-2. General simple questions regarding the medical conditions of the virtual patient, or requests of conducting medical inspections / tests on the virtual patient.
-3. Insensible as an interaction to the virtual patient, or inapplicable to the virtual patient, or contain requests for complex analysis of the virtual patient's future states.
-
-You should determine what category the user's input belongs to.
-You should output "[1]" when the input is in the first category, and "[2]" if the input is in the second category.
-If it is in the third category, then you should suggest a plausible alternative that make more sense in the following format:
-<suggestion>XXX</suggestion>
-
-There should be no code, discursive text, or explanation in your response!
-You should not answer the user's prompt!
-"""
-
-stepper = """As an educational and professional assistant, you will simulate how a low fidelity virtual patient's medical conditions change over time after applying certain medical interventions.
-
-The system will first provide the current physiology states of the virtual patient with each state described in the format below:
+The system will provide the current physiology state of the virtual patient described in the format below:
 <state>
     <index>XX</index>
     <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
@@ -144,12 +92,12 @@ The system will first provide the current physiology states of the virtual patie
     </nursing_observations>
 </state>
 
-Then the user will describe some medical interventions to be applied to the virtual patient and a certain amount of time that passes for the virtual patient until their next state.
+Then the user will describe some medical interventions to be applied to the virtual patient, with a certain amount of time said interventions use.
 
-With these information, you should predict how the virtual patient's physiological state changes with the interventions applied after the given time passed.
+You should predict how the virtual patient's physiological state changes after the given time passed applying the provided interventions.
 You should update the "treatments" part of the state with the new medical interventions given by the user, using concise and professional medical terms.
 If the patient's current condition shows that their issue has been treated, you should update the medical_diagnosis part of the state accordingly.
-You should output the new state of the virtual patient with all relevant entries updated, using exactly the same format as the given initial state.
+You should output the new state of the virtual patient with all relevant entries updated, using the format given before.
 
 You only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
 You should not consider any other potential interventions being applied to the virtual patient than the ones given by the user.
@@ -284,7 +232,7 @@ elif mode == 2:# Haemorrhage, as an action, need to start actual scenario after 
     hemorrhage = actions.SEHemorrhage()
     hemorrhage.set_comment("Laceration to the right leg")
     hemorrhage.set_compartment(actions.eHemorrhage_Compartment.RightLeg) # can customize where it happened
-    # hemorrhage.get_severity().set_value(0.8) reached a strange balance
+    # hemorrhage.get_severity().set_value(0.8)
     hemorrhage.get_flow_rate().set_value(value=100.0, units=VolumePerTimeUnit("mL/min")) # SEScalarVolumePerTime
     pulse.process_action(hemorrhage)
     pulse.advance_time_s(60) # need to have it run for some time first to get realistic state for LLM
@@ -319,7 +267,7 @@ elif mode == 3:# Cardiac arrest of different kinds – e.g. ventricular fibrilla
     #     StableVentricularTachycardia = 8
     #     UnstableVentricularTachycardia = 9
     pulse.process_action(arrhythmia)
-    pulse.advance_time_s(60*3) # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(60) # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
     state = bstate.format(issue="coarse ventricular fibrillation", symptoms="??", signs="??", temp=results[1], rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4], arterialp=results[5])
@@ -350,7 +298,7 @@ PEout.loc[0] = results
 # [FATAL] [1585.24(s)] Can't transport with a negative volume included. Node = RightPulmonaryVeins. Volume = -8.29623 mL
 # [INFO] [1585.24(s)] [Event IrreversibleState 1]  Patient has entered irreversible state.
 # try constant flow rate, 1 mins interval, as anything more would cause engine to stop progressing
-con = "Wait for 1 minutes."
+con = "Let the patient lie down and rest for 1 minute."
 for i in range(20):
     t = time.time()
     if not pulse.advance_time_s(60):
