@@ -7,6 +7,7 @@ import re
 import pandas as pd
 from transformers.utils import logging
 import multiprocessing
+
 # logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
 os.environ['HF_HOME'] = '../cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
@@ -28,6 +29,7 @@ out_conn, in_conn = multiprocessing.Pipe()
 connections = [out_conn, in_conn]
 animation = "|/-\\"
 
+
 def getreply(messages):
     run_p = multiprocessing.Process(target=run_model, args=(messages, in_conn))
     run_p.start()
@@ -41,9 +43,10 @@ def getreply(messages):
             except EOFError:
                 return None
         else:
-            print("The LLM is currently working "+animation[idx % len(animation)], end="\r")
+            print("The LLM is currently working " + animation[idx % len(animation)], end="\r")
             idx += 1
             time.sleep(0.1)
+
 
 def run_model(messages, in_conn):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
@@ -56,11 +59,13 @@ def run_model(messages, in_conn):
 
 
 def getstate(reply):
-    match = re.search(r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state format="Day\/Hour\/Minute">(\d+\/\d+\/\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender>(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<blood_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/blood_pressure>\n +<\/nursing_observations>\n<\/state>',
+    match = re.search(
+        r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state format="Day\/Hour\/Minute">(\d+\/\d+\/\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender>(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<blood_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/blood_pressure>\n +<\/nursing_observations>\n<\/state>',
         reply)
     if match is not None:
         return re.search(r"<state>[\S\s]+?<\/state>", reply).group()
     return None
+
 
 # generate initial state that correspond to a classic advanced life support course virtual patient
 context = """As an educational assistant, you will generate the initial state of a random realistic virtual patient to be used for teaching Advanced Life Support according to the user's input.
@@ -267,10 +272,11 @@ Your responses should not contain any code or explanatory text!
 You should not explain any detail about the requested medical inspections, like what is it or how to do it!
 You should not repeat the virtual patient's previous states in your response!
 """
-temp = [""]*10
+temp = [""] * 10
 # ask user about the general scenario settings or manual setting initial states
 while True:
-    mode = input("Type '1' if want to fill in the initial patient state manually; \ntype '2' if want to given descriptions of a scenario and auto-generate a corresponding initial patient state; \ntype 'exit' to exit :")
+    mode = input(
+        "Type '1' if want to fill in the initial patient state manually; \ntype '2' if want to given descriptions of a scenario and auto-generate a corresponding initial patient state; \ntype 'exit' to exit :")
     if mode == "1":
         state = """<state>
     <index>{index}</index>
@@ -291,7 +297,8 @@ while True:
         temp[5] = input("input the gender of the virtual patient: ")
         temp[6] = input("input the ethnicity of the virtual patient: ")
         temp[7] = input("input the medical diagnosis of the main issue on the virtual patient: ")
-        state = state.format(index=temp[0], Day=temp[1], Hour=temp[2], Minute=temp[3], age=temp[4], gender=temp[5], ethnicity=temp[6], medical_diagnosis=temp[7])
+        state = state.format(index=temp[0], Day=temp[1], Hour=temp[2], Minute=temp[3], age=temp[4], gender=temp[5],
+                             ethnicity=temp[6], medical_diagnosis=temp[7])
         print("______________________________________")
         print("Lets fill in a list of symptoms on the virtual patient.")
         state += """
@@ -300,7 +307,7 @@ while True:
             entry = input("input next symptom, or enter 'STOP' to stop entering: ")
             if entry == "STOP":
                 break
-            state+= """
+            state += """
         <entry>{}</entry>""".format(entry)
         print("______________________________________")
         print("Lets fill in a list of medical signs shown on the virtual patient.")
@@ -311,7 +318,7 @@ while True:
             entry = input("input next symptom, or enter 'STOP' to stop entering: ")
             if entry == "STOP":
                 break
-            state+="""
+            state += """
         <entry>{}</entry>""".format(entry)
         print("______________________________________")
         print("Lets fill in a list of medical treatments already applied on the virtual patient.")
@@ -333,7 +340,7 @@ while True:
             entry = input("input next medical test's result, or enter 'STOP' to stop enterin: ")
             if entry == "STOP":
                 break
-            state +="""
+            state += """
         <entry>{}</entry>""".format(entry)
         state += """
     </medical_test_results>
@@ -353,10 +360,12 @@ while True:
         temp[1] = input("input the respiratory rate of the virtual patient, unit is beats per minute: ")
         temp[2] = input("input the heart rate of the virtual patient, unit is beats per minute: ")
         temp[3] = input("input the pain score of the virtual patient, from 0 to 10: ")
-        temp[4] = input("input the level of alertness of the virtual patient, from 'alert/verbal_responsive/pain_responsive/unresponsive': ")
+        temp[4] = input(
+            "input the level of alertness of the virtual patient, from 'alert/verbal_responsive/pain_responsive/unresponsive': ")
         temp[5] = input("input the blood oxygen saturation of the virtual patient, unit is %: ")
         temp[6] = input("input the blood pressure of the virtual patient, unit is mmHg: ")
-        state = state.format(body_temperature=temp[0], respiratory_rate=temp[1], heart_rate=temp[2], pain_score=temp[3], level_of_alertness=temp[4], blood_oxygen_saturation=temp[5], blood_pressure=temp[6])
+        state = state.format(body_temperature=temp[0], respiratory_rate=temp[1], heart_rate=temp[2], pain_score=temp[3],
+                             level_of_alertness=temp[4], blood_oxygen_saturation=temp[5], blood_pressure=temp[6])
         print("______________________________________")
         print("Thanks! Below is the initial state created from your inputs: ")
         print(state)
@@ -367,10 +376,14 @@ while True:
 2. The general type of medical scenario the virtual patient represents: {type}
 3. The overall initial rhythms and conditions the virtual patient is in: {rhythms}
 4. The key knowledge points that the virtual patient will help students to practice and learn: {knowledge}"""
-        temp[0] = input("Input the main problem that the virtual patient suffers from, like 'Asystole Cardiac Arrest' or 'Airway Obstruction': ")
-        temp[1] = input("Input the general type of medical scenario the virtual patient represents, like 'Arrest (shockable)' or 'Peri-arrest': ")
-        temp[2] = input("Input the starting rhythms and conditions of the virtual patient, like 'Ventricular Fibrillation' or 'Asystole': ")
-        temp[3] = input("Input the key knowledge points that this scenario focuses on, like 'Atropine, pacing, monitor for deterioration': ")
+        temp[0] = input(
+            "Input the main problem that the virtual patient suffers from, like 'Asystole Cardiac Arrest' or 'Airway Obstruction': ")
+        temp[1] = input(
+            "Input the general type of medical scenario the virtual patient represents, like 'Arrest (shockable)' or 'Peri-arrest': ")
+        temp[2] = input(
+            "Input the starting rhythms and conditions of the virtual patient, like 'Ventricular Fibrillation' or 'Asystole': ")
+        temp[3] = input(
+            "Input the key knowledge points that this scenario focuses on, like 'Atropine, pacing, monitor for deterioration': ")
         p = p.format(nature=temp[0], type=temp[1], rhythms=temp[2], knowledge=temp[3])
         print("Now LLM will try to generate an initial state according to the scenario you give. Please wait.")
         messages = [{"role": "system", "content": context}, {"role": "user", "content": p}]
@@ -384,7 +397,8 @@ while True:
             state = [state]
         else:
             print("______________________________________")
-            print("OOPS! the LLM somehow does not generate a valid initial state. Here is its full output for debugging: ")
+            print(
+                "OOPS! the LLM somehow does not generate a valid initial state. Here is its full output for debugging: ")
             print(reply)
             state = None
         break
@@ -395,17 +409,18 @@ while True:
     else:
         print("Invalid input, please try again")
 
-
 # actual simulation session starts
 log = []
 print("_______________________________________________________________________________")
 while state is not None:
     messages = [{"role": "system", "content": interpreter}, {"role": "system", "content": state[-1]}]
-    query = input("Input either interventions (please include the amount of time that passed); or questions (queries of medical inspections); eise type EXIT to stop: ")
+    query = input(
+        "Input either interventions (please include the amount of time that passed); or questions (queries of medical inspections); eise type EXIT to stop: ")
     log.append(query)
     print("_______________________________________________________________________________")
     if query == "EXIT":
-        save = input("please input the file name like 'save.txt' to save the log of the whole interaction to working dir: ")
+        save = input(
+            "please input the file name like 'save.txt' to save the log of the whole interaction to working dir: ")
         outputs = ["Below is a series of states the virtual patient go through during this trial: "]
         outputs += state
         outputs.append("Below is the log of conversation between user and LLM during this trial:")
@@ -441,11 +456,13 @@ while state is not None:
         ns = getstate(nreply)
         if ns is not None:
             state.append(ns)
-        print("The LLM has treated your input as an query for medical inspection or information, below is its response: ")
+        print(
+            "The LLM has treated your input as an query for medical inspection or information, below is its response: ")
         print(nreply)
         log.append(nreply)
-    else:# interpreter somehow does not give any conclusion
-        print("The interpreter somehow fails to given any sensible reply to your input, here is its reply for debugging:")
+    else:  # interpreter somehow does not give any conclusion
+        print(
+            "The interpreter somehow fails to given any sensible reply to your input, here is its reply for debugging:")
         log.append(reply)
     print("_______________________________________________________________________________")
     print("time taken to process last response (seconds): " + str(time.time() - start))
@@ -456,4 +473,3 @@ for conn in connections:
         conn.close()
     except Exception:
         pass
-

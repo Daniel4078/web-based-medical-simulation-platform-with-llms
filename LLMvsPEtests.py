@@ -4,7 +4,8 @@ sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/engine/src/python')
 sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
 
 from pulse.engine.PulseEngine import PulseEngine
-from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwitch, eSide, eGate
+from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwitch, eSide, eGate, IEventHandler, \
+    SEEventChange, eEvent
 from pulse.cdm.patient import SEPatient, SEPatientConfiguration
 from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit, VolumePerTimeUnit
 import pulse.cdm.patient_actions as actions
@@ -51,6 +52,7 @@ def getnewstate(reply):
     print(reply)
     s = re.search(r'<state>([\S\s]+?)<\/state>', reply)
     return s.group() if s is not None else "no new state"
+
 
 # LLM's instructions
 stepper = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time after applying medical interventions.
@@ -174,9 +176,25 @@ data_request_mgr = [
     SEDataRequest.create_physiology_request("MeanArterialPressure", unit=PressureUnit.mmHg),
 ]
 data_mgr = SEDataRequestManager(data_request_mgr)
-data_mgr.set_samples_per_second(0.05)
+data_mgr.set_samples_per_second(0.1)
+
+
 # pulse.serialize_from_file("./states/StandardMale@0s.json", data_mgr)
 # pulse.serialize_from_file("./states/StandardFemale@0s.json", data_mgr)
+
+# capture events happened, prepare to further provide info than pure requested data
+class MyEventHandler(IEventHandler):
+    __slots__ = ["current"]
+
+    def __init__(self):
+        super().__init__()
+        self.current = [[eEvent(i), False, None] for i in range(51)]
+
+    def handle_event(self, change: SEEventChange):
+        self.current[change.event.value] = [change.event, change.active, change.sim_time]
+
+events = MyEventHandler()
+pulse.set_event_handler(events)
 
 # set up initial state of patient StandardMale
 bstate = """<state>
@@ -210,36 +228,43 @@ bstate = """<state>
 </state>"""
 
 mode = 2
-if mode == 0:# Pneumonia
+if mode == 0:  # Pneumonia
     pa = "LLMvsPE(PE)_penumonia.csv"
-    pneumonia = pc.get_conditions().get_pneumonia() # the PE engine fails to actually model the usualy side effects (immunal responses) happens together with pneumonia
+    pneumonia = pc.get_conditions().get_pneumonia()  # the PE engine fails to actually model the usualy side effects (immunal responses) happens together with pneumonia
     # thus it does not model the natural fever caused by the body's response to the bacterial or viral source of penumonia
     pneumonia.get_severity(conditions.eLungCompartment.LeftLung).set_value(0.8)
     pneumonia.get_severity(conditions.eLungCompartment.RightLung).set_value(0.8)
     pulse.initialize_engine(pc, data_mgr)
     results = pulse.pull_data()
-    state = bstate.format(issue="severe Pneumonia", symptoms="severe difficulty in breathing ;coughing ;fever ; chest pain", signs="coughing, fever", temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert", oxysaturate=results[4], arterialp=results[5])
-elif mode == 1:# Sepsis
+    state = bstate.format(issue="severe Pneumonia",
+                          symptoms="severe difficulty in breathing ;coughing ;fever ; chest pain",
+                          signs="coughing, fever", temp=results[1], rrate=results[2], hrate=results[3], pain="3",
+                          alertness="alert", oxysaturate=results[4], arterialp=results[5])
+elif mode == 1:  # Sepsis
     pa = "LLMvsPE(PE)_sepsis.csv"
     sepsis = pc.get_conditions().get_sepsis()
     sepsis.get_severity().set_value(.8)
     pulse.initialize_engine(pc, data_mgr)
     results = pulse.pull_data()
-    state = bstate.format(issue="severe Sepsis", symptoms="severe shivering, rapid breathing", signs="pale skin, rash", temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert", oxysaturate=results[4], arterialp=results[5])
-elif mode == 2:# Haemorrhage, as an action, need to start actual scenario after it active for some time
+    state = bstate.format(issue="severe Sepsis", symptoms="severe shivering, rapid breathing", signs="pale skin, rash",
+                          temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert",
+                          oxysaturate=results[4], arterialp=results[5])
+elif mode == 2:  # Haemorrhage, as an action, need to start actual scenario after it active for some time
     pa = "LLMvsPE(PE)_haemorrhage.csv"
     pulse.initialize_engine(pc, data_mgr)
     hemorrhage = actions.SEHemorrhage()
     hemorrhage.set_comment("Laceration to the right leg")
-    hemorrhage.set_compartment(actions.eHemorrhage_Compartment.RightLeg) # can customize where it happened
+    hemorrhage.set_compartment(actions.eHemorrhage_Compartment.RightLeg)  # can customize where it happened
     # hemorrhage.get_severity().set_value(0.8)
-    hemorrhage.get_flow_rate().set_value(value=100.0, units=VolumePerTimeUnit("mL/min")) # SEScalarVolumePerTime
+    hemorrhage.get_flow_rate().set_value(value=100.0, units=VolumePerTimeUnit("mL/min"))  # SEScalarVolumePerTime
     pulse.process_action(hemorrhage)
-    pulse.advance_time_s(60) # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
-    state = bstate.format(issue="deep laceration to the right leg", symptoms="general weakness, dizziness", signs="pale and swelling skin, bleeding from wound on leg", temp=results[1], rrate=results[2], hrate=results[3], pain="6", alertness="alert", oxysaturate=results[4], arterialp=results[5])
-elif mode == 3:# Cardiac arrest of different kinds – e.g. ventricular fibrillation, pulseless electrical activity
+    state = bstate.format(issue="deep laceration to the right leg", symptoms="general weakness, dizziness",
+                          signs="pale and swelling skin, bleeding from wound on leg", temp=results[1], rrate=results[2],
+                          hrate=results[3], pain="6", alertness="alert", oxysaturate=results[4], arterialp=results[5])
+elif mode == 3:  # Cardiac arrest of different kinds – e.g. ventricular fibrillation, pulseless electrical activity
     pa = "LLMvsPE(PE)_arrhythmia.csv"
     pulse.initialize_engine(pc, data_mgr)
     # check these scenario files for examples
@@ -267,26 +292,29 @@ elif mode == 3:# Cardiac arrest of different kinds – e.g. ventricular fibrilla
     #     StableVentricularTachycardia = 8
     #     UnstableVentricularTachycardia = 9
     pulse.process_action(arrhythmia)
-    pulse.advance_time_s(60) # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
-    state = bstate.format(issue="coarse ventricular fibrillation", symptoms="??", signs="??", temp=results[1], rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4], arterialp=results[5])
-elif mode == 4:# Tension pneumothorax
+    state = bstate.format(issue="coarse ventricular fibrillation", symptoms="??", signs="??", temp=results[1],
+                          rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4],
+                          arterialp=results[5])
+elif mode == 4:  # Tension pneumothorax
     pa = "LLMvsPE(PE)_tension_pneumothorax.csv"
     pulse.initialize_engine(pc, data_mgr)
     pneumothorax = actions.SETensionPneumothorax()
-    pneumothorax.set_type(eGate.Closed) # NullGate Open Closed
-    pneumothorax.set_side(eSide.Left) # NullSide Left Right
+    pneumothorax.set_type(eGate.Closed)  # NullGate Open Closed
+    pneumothorax.set_side(eSide.Left)  # NullSide Left Right
     pneumothorax.get_severity().set_value(0.8)
     pulse.process_action(pneumothorax)
-    pulse.advance_time_s(60*3) # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(60 * 3)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
-    state = bstate.format(issue="closed tension pneumothorax", symptoms="??", signs="??", temp=results[1], rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4], arterialp=results[5])
-elif mode == 5:# Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does not contain direct inflicting of seizure as it does not model brain stuff
+    state = bstate.format(issue="closed tension pneumothorax", symptoms="??", signs="??", temp=results[1],
+                          rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4],
+                          arterialp=results[5])
+elif mode == 5:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does not contain direct inflicting of seizure as it does not model brain stuff
     pass
     # not doable for Pulse PE for it does not model brain or neural activities
-
 
 # prepare result storage
 PEout = pd.read_csv(pa)
@@ -305,17 +333,27 @@ for i in range(20):
         print("engine does not advance time!")
         break
     results = pulse.pull_data()
-    PEout.loc[i+1] = results
-    data_mgr.to_console(results) # another way to print results?
+    triggers = events.current()
+    activated = ""
+    for tri in triggers:
+        if tri[1]:
+            return_text = ("{} is {}").format(tri[0], "Active")
+            if tri[2].is_valid():
+                return_text += (" @ {};").format(tri[2])
+            activated += return_text
+    results.append(activated)
+    PEout.loc[i + 1] = results
+    data_mgr.to_console(results)  # another way to print results?
     # pulse.print_results()
-    messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state},{"role": "user", "content": con}]
+    messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state},
+                {"role": "user", "content": con}]
     reply = getreply(messages)
     ns = getnewstate(reply)
-    data.iat[mode, i+2] = ns
+    data.iat[mode, i + 2] = ns
     state = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
 # store LLM results
-data.to_excel("LLMvsPE(LLM).xlsx",index=False, index_label=False)
+data.to_excel("LLMvsPE(LLM).xlsx", index=False, index_label=False)
 PEout.to_csv(pa, index=False, index_label=False)
 pulse.clear()
 dist.destroy_process_group()
