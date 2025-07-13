@@ -63,7 +63,7 @@ The system will provide the current physiology state of the virtual patient desc
     <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
     <demographics>
         <age>XX</age>
-        <gender>XX</gender>
+        <gender range="Male/Female">XX</gender>
         <ethnicity>XX</ethnicity>
     </demographics>
     <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
@@ -84,12 +84,12 @@ The system will provide the current physiology state of the virtual patient desc
         ...
     </medical_test_results>
     <nursing_observations>
-        <body_temperature unit="degree Celsius">XX</body_temperature>
+        <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
         <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
-        <blood_oxygen_saturation>XX</blood_oxygen_saturation>
+        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
     </nursing_observations>
 </state>
@@ -117,7 +117,7 @@ The system will first provide the current and available previous physiology stat
     <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
     <demographics>
         <age>XX</age>
-        <gender>XX</gender>
+        <gender range="Male/Female">XX</gender>
         <ethnicity>XX</ethnicity>
     </demographics>
     <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
@@ -138,12 +138,12 @@ The system will first provide the current and available previous physiology stat
         ...
     </medical_test_results>
     <nursing_observations>
-        <body_temperature unit="degree Celsius">XX</body_temperature>
+        <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
         <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
-        <blood_oxygen_saturation>XX</blood_oxygen_saturation>
+        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
     </nursing_observations>
 </state>
@@ -169,7 +169,7 @@ pc.set_data_root_dir("/vol/bitbucket/jw2824/Pulse/builds/install/bin")
 pulse.set_log_filename("LLMvsPEtests.log")
 pulse.log_to_console(True)
 data_request_mgr = [
-    SEDataRequest.create_physiology_request("SkinTemperature", unit=TemperatureUnit.C),
+    SEDataRequest.create_physiology_request("CoreTemperature", unit=TemperatureUnit.C),
     SEDataRequest.create_physiology_request("RespirationRate", unit=FrequencyUnit.Per_min),
     SEDataRequest.create_physiology_request("HeartRate", unit=FrequencyUnit.Per_min),
     SEDataRequest.create_physiology_request("OxygenSaturation"),
@@ -217,12 +217,12 @@ bstate = """<state>
     <medical_test_results description="results of medical tests conducted">
     </medical_test_results>
     <nursing_observations>
-        <body_temperature unit="degree Celsius">{temp:.2f}/body_temperature>
+        <core_temperature unit="degree Celsius">{temp:.2f}/core_temperature>
         <respiratory_rate unit="per minute">{rrate:.2f}</respiratory_rate>
         <heart_rate unit="per minute">{hrate:.2f}</heart_rate>
         <pain_score range="0 to 10" notice= "0 if unconscious">{pain}</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">{alertness}</level_of_alertness>
-        <blood_oxygen_saturation>{oxysaturate:.2f}</blood_oxygen_saturation>
+        <blood_oxygen_saturation unit="%">{oxysaturate:.2f}</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">{arterialp:.2f}</mean_arterial_pressure>
     </nursing_observations>
 </state>"""

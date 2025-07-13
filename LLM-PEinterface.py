@@ -7,7 +7,7 @@ from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwitch, eSide, eGate, IEventHandler, \
     SEEventChange, eEvent
 from pulse.cdm.patient import SEPatient, SEPatientConfiguration
-from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit
+from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit, VolumePerTimeUnit, VolumeUnit, ElectricPotentialUnit
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
 from unsloth import FastLanguageModel
@@ -20,7 +20,6 @@ import pandas as pd
 from transformers.utils import logging
 import xml.etree.ElementTree as ET
 import json
-import multiprocessing
 
 # LLM setting up
 # logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
@@ -39,36 +38,19 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     cache_dir="../cache",
 )
 FastLanguageModel.for_inference(model)
-out_conn, in_conn = multiprocessing.Pipe()
-connections = [out_conn, in_conn]
-animation = "|/-\\"
 
 
 def getreply(messages):
-    run_p = multiprocessing.Process(target=run_model, args=(messages, in_conn))
-    run_p.start()
-    idx = 0
-    while True:
-        if out_conn.poll(0.1):
-            try:
-                reply = out_conn.recv()
-                print("The LLm finished working!")
-                return reply
-            except EOFError:
-                return None
-        else:
-            print("The LLM is currently working " + animation[idx % len(animation)], end="\r")
-            idx += 1
-            time.sleep(0.1)
+    reply = run_model(messages)
+    return reply
 
 
-def run_model(messages, in_conn):
+def run_model(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
         model.device)
     prompt_length = inputs.shape[-1]
     outputs = model.generate(input_ids=inputs, max_new_tokens=3000)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
-    in_conn.send(reply)
     return None
 
 
@@ -88,7 +70,7 @@ data_request_mgr.set_data_requests([  # the default monitored data
     SEDataRequest.create_physiology_request("OxygenSaturation"),
     SEDataRequest.create_physiology_request("EndTidalCarbonDioxidePressure", unit=PressureUnit.mmHg),
     SEDataRequest.create_physiology_request("RespirationRate", unit=FrequencyUnit.Per_min),
-    SEDataRequest.create_physiology_request("SkinTemperature", unit=TemperatureUnit.C),
+    SEDataRequest.create_physiology_request("CoreTemperature", unit=TemperatureUnit.C),
     SEDataRequest.create_physiology_request("CardiacOutput", unit=VolumePerTimeUnit.L_Per_min),
     SEDataRequest.create_physiology_request("BloodVolume", unit=VolumeUnit.mL),
     SEDataRequest.create_ecg_request("Lead3ElectricPotential", unit=ElectricPotentialUnit.mV),
@@ -142,8 +124,8 @@ editable_patient_properties = [
 # generate nursing observations as json from engine data
 def capture_nursing_observations(results):
     ns_root = ET.Element('nursing_observations')
-    bt = ET.SubElement(ns_root, 'body_temperature', attrib={'unit': "degree Celsius"})
-    bt.text = results[9]  # using skin temp?
+    bt = ET.SubElement(ns_root, 'core_temperature', attrib={'unit': "degree Celsius"})
+    bt.text = results[9]
     rr = ET.SubElement(ns_root, 'respiratory_rate', attrib={'unit': "per minute"})
     rr.text = results[8]
     hr = ET.SubElement(ns_root, 'heart_rate', attrib={'unit': "per minute"})
@@ -180,7 +162,7 @@ pulse.set_event_handler(events)
 # use regex to parse state from LLM output
 def getstate(reply):
     match = re.search(
-        r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state unit="Minute">(\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>',
+        r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state unit="Minute">(\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>',
         reply)
     if match is None:
         return None
