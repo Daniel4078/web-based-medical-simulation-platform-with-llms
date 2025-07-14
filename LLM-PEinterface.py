@@ -70,7 +70,7 @@ data_request_mgr.set_data_requests([  # the default monitored data
     SEDataRequest.create_physiology_request("OxygenSaturation"),
     SEDataRequest.create_physiology_request("EndTidalCarbonDioxidePressure", unit=PressureUnit.mmHg),
     SEDataRequest.create_physiology_request("RespirationRate", unit=FrequencyUnit.Per_min),
-    SEDataRequest.create_physiology_request("CoreTemperature", unit=TemperatureUnit.C),
+    SEDataRequest.create_physiology_request("SkinTemperature", unit=TemperatureUnit.C),
     SEDataRequest.create_physiology_request("CardiacOutput", unit=VolumePerTimeUnit.L_Per_min),
     SEDataRequest.create_physiology_request("BloodVolume", unit=VolumeUnit.mL),
     SEDataRequest.create_ecg_request("Lead3ElectricPotential", unit=ElectricPotentialUnit.mV),
@@ -177,6 +177,13 @@ def getstate(reply):
 # let user set up patient
 pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/StandardMale.json")
 pulse.initialize_engine(pc, data_request_mgr)
+acts = [] # list of actions
+# example of adding an action
+vena_cava = actions.SEHemorrhage()
+vena_cava.set_compartment(eHemorrhage_Compartment.VenaCava.value)
+vena_cava.get_severity().set_value(0.1)
+pulse.process_action(vena_cava)
+acts.append(vena_cava)
 
 # main loop
 while True:
@@ -215,11 +222,45 @@ while True:
         </intervention>""".format(entry, start_stamp, route, dose, frequency)
 
     # LLM interpret with current state, translate into commands for PE
+    # tell LLM available
+    # add new conditions with SEConditionManager, add
     # update PE monitoring data: extract current state as string (format in cdm.engine.eSerializationFormat),
     state = pulse.serialize_to_string(eSerializationFormat.JSON)
-    data_request_mgr.set_data_requests()# update DRM
+    requests = data_request_mgr.get_data_requests()
+    # class eDataRequest_category(Enum):
+    #     Patient = 0
+    #     Physiology = 1
+    #     Environment = 2
+    #     Action = 3
+    #     GasCompartment = 4
+    #     LiquidCompartment = 5
+    #     ThermalCompartment = 6
+    #     TissueCompartment = 7
+    #     Substance = 8
+    #     AnesthesiaMachine = 9
+    #     BagValveMask = 10
+    #     ECG = 11
+    #     ECMO = 12
+    #     Inhaler = 13
+    #     MechanicalVentilator = 14
+    nr=SEDataRequest.create_physiology_request("CoreTemperature", unit=TemperatureUnit.C)# new request
+    requests.append(nr)
+    # update DRM
+    data_request_mgr.set_data_requests(requests)
     pulse.serialize_from_string(state, data_request_mgr, eSerializationFormat.JSON)# reconfigure engine
-    # PE simulate or pull data out, update current state
+
+    # update actions and conditions
+    cons = pc.get_conditions()
+    for ac in acts: # edit old actions severity
+        pass
+    # add new actions, example:
+    leg = SEHemorrhage()
+    leg.set_compartment(eHemorrhage_Compartment.RightLeg.value)
+    leg.get_severity().set_value(0.9)
+    pulse.process_action(leg)
+    acts.append(leg)
+
+    # pull data out to update current state
     results = pulse.pull_data()
     ns = capture_nursing_observations(results)
     active_event = pulse.pull_active_events()

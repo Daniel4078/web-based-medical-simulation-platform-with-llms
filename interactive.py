@@ -444,7 +444,6 @@ while state is not None:
     <result_content>{}</result_content>
 </test>""".format(entry, start_stamp, un, res)
         log.append("user questions: "+query)
-        start = time.time()
         messages = [{"role": "system", "content": responder}, {"role": "system", "content": state[-1]},{"role": "user", "content": query}]
         nreply = getreply(messages)  # process query
         ns = getstate(nreply)
@@ -465,7 +464,6 @@ while state is not None:
             text_file.writelines(outputs)
         break
     print("_______________________________________________________________________________")
-    print("time taken to process last response (seconds): " + str(time.time() - start))
-    
+
 
 dist.destroy_process_group()

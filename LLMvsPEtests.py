@@ -351,14 +351,17 @@ elif mode == 4:  # Tension pneumothorax
     state = bstate.format(issue="closed tension pneumothorax", symptoms="??", signs="??", temp=results[1],
                           rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4],
                           arterialp=results[5])
-elif mode == 5:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does not contain direct inflicting of seizure as it does not model brain stuff
-    pass
+else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does not contain direct inflicting of seizure as it does not model brain stuff
+    pa = None
+    state = None
+    results = []
     # not doable for Pulse PE for it does not model brain or neural activities
 
 # prepare result storage
 PEout = pd.read_csv(pa)
 data = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
 data.iat[mode, 1] = state
+results.append("")
 PEout.loc[0] = results
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM+PE total 145s
 # for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:
