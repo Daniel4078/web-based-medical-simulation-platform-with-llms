@@ -38,7 +38,7 @@ def run_model(messages):
 
 
 def getstate(reply):
-    match = re.search(r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state unit="Minute">(\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>', reply)
+    match = re.search(r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state unit="Minute">(\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>', reply)
     # match = re.search(r"<state>[\S\s]+?<\/state>", reply)
     if match is not None:
         return re.search(r"<state>[\S\s]+?<\/state>", reply)
@@ -73,8 +73,8 @@ You should then output the initial state of the virtual patient you generated in
     </medical_signs>
     <treatments description="list of applied medical interventions">
     </treatments>
-    <medical_test_results description="results of medical tests conducted">
-    </medical_test_results>
+    <medical_tests description="list of medical tests conducted">
+    </medical_tests>
     <nursing_observations>
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
@@ -114,13 +114,24 @@ The system will first provide the current physiology states of the virtual patie
         ...
     </medical_signs>
     <treatments description="list of applied medical interventions">
-        <entry>XX</entry>
+        <intervention>
+            <name>XX</name>
+            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <method_or_route>XX</method_or_route>
+            <amount_or_dose>XX</amount_or_dose>
+            <application_frequency_or_length>XX</application_frequency_or_length>
+        </intervention>
         ...
     </treatments>
-    <medical_test_results description="results of medical tests conducted">
-        <entry>XX</entry>
+    <medical_tests description="list of medical tests conducted">
+        <test>
+            <name>XX</name>
+            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <result_type>XX</result_type>
+            <result_content>XX</result_content>
+        </test>
         ...
-    </medical_test_results>
+    </medical_tests>
     <nursing_observations>
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
@@ -132,9 +143,21 @@ The system will first provide the current physiology states of the virtual patie
     </nursing_observations>
 </state>
 
-Then the user will describe some medical interventions to be applied to the virtual patient and a certain amount of time that passes for the virtual patient until their next state.
+Then the user will provide the amount of time passes till the next state, optionally with a medical intervention to be applied to the virtual patient, in the following format:
+<time_passed unit="Minute">XX</time_passed>
+<intervention>
+    <name>XX</name>
+    <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+    <method_or_route>XX</method_or_route>
+    <amount_or_dose>XX</amount_or_dose>
+    <application_frequency_or_length>XX</application_frequency_or_length>
+</intervention>
+OR 
+<time_passed unit="Minute">XX</time_passed>
+<intervention>None</intervention>
 
-With these information, you should predict how the virtual patient's physiological state changes with the interventions applied after the given time passed.
+
+With these information, you should predict how the virtual patient's physiological state changes after the given time passed with the intervention applied.
 You should update the "treatments" part of the state with the new medical interventions given by the user, using concise and professional medical terms.
 If the patient's current condition shows that their issue has been treated, you should update the medical_diagnosis part of the state accordingly.
 You should output the new state of the virtual patient with all relevant entries updated, using exactly the same format as the given initial state.
@@ -168,13 +191,24 @@ The system will first provide the current and available previous physiology stat
         ...
     </medical_signs>
     <treatments description="list of applied medical interventions">
-        <entry>XX</entry>
+        <intervention>
+            <name>XX</name>
+            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <method_or_route>XX</method_or_route>
+            <amount_or_dose>XX</amount_or_dose>
+            <application_frequency_or_length>XX</application_frequency_or_length>
+        </intervention>
         ...
     </treatments>
-    <medical_test_results description="results of medical tests conducted">
-        <entry>XX</entry>
+    <medical_tests description="list of medical tests conducted">
+        <test>
+            <name>XX</name>
+            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <result_type>XX</result_type>
+            <result_content>XX</result_content>
+        </test>
         ...
-    </medical_test_results>
+    </medical_tests>
     <nursing_observations>
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
@@ -186,7 +220,13 @@ The system will first provide the current and available previous physiology stat
     </nursing_observations>
 </state>
 
-The user will then ask questions about the virtual patient, or request conducting some medical inspections / tests on the virtual patient.
+The user will then request for a medical inspection / test on the virtual patient in the following format:
+<test>
+    <name>XX</name>
+    <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+    <result_type>XX</result_type>
+    <result_content>XX</result_content>
+</test>
 
 You should concisely answer the questions or simulate plausible results for the requested tests, based on the given current state of the virtual patient.
 You only need to provide rough estimates for numerical results, like the nursing observations and lab test results.
@@ -252,24 +292,42 @@ while True:
     </medical_signs>
     <treatments description="list of applied medical interventions">"""
         while True:
-            entry = input("input next applied interventions, or enter 'STOP' to stop entering: ")
+            entry = input("input the name of applied intervention, or enter 'STOP' to stop entering: ")
             if entry == "STOP":
                 break
+            start_stamp = input("input when is the intervention applied, as in minutes since initial state: ")
+            route =input("input the application route or method the intervention: ")
+            dose =input("input the dose or amount of the intervention: ")
+            frequency = input("input the application frequency or duration of the intervention: ")
             state += """
-        <entry>{}</entry>""".format(entry)
+        <intervention>
+            <name>{}</name>
+            <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
+            <method_or_route>{}</method_or_route>
+            <amount_or_dose>{}</amount_or_dose>
+            <application_frequency_or_duration>{}</application_frequency_or_duration>
+        </intervention>""".format(entry, start_stamp, route, dose, frequency)
         print("______________________________________")
         print("Lets fill in a list of medical treatments already applied on the virtual patient.")
         state += """
     </treatments>
-    <medical_test_results description="results of medical tests conducted">"""
+    <medical_tests description="list of medical tests conducted">"""
         while True:
-            entry = input("input next medical test's result, or enter 'STOP' to stop enterin: ")
+            entry = input("input next medical test's name, or enter 'STOP' to stop entering: ")
             if entry == "STOP":
                 break
+            start_stamp = input("input when is the medical tests conducted, as in minutes since initial state: ")
+            un = input("input the type/format of the result of the medical test: ")
+            res = input("input the result content of the medical test: ")
             state += """
-        <entry>{}</entry>""".format(entry)
+            <test>
+                <name>{}</name>
+                <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
+                <result_type>{}</result_type>
+                <result_content>{}</result_content>
+            </test>""".format(entry, start_stamp, un, res)
         state += """
-    </medical_test_results>
+    </medical_tests>
     <nursing_observations>
         <core_temperature unit="degree Celsius">{body_temperature}</core_temperature>
         <respiratory_rate unit="per minute">{respiratory_rate}</respiratory_rate>
@@ -339,9 +397,26 @@ while True:
 log = []
 print("_______________________________________________________________________________")
 while state is not None:
-    mode = input("Input '1' if you want to apply new interventions to the patient, else input '2' if you want to ask questions questions (queries of medical inspections) about the patient, else type EXIT to stop: ")
+    mode = input("Input '1' if you want to apply a new intervention and update the state of patient, else input '2' if you want to ask questions questions (queries of medical inspections) about the patient, else type EXIT to stop: ")
     if mode == '1':
-        query = input("Input a medical intervention (please include the amount of time used for this intervention): ")
+        wait = input("input the amount of time in minutes that passes between this and next state: ")
+        entry = input("input the name of applied intervention, or enter 'None' to not do any intervention: ")
+        if entry == 'None':
+            query = """<time_passed unit="Minute">{}</time_passed>
+<intervention>None</intervention>"""
+        else:
+            start_stamp = input("input when is the intervention applied, as in minutes since initial state: ")
+            route = input("input the application route or method the intervention: ")
+            dose = input("input the dose or amount of the intervention: ")
+            frequency = input("input the application frequency or duration of the intervention: ")
+            query = """<time_passed unit="Minute">{}</time_passed>
+<intervention>
+    <name>{}</name>
+    <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
+    <method_or_route>{}</method_or_route>
+    <amount_or_dose>{}</amount_or_dose>
+    <application_frequency_or_duration>{}</application_frequency_or_duration>
+</intervention>""".format(wait, entry, start_stamp, route, dose, frequency)
         log.append("user intervention: "+query)
         start = time.time()
         messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state[-1]},{"role": "user", "content": query}]
@@ -358,7 +433,16 @@ while state is not None:
             print("Somehow the LLM does not produce a valid state.")
         log.append(nreply)
     elif mode == '2':
-        query = input("Input questions about medical details of the patient or requests of medical inspections: ")
+        entry = input("input the medical test's name: ")
+        start_stamp = input("input when is the medical tests conducted, as in minutes since initial state: ")
+        un = input("input the type/format of the result of the medical test: ")
+        res = input("input the result content of the medical test: ")
+        query = """<test>
+    <name>{}</name>
+    <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
+    <result_type>{}</result_type>
+    <result_content>{}</result_content>
+</test>""".format(entry, start_stamp, un, res)
         log.append("user questions: "+query)
         start = time.time()
         messages = [{"role": "system", "content": responder}, {"role": "system", "content": state[-1]},{"role": "user", "content": query}]

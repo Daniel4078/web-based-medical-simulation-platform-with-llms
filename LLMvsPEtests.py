@@ -55,9 +55,9 @@ def getnewstate(reply):
 
 
 # LLM's instructions
-stepper = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time after applying medical interventions.
+stepper = """As an educational and professional assistant, you will simulate how a low fidelity virtual patient's medical conditions change over time after applying certain medical interventions.
 
-The system will provide the current physiology state of the virtual patient described in the format below:
+The system will first provide the current physiology states of the virtual patient with each state described in the format below:
 <state>
     <index>XX</index>
     <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
@@ -76,13 +76,24 @@ The system will provide the current physiology state of the virtual patient desc
         ...
     </medical_signs>
     <treatments description="list of applied medical interventions">
-        <entry>XX</entry>
+        <intervention>
+            <name>XX</name>
+            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <method_or_route>XX</method_or_route>
+            <amount_or_dose>XX</amount_or_dose>
+            <application_frequency_or_length>XX</application_frequency_or_length>
+        </intervention>
         ...
     </treatments>
-    <medical_test_results description="results of medical tests conducted">
-        <entry>XX</entry>
+    <medical_tests description="list of medical tests conducted">
+        <test>
+            <name>XX</name>
+            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <result_type>XX</result_type>
+            <result_content>XX</result_content>
+        </test>
         ...
-    </medical_test_results>
+    </medical_tests>
     <nursing_observations>
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
@@ -94,12 +105,23 @@ The system will provide the current physiology state of the virtual patient desc
     </nursing_observations>
 </state>
 
-Then the user will describe some medical interventions to be applied to the virtual patient, with a certain amount of time said interventions use.
+Then the user will provide the amount of time passes till the next state, optionally with a medical intervention to be applied to the virtual patient, in the following format:
+<time_passed unit="Minute">XX</time_passed>
+<intervention>
+    <name>XX</name>
+    <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+    <method_or_route>XX</method_or_route>
+    <amount_or_dose>XX</amount_or_dose>
+    <application_frequency_or_length>XX</application_frequency_or_length>
+</intervention>
+OR 
+<time_passed unit="Minute">XX</time_passed>
+<intervention>None</intervention>
 
-You should predict how the virtual patient's physiological state changes after the given time passed applying the provided interventions.
+With these information, you should predict how the virtual patient's physiological state changes after the given time passed with the intervention applied.
 You should update the "treatments" part of the state with the new medical interventions given by the user, using concise and professional medical terms.
 If the patient's current condition shows that their issue has been treated, you should update the medical_diagnosis part of the state accordingly.
-You should output the new state of the virtual patient with all relevant entries updated, using the format given before.
+You should output the new state of the virtual patient with all relevant entries updated, using exactly the same format as the given initial state.
 
 You only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
 You should not consider any other potential interventions being applied to the virtual patient than the ones given by the user.
@@ -130,13 +152,24 @@ The system will first provide the current and available previous physiology stat
         ...
     </medical_signs>
     <treatments description="list of applied medical interventions">
-        <entry>XX</entry>
+        <intervention>
+            <name>XX</name>
+            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <method_or_route>XX</method_or_route>
+            <amount_or_dose>XX</amount_or_dose>
+            <application_frequency_or_length>XX</application_frequency_or_length>
+        </intervention>
         ...
     </treatments>
-    <medical_test_results description="results of medical tests conducted">
-        <entry>XX</entry>
+    <medical_tests description="list of medical tests conducted">
+        <test>
+            <name>XX</name>
+            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <result_type>XX</result_type>
+            <result_content>XX</result_content>
+        </test>
         ...
-    </medical_test_results>
+    </medical_tests>
     <nursing_observations>
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
@@ -148,9 +181,15 @@ The system will first provide the current and available previous physiology stat
     </nursing_observations>
 </state>
 
-The user will then ask questions about the virtual patient, or request conducting some medical inspections / tests on the virtual patient.
+The user will then request for a medical inspection / test on the virtual patient in the following format:
+<test>
+    <name>XX</name>
+    <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+    <result_type>XX</result_type>
+    <result_content>XX</result_content>
+</test>
 
-You should concisely answer the questions or simulate random plausible results for the requested tests, based on the given current state of the virtual patient.
+You should concisely answer the questions or simulate plausible results for the requested tests, based on the given current state of the virtual patient.
 You only need to provide rough estimates for numerical results, like the nursing observations and lab test results.
 
 In addition, after responding to the user's query, you should append the new test results with its timestamp (same as "time_elapsed_since_first_state" of the current state) to the "medical_test_results" part of the state,
@@ -162,7 +201,7 @@ You should not repeat the virtual patient's previous states in your response!
 """
 
 # set up engine
-pulse = PulseEngine()
+pulse = PulseEngine(data_root_dir="/vol/bitbucket/jw2824/Pulse/builds/install/bin")
 pc = SEPatientConfiguration()
 pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/StandardMale.json")
 pc.set_data_root_dir("/vol/bitbucket/jw2824/Pulse/builds/install/bin")
@@ -214,8 +253,8 @@ bstate = """<state>
     </medical_signs>
     <treatments description="list of applied medical interventions">
     </treatments>
-    <medical_test_results description="results of medical tests conducted">
-    </medical_test_results>
+    <medical_tests description="list of medical tests conducted">
+    </medical_tests>
     <nursing_observations>
         <core_temperature unit="degree Celsius">{temp:.2f}/core_temperature>
         <respiratory_rate unit="per minute">{rrate:.2f}</respiratory_rate>
@@ -326,7 +365,8 @@ PEout.loc[0] = results
 # [FATAL] [1585.24(s)] Can't transport with a negative volume included. Node = RightPulmonaryVeins. Volume = -8.29623 mL
 # [INFO] [1585.24(s)] [Event IrreversibleState 1]  Patient has entered irreversible state.
 # try constant flow rate, 1 mins interval, as anything more would cause engine to stop progressing
-con = "Let the patient lie down and rest for 1 minute."
+con = """<time_passed unit="Minute">1</time_passed>
+<intervention>None</intervention>"""
 for i in range(20):
     t = time.time()
     if not pulse.advance_time_s(60):
@@ -343,8 +383,7 @@ for i in range(20):
             activated += return_text
     results.append(activated)
     PEout.loc[i + 1] = results
-    data_mgr.to_console(results)  # another way to print results?
-    # pulse.print_results()
+    data_mgr.to_console(results)  # equivalent to: pulse.print_results()
     messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state},
                 {"role": "user", "content": con}]
     reply = getreply(messages)

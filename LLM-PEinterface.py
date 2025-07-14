@@ -5,7 +5,7 @@ sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
 
 from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwitch, eSide, eGate, IEventHandler, \
-    SEEventChange, eEvent
+    SEEventChange, eEvent, eSerializationFormat
 from pulse.cdm.patient import SEPatient, SEPatientConfiguration
 from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit, VolumePerTimeUnit, VolumeUnit, ElectricPotentialUnit
 import pulse.cdm.patient_actions as actions
@@ -55,7 +55,7 @@ def run_model(messages):
 
 
 # PE setting up
-pulse = PulseEngine()
+pulse = PulseEngine(data_root_dir="/vol/bitbucket/jw2824/Pulse/builds/install/bin")
 pc = SEPatientConfiguration()
 pc.set_data_root_dir("/vol/bitbucket/jw2824/Pulse/builds/install/bin")
 pulse.set_log_filename("LLMPEinterface.log")
@@ -162,7 +162,7 @@ pulse.set_event_handler(events)
 # use regex to parse state from LLM output
 def getstate(reply):
     match = re.search(
-        r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state unit="Minute">(\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_test_results description="results of medical tests conducted">([\S\s]*?)\n +<\/medical_test_results>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>',
+        r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state unit="Minute">(\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>',
         reply)
     if match is None:
         return None
@@ -180,11 +180,49 @@ pulse.initialize_engine(pc, data_request_mgr)
 
 # main loop
 while True:
-    # get (formatted) user input, let user choose query type upfront
+    mode = input("request apply intervention (INT) or request medical examination (EXAM):") # get (formatted) user input, let user choose query type upfront
+    if mode == "INT":
+        wait = input("input the amount of time in minutes that passes between this and next state: ")
+        entry = input("input the name of applied intervention, or enter 'None' to not do any intervention: ")
+        if entry == 'None':
+            query = """<time_passed unit="Minute">{}</time_passed>
+<intervention>None</intervention>"""
+        else:
+            start_stamp = input("input when is the intervention applied, as in minutes since initial state: ")
+            route = input("input the application route or method the intervention: ")
+            dose = input("input the dose or amount of the intervention: ")
+            frequency = input("input the application frequency or duration of the intervention: ")
+            query = """<time_passed unit="Minute">{}</time_passed>
+<intervention>
+    <name>{}</name>
+    <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
+    <method_or_route>{}</method_or_route>
+    <amount_or_dose>{}</amount_or_dose>
+    <application_frequency_or_duration>{}</application_frequency_or_duration>
+</intervention>""".format(wait, entry, start_stamp, route, dose, frequency)
+    elif mode == "EXAM":
+        entry = input("input the name of applied intervention: ")
+        start_stamp = input("input when is the intervention applied, as in minutes since initial state: ")
+        route = input("input the application route or method the intervention: ")
+        dose = input("input the dose or amount of the intervention: ")
+        frequency = input("input the application frequency or duration of the intervention: ")
+        query = """<intervention>
+            <name>{}</name>
+            <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
+            <method_or_route>{}</method_or_route>
+            <amount_or_dose>{}</amount_or_dose>
+            <application_frequency_or_duration>{}</application_frequency_or_duration>
+        </intervention>""".format(entry, start_stamp, route, dose, frequency)
+
     # LLM interpret with current state, translate into commands for PE
+    # update PE monitoring data: extract current state as string (format in cdm.engine.eSerializationFormat),
+    state = pulse.serialize_to_string(eSerializationFormat.JSON)
+    data_request_mgr.set_data_requests()# update DRM
+    pulse.serialize_from_string(state, data_request_mgr, eSerializationFormat.JSON)# reconfigure engine
     # PE simulate or pull data out, update current state
     results = pulse.pull_data()
     ns = capture_nursing_observations(results)
+    active_event = pulse.pull_active_events()
     triggers = events.current()
     activated = ""
     for tri in triggers:
