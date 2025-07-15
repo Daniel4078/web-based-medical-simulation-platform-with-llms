@@ -1,6 +1,6 @@
 import pandas as pd
 import re
-mode = 2
+mode = 1
 if mode == 0:
     PE = pd.read_csv("LLMvsPE(PE)_penumonia.csv") # [Time(s),SkinTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg)]
 elif mode == 1:

@@ -140,12 +140,9 @@ def capture_nursing_observations(results):
     bp.text = results[2]  # or 3 or 4 + 5, use mean should be good
     return ns_root
 
-
 # convert state to json patient format!
 
-# need to have a map between the words used in the scenarios and the words used by the engine.
 
-#
 class MyEventHandler(IEventHandler):
     __slots__ = ["current"]
 
@@ -184,6 +181,11 @@ vena_cava.set_compartment(eHemorrhage_Compartment.VenaCava.value)
 vena_cava.get_severity().set_value(0.1)
 pulse.process_action(vena_cava)
 acts.append(vena_cava)
+
+# new patient state need to include the list of currently active actions and conditions on patient, list of json strings for easy seriziation into engine
+# LLM also need to translate user's interventions (and data queries) into instances in the list of patient actions and conditions (and datarequest properties)
+# need to generate a string of all available patient conditions: src/schema/pulse/cdm/bind/PatientConditions.proto
+# and all properties the data request can get: src/schema/pulse/cdm/bind/Physiology.proto
 
 # main loop
 while True:

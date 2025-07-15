@@ -266,7 +266,7 @@ bstate = """<state>
     </nursing_observations>
 </state>"""
 
-mode = 2
+mode = 1
 if mode == 0:  # Pneumonia
     pa = "LLMvsPE(PE)_penumonia.csv"
     pneumonia = pc.get_conditions().get_pneumonia()  # the PE engine fails to actually model the usualy side effects (immunal responses) happens together with pneumonia
@@ -275,9 +275,9 @@ if mode == 0:  # Pneumonia
     pneumonia.get_severity(conditions.eLungCompartment.RightLung).set_value(0.8)
     pulse.initialize_engine(pc, data_mgr)
     results = pulse.pull_data()
-    state = bstate.format(issue="severe Pneumonia",
-                          symptoms="severe difficulty in breathing ;coughing ;fever ; chest pain",
-                          signs="coughing, fever", temp=results[1], rrate=results[2], hrate=results[3], pain="3",
+    state = bstate.format(issue="severe Pneumonia, without infection",
+                          symptoms="severe difficulty in breathing ;coughing ; chest pain",
+                          signs="coughing", temp=results[1], rrate=results[2], hrate=results[3], pain="3",
                           alertness="alert", oxysaturate=results[4], arterialp=results[5])
 elif mode == 1:  # Sepsis
     pa = "LLMvsPE(PE)_sepsis.csv"
@@ -361,6 +361,7 @@ else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does
 PEout = pd.read_csv(pa)
 data = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
 data.iat[mode, 1] = state
+results = results.tolist()
 results.append("")
 PEout.loc[0] = results
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM+PE total 145s
@@ -376,7 +377,8 @@ for i in range(20):
         print("engine does not advance time!")
         break
     results = pulse.pull_data()
-    triggers = events.current()
+    s_results = results.tolist()
+    triggers = events.current
     activated = ""
     for tri in triggers:
         if tri[1]:
@@ -384,8 +386,8 @@ for i in range(20):
             if tri[2].is_valid():
                 return_text += (" @ {};").format(tri[2])
             activated += return_text
-    results.append(activated)
-    PEout.loc[i + 1] = results
+    s_results.append(activated)
+    PEout.loc[i + 1] = s_results
     data_mgr.to_console(results)  # equivalent to: pulse.print_results()
     messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state},
                 {"role": "user", "content": con}]
