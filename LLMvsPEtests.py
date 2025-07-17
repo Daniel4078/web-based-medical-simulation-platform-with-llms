@@ -390,6 +390,8 @@ for i in range(20):
             return_text = ("{}").format(str(tri[0])[7:])
             if tri[2].is_valid():
                 return_text += (" @ {}; ").format(tri[2])
+            else:
+                return_text += ("; ")
             activated += return_text
     s_results.append(activated)
     PEout.loc[i + 1] = s_results
