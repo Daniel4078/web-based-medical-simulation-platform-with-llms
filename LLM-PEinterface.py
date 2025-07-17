@@ -157,9 +157,9 @@ events = MyEventHandler()
 pulse.set_event_handler(events)
 
 # use regex to parse state from LLM output
-def getstate(reply):
+def getstate(reply, index):
     match = re.search(
-        r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state unit="Minute">(\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>',
+        r'<state>\n +<index>0?'+str(index)+'<\/index>\n +<time_elapsed_since_first_state unit="Minute">(\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>',
         reply)
     if match is None:
         return None
@@ -177,7 +177,7 @@ pulse.initialize_engine(pc, data_request_mgr)
 acts = [] # list of actions
 # example of adding an action
 vena_cava = actions.SEHemorrhage()
-vena_cava.set_compartment(eHemorrhage_Compartment.VenaCava.value)
+vena_cava.set_compartment(actions.eHemorrhage_Compartment.VenaCava.value)
 vena_cava.get_severity().set_value(0.1)
 pulse.process_action(vena_cava)
 acts.append(vena_cava)
@@ -210,18 +210,15 @@ while True:
     <application_frequency_or_duration>{}</application_frequency_or_duration>
 </intervention>""".format(wait, entry, start_stamp, route, dose, frequency)
     elif mode == "EXAM":
-        entry = input("input the name of applied intervention: ")
+        entry = input("input the name of medical examination: ")
         start_stamp = input("input when is the intervention applied, as in minutes since initial state: ")
-        route = input("input the application route or method the intervention: ")
-        dose = input("input the dose or amount of the intervention: ")
-        frequency = input("input the application frequency or duration of the intervention: ")
-        query = """<intervention>
-            <name>{}</name>
-            <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
-            <method_or_route>{}</method_or_route>
-            <amount_or_dose>{}</amount_or_dose>
-            <application_frequency_or_duration>{}</application_frequency_or_duration>
-        </intervention>""".format(entry, start_stamp, route, dose, frequency)
+        ty = input("input the format of the examination's results: ")
+        query = """<test>
+    <name>{}</name>
+    <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
+    <result_type>{}</result_type>
+    <result_content></result_content>
+</test>""".format(entry, start_stamp, ty)
 
     # LLM interpret with current state, translate into commands for PE
     # tell LLM available
@@ -256,8 +253,8 @@ while True:
     for ac in acts: # edit old actions severity
         pass
     # add new actions, example:
-    leg = SEHemorrhage()
-    leg.set_compartment(eHemorrhage_Compartment.RightLeg.value)
+    leg = actions.SEHemorrhage()
+    leg.set_compartment(actions.eHemorrhage_Compartment.RightLeg.value)
     leg.get_severity().set_value(0.9)
     pulse.process_action(leg)
     acts.append(leg)

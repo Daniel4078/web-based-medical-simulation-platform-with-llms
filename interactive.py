@@ -37,12 +37,10 @@ def run_model(messages):
     return reply
 
 
-def getstate(reply):
-    match = re.search(r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state unit="Minute">(\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">(\d+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>', reply)
+def getstate(reply, index):
+    match = re.findall(r'<state>\n +<index>'+str(index)+r'<\/index>\n +<time_elapsed_since_first_state unit="Minute">(\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">([\d.]+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>', reply)
     # match = re.search(r"<state>[\S\s]+?<\/state>", reply)
-    if match is not None:
-        return re.search(r"<state>[\S\s]+?<\/state>", reply)
-    return None
+    return match[-1] if len(match)!=0 else None
 
 
 # generate initial state that correspond to a classic advanced life support course virtual patient
@@ -95,7 +93,7 @@ No detailed explanation or code should be outputted!
 
 stepper = """As an educational and professional assistant, you will simulate how a low fidelity virtual patient's medical conditions change over time after applying certain medical interventions.
 
-The system will first provide the current physiology states of the virtual patient with each state described in the format below:
+The system will first provide the current physiology state of the virtual patient in the following structure ("X" are placeholders):
 <state>
     <index>XX</index>
     <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
@@ -143,6 +141,7 @@ The system will first provide the current physiology states of the virtual patie
     </nursing_observations>
 </state>
 
+
 Then the user will provide the amount of time passes till the next state, optionally with a medical intervention to be applied to the virtual patient, in the following format:
 <time_passed unit="Minute">XX</time_passed>
 <intervention>
@@ -157,17 +156,18 @@ OR
 <intervention>None</intervention>
 
 
-With these information, you should predict how the virtual patient's physiological state changes after the given time passed with the intervention applied.
-You should update the "treatments" part of the state with the new medical interventions given by the user, using concise and professional medical terms.
-If the patient's current condition shows that their issue has been treated, you should update the medical_diagnosis part of the state accordingly.
-You should output the new state of the virtual patient with all relevant entries updated, using exactly the same format as the given initial state.
+You should predict the virtual patient's new physiological state after the given time has passed.
+You should update the "index" and "time_elapsed_since_first_state" part of the new state correctly so it is different from the given current state.
+You should not imaging any interventions, treatments or medical tests that are not included in the current state!
+You should not consider any interventions, treatments or medical tests that are not requested by the user!
+You should output the new state using the given structure, only editing and filling in places marked with the placeholder "X".
+You should not update the "demographics" and "medical_diagnosis" part of the virtual patient's state.
+You should add the medical intervention given by the user (if there is any) to the "treatments" part of the new state.
 
-You only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
-You should not consider any other potential interventions being applied to the virtual patient than the ones given by the user.
-The whole state you output should represent a realistic living virtual patient, without any contradicting details including the medical diagnosis.
-Your responses should not contain any code or explanatory text!
-Your responses should not contain any deep step by step analysis!
-Your should avoid repeating the virtual patient's previous states in your response!
+All details in the "nursing_observations" part of the new state need to be updated to reflect the natural development of virtual patient's conditions, even if no intervention is applied!
+The new state should be realistic and with no contradictions.
+Your responses should not contain any code.
+You should ensure the new state does not include any interventions, treatments, or medical tests that are not requested by the user!
 """
 
 responder = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient according to its current state. 
@@ -395,6 +395,7 @@ while True:
 
 # actual simulation session starts
 log = []
+index = 1
 print("_______________________________________________________________________________")
 while state is not None:
     mode = input("Input '1' if you want to apply a new intervention and update the state of patient, else input '2' if you want to ask questions questions (queries of medical inspections) about the patient, else type EXIT to stop: ")
@@ -421,12 +422,13 @@ while state is not None:
         start = time.time()
         messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state[-1]},{"role": "user", "content": query}]
         nreply = getreply(messages)  # update virtual patient
-        ns = getstate(nreply)
+        index += 1
+        ns = getstate(nreply, index)
         print("_______________________________________________________________________________")
         print("below is the LLM's response: ")
         print(nreply)
         if ns is not None:
-            state.append(ns.group())
+            state.append(ns.group(0))
             print("Below is the newest state extracted from the response: ")
             print(state[-1])
         else:
@@ -446,9 +448,10 @@ while state is not None:
         log.append("user questions: "+query)
         messages = [{"role": "system", "content": responder}, {"role": "system", "content": state[-1]},{"role": "user", "content": query}]
         nreply = getreply(messages)  # process query
-        ns = getstate(nreply)
+        index += 1
+        ns = getstate(nreply, index)
         if ns is not None:
-            state.append(ns.group())
+            state.append(ns.group(0))
         print("_______________________________________________________________________________")
         print("below is the LLM's response: ")
         print(nreply)

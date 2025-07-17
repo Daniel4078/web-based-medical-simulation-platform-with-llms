@@ -27,7 +27,7 @@ model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
-    max_seq_length=2048,  # increase for longer reasoning traces
+    max_seq_length=4096,# increase for longer reasoning traces
     # load_in_4bit=True,
     fast_inference=True,
     # max_lora_rank=32,  # Larger rank = smarter, but slower
@@ -42,22 +42,22 @@ def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
         model.device)
     prompt_length = inputs.shape[-1]
-    outputs = model.generate(input_ids=inputs, max_new_tokens=3000)
+    outputs = model.generate(input_ids=inputs, max_new_tokens=4096)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
     return reply
 
 
-def getnewstate(reply):
+def getnewstate(reply, index):
     print("___________________________________________________________________")
     print(reply)
-    s = re.search(r'<state>([\S\s]+?)<\/state>', reply)
-    return s.group() if s is not None else "no new state"
+    s = re.findall(r'<state>\n +<index>0?'+str(index)+r'<\/index>[\S\s]+?<\/state>', reply)
+    return s[-1] if len(s)!=0 else "no new state"
 
 
 # LLM's instructions
 stepper = """As an educational and professional assistant, you will simulate how a low fidelity virtual patient's medical conditions change over time after applying certain medical interventions.
 
-The system will first provide the current physiology states of the virtual patient with each state described in the format below:
+The system will first provide the current physiology state of the virtual patient in the following structure ("X" are placeholders):
 <state>
     <index>XX</index>
     <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
@@ -105,6 +105,7 @@ The system will first provide the current physiology states of the virtual patie
     </nursing_observations>
 </state>
 
+
 Then the user will provide the amount of time passes till the next state, optionally with a medical intervention to be applied to the virtual patient, in the following format:
 <time_passed unit="Minute">XX</time_passed>
 <intervention>
@@ -118,24 +119,26 @@ OR
 <time_passed unit="Minute">XX</time_passed>
 <intervention>None</intervention>
 
-With these information, you should predict how the virtual patient's physiological state changes after the given time passed with the intervention applied.
-You should update the "treatments" part of the state with the new medical interventions given by the user, using concise and professional medical terms.
-If the patient's current condition shows that their issue has been treated, you should update the medical_diagnosis part of the state accordingly.
-You should output the new state of the virtual patient with all relevant entries updated, using exactly the same format as the given initial state.
 
-You only need to provide rough estimates for the numerical results, like the nursing observations and lab test results.
-You should not consider any other potential interventions being applied to the virtual patient than the ones given by the user.
-The whole state you output should represent a realistic living virtual patient, without any contradicting details including the medical diagnosis.
-Your responses should not contain any code or explanatory text!
-Your responses should not contain any deep step by step analysis!
-Your should avoid repeating the virtual patient's previous states in your response!
+You should predict the virtual patient's new physiological state after the given time has passed.
+You should update the "index" and "time_elapsed_since_first_state" part of the new state correctly so it is different from the given current state.
+You should not imaging any interventions, treatments or medical tests that are not included in the current state!
+You should not consider any interventions, treatments or medical tests that are not requested by the user!
+You should output the new state using the given structure, only editing and filling in places marked with the placeholder "X".
+You should not update the "demographics" and "medical_diagnosis" part of the virtual patient's state.
+You should add the medical intervention given by the user (if there is any) to the "treatments" part of the new state.
+
+All details in the "nursing_observations" part of the new state need to be updated to reflect the natural development of virtual patient's conditions, even if no intervention is applied!
+The new state should be realistic and with no contradictions.
+Your responses should not contain any code.
+You should ensure the new state does not include any interventions, treatments, or medical tests that are not requested by the user!
 """
 
 responder = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient according to its current state. 
 
-The system will first provide the current and available previous physiology states of the virtual patient with each state described in the format below:
+The system will first provide the current physiology state of the virtual patient in the format below ("X" are placeholders):
 <state>
-    <index>XX</index>
+    <index>X</index>
     <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
     <demographics>
         <age>XX</age>
@@ -192,12 +195,11 @@ The user will then request for a medical inspection / test on the virtual patien
 You should concisely answer the questions or simulate plausible results for the requested tests, based on the given current state of the virtual patient.
 You only need to provide rough estimates for numerical results, like the nursing observations and lab test results.
 
-In addition, after responding to the user's query, you should append the new test results with its timestamp (same as "time_elapsed_since_first_state" of the current state) to the "medical_test_results" part of the state,
-then you should output the new state using the same format as the given state.
+In addition, after responding to the user's query, you should add the new test results to the "medical_tests" part of the state,
+then you should output the new state using the same format as the given state, with all the placeholder "X" replaced.
 
-Your responses should not contain any code or explanatory text!
-You should not explain any detail about the requested medical inspections, like what is it or how to do it!
-You should not repeat the virtual patient's previous states in your response!
+Your responses should not contain any code!
+You do not need to explain details about the requested medical inspections, like what is it or how to do it!
 """
 
 # set up engine
@@ -266,7 +268,7 @@ bstate = """<state>
     </nursing_observations>
 </state>"""
 
-mode = 1
+mode = 2
 if mode == 0:  # Pneumonia
     pa = "LLMvsPE(PE)_penumonia.csv"
     pneumonia = pc.get_conditions().get_pneumonia()  # the PE engine fails to actually model the usualy side effects (immunal responses) happens together with pneumonia
@@ -358,13 +360,13 @@ else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does
     # not doable for Pulse PE for it does not model brain or neural activities
 
 # prepare result storage
-PEout = pd.read_csv(pa)
+# PEout = pd.read_csv(pa)
 data = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
 data.iat[mode, 1] = state
-results = results.tolist()
-results.append("")
-PEout.loc[0] = results
-# get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM+PE total 145s
+# results = results.tolist()
+# results.append("")
+# PEout.loc[0] = results
+# get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM 105 seconds per step.
 # for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:
 # [FATAL] [1585.24(s)] Can't transport with a negative volume included. Node = RightPulmonaryVeins. Volume = -8.29623 mL
 # [INFO] [1585.24(s)] [Event IrreversibleState 1]  Patient has entered irreversible state.
@@ -373,31 +375,47 @@ con = """<time_passed unit="Minute">1</time_passed>
 <intervention>None</intervention>"""
 for i in range(20):
     t = time.time()
-    if not pulse.advance_time_s(60):
-        print("engine does not advance time!")
-        break
-    results = pulse.pull_data()
-    s_results = results.tolist()
-    triggers = events.current
-    activated = ""
-    for tri in triggers:
-        if tri[1]:
-            return_text = ("{} is {}").format(tri[0], "Active")
-            if tri[2].is_valid():
-                return_text += (" @ {};").format(tri[2])
-            activated += return_text
-    s_results.append(activated)
-    PEout.loc[i + 1] = s_results
-    data_mgr.to_console(results)  # equivalent to: pulse.print_results()
+    # if not pulse.advance_time_s(60):
+    #     print("engine does not advance time!")
+    #     break
+    # results = pulse.pull_data()
+    # s_results = results.tolist()
+    # triggers = events.current
+    # activated = ""
+    # for tri in triggers:
+    #     if tri[1]:
+    #         return_text = ("{}").format(tri[0][7:])
+    #         if tri[2].is_valid():
+    #             return_text += (" @ {}; ").format(tri[2])
+    #         activated += return_text
+    # s_results.append(activated)
+    # PEout.loc[i + 1] = s_results
+    # data_mgr.to_console(results)  # equivalent to: pulse.print_results()
     messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state},
                 {"role": "user", "content": con}]
     reply = getreply(messages)
-    ns = getnewstate(reply)
+    ns = getnewstate(reply, i+2)
+    print("current state: ")
+    print(ns)
+    temp = re.search(r'<treatments description="list of applied medical interventions">\n +([\S\s]*?)<\/treatments>', ns)
+    if temp is None:
+        print("the generated state does not have treatment section!")
+        break
+    elif temp.group(1) != "":
+        print("the generated state include interventions that should not be there!")
+        break
+    temp = re.search(r'<medical_tests description="list of medical tests conducted">\n +([\S\s]*?)<\/medical_tests>', ns)
+    if temp is None:
+        print("the generated state does not have medical_tests section!")
+        break
+    elif temp.group(1) != "":
+        print("the generated state include medical_tests that should not be there!")
+        break
     data.iat[mode, i + 2] = ns
     state = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
 # store LLM results
 data.to_excel("LLMvsPE(LLM).xlsx", index=False, index_label=False)
-PEout.to_csv(pa, index=False, index_label=False)
+# PEout.to_csv(pa, index=False, index_label=False)
 pulse.clear()
 dist.destroy_process_group()
