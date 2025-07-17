@@ -50,7 +50,7 @@ def getreply(messages):
 def getnewstate(reply, index):
     print("___________________________________________________________________")
     print(reply)
-    s = re.findall(r'<state>\n +<index>0?'+str(index)+r'<\/index>[\S\s]+?<\/state>', reply)
+    s = re.findall(r'<state>\n +<index>0?'+str(index)+r'<\/index>\n +<time_elapsed_since_first_state unit="Minute">\d+<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integers from 0 to 10" notice= "0 if unconscious">[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>', reply)
     return s[-1] if len(s)!=0 else "no new state"
 
 
@@ -98,7 +98,7 @@ The system will first provide the current physiology state of the virtual patien
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integers from 0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
@@ -128,8 +128,7 @@ You should output the new state using the given structure, only editing and fill
 You should not update the "demographics" and "medical_diagnosis" part of the virtual patient's state.
 You should add the medical intervention given by the user (if there is any) to the "treatments" part of the new state.
 
-All details in the "nursing_observations" part of the new state need to be updated to reflect the natural development of virtual patient's conditions, even if no intervention is applied!
-The new state should be realistic and with no contradictions.
+All details in the "nursing_observations" part of the new state need to be different from the given state to reflect the natural development of virtual patient's conditions, even if no intervention is applied!
 Your responses should not contain any code.
 You should ensure the new state does not include any interventions, treatments, or medical tests that are not requested by the user!
 """
@@ -177,7 +176,7 @@ The system will first provide the current physiology state of the virtual patien
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integers from 0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
@@ -261,7 +260,7 @@ bstate = """<state>
         <core_temperature unit="degree Celsius">{temp:.2f}/core_temperature>
         <respiratory_rate unit="per minute">{rrate:.2f}</respiratory_rate>
         <heart_rate unit="per minute">{hrate:.2f}</heart_rate>
-        <pain_score range="0 to 10" notice= "0 if unconscious">{pain}</pain_score>
+        <pain_score range="integers from 0 to 10" notice= "0 if unconscious">{pain}</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">{alertness}</level_of_alertness>
         <blood_oxygen_saturation unit="%">{oxysaturate:.2f}</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">{arterialp:.2f}</mean_arterial_pressure>
@@ -286,6 +285,7 @@ elif mode == 1:  # Sepsis
     sepsis = pc.get_conditions().get_sepsis()
     sepsis.get_severity().set_value(.8)
     pulse.initialize_engine(pc, data_mgr)
+    pulse.advance_time_s(5)
     results = pulse.pull_data()
     state = bstate.format(issue="severe Sepsis", symptoms="severe shivering, rapid breathing", signs="pale skin, rash",
                           temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert",
@@ -299,11 +299,11 @@ elif mode == 2:  # Haemorrhage, as an action, need to start actual scenario afte
     # hemorrhage.get_severity().set_value(0.8)
     hemorrhage.get_flow_rate().set_value(value=100.0, units=VolumePerTimeUnit("mL/min"))  # SEScalarVolumePerTime
     pulse.process_action(hemorrhage)
-    pulse.advance_time_s(60)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(5)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
     state = bstate.format(issue="deep laceration to the right leg", symptoms="general weakness, dizziness",
-                          signs="pale and swelling skin, bleeding from wound on leg", temp=results[1], rrate=results[2],
+                          signs="pale and swelling skin, constant bleeding from wound on leg", temp=results[1], rrate=results[2],
                           hrate=results[3], pain="6", alertness="alert", oxysaturate=results[4], arterialp=results[5])
 elif mode == 3:  # Cardiac arrest of different kinds – e.g. ventricular fibrillation, pulseless electrical activity
     pa = "LLMvsPE(PE)_arrhythmia.csv"
@@ -333,11 +333,11 @@ elif mode == 3:  # Cardiac arrest of different kinds – e.g. ventricular fibril
     #     StableVentricularTachycardia = 8
     #     UnstableVentricularTachycardia = 9
     pulse.process_action(arrhythmia)
-    pulse.advance_time_s(60)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(5)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
-    state = bstate.format(issue="coarse ventricular fibrillation", symptoms="??", signs="??", temp=results[1],
-                          rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4],
+    state = bstate.format(issue="coarse ventricular fibrillation", symptoms="??", signs="pale skin, not breathing", temp=results[1],
+                          rrate=results[2], hrate=results[3], pain="0", alertness="unresponsive", oxysaturate=results[4],
                           arterialp=results[5])
 elif mode == 4:  # Tension pneumothorax
     pa = "LLMvsPE(PE)_tension_pneumothorax.csv"
@@ -347,10 +347,10 @@ elif mode == 4:  # Tension pneumothorax
     pneumothorax.set_side(eSide.Left)  # NullSide Left Right
     pneumothorax.get_severity().set_value(0.8)
     pulse.process_action(pneumothorax)
-    pulse.advance_time_s(60 * 3)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(5)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
-    state = bstate.format(issue="closed tension pneumothorax", symptoms="??", signs="??", temp=results[1],
+    state = bstate.format(issue="closed tension pneumothorax", symptoms="difficulty breathing, chest pain", signs="Tachypnoea, Hypoxia, Hyperresonant, Hypotension, Trachea deviated to the right", temp=results[1],
                           rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4],
                           arterialp=results[5])
 else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does not contain direct inflicting of seizure as it does not model brain stuff
@@ -360,62 +360,65 @@ else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does
     # not doable for Pulse PE for it does not model brain or neural activities
 
 # prepare result storage
-# PEout = pd.read_csv(pa)
+PEout = pd.read_csv(pa)
 data = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
 data.iat[mode, 1] = state
-# results = results.tolist()
-# results.append("")
-# PEout.loc[0] = results
+results = results.tolist()
+results.append("")
+PEout.loc[0] = results
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM 105 seconds per step.
 # for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:
-# [FATAL] [1585.24(s)] Can't transport with a negative volume included. Node = RightPulmonaryVeins. Volume = -8.29623 mL
-# [INFO] [1585.24(s)] [Event IrreversibleState 1]  Patient has entered irreversible state.
-# try constant flow rate, 1 mins interval, as anything more would cause engine to stop progressing
+
 con = """<time_passed unit="Minute">1</time_passed>
 <intervention>None</intervention>"""
+st = 60
+if mode == 3:
+    con = """<time_passed unit="Minute">0.5</time_passed>
+<intervention>None</intervention>"""
+    st = 30
 for i in range(20):
     t = time.time()
-    # if not pulse.advance_time_s(60):
-    #     print("engine does not advance time!")
-    #     break
-    # results = pulse.pull_data()
-    # s_results = results.tolist()
-    # triggers = events.current
-    # activated = ""
-    # for tri in triggers:
-    #     if tri[1]:
-    #         return_text = ("{}").format(tri[0][7:])
-    #         if tri[2].is_valid():
-    #             return_text += (" @ {}; ").format(tri[2])
-    #         activated += return_text
-    # s_results.append(activated)
-    # PEout.loc[i + 1] = s_results
-    # data_mgr.to_console(results)  # equivalent to: pulse.print_results()
+    if not pulse.advance_time_s(st):
+        print("engine does not advance time!")
+        break
+    results = pulse.pull_data()
+    s_results = results.tolist()
+    triggers = events.current
+    activated = ""
+    for tri in triggers:
+        if tri[1]:
+            return_text = ("{}").format(str(tri[0])[7:])
+            if tri[2].is_valid():
+                return_text += (" @ {}; ").format(tri[2])
+            activated += return_text
+    s_results.append(activated)
+    PEout.loc[i + 1] = s_results
+    data_mgr.to_console(results)  # equivalent to: pulse.print_results()
     messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state},
                 {"role": "user", "content": con}]
     reply = getreply(messages)
     ns = getnewstate(reply, i+2)
-    print("current state: ")
-    print(ns)
-    temp = re.search(r'<treatments description="list of applied medical interventions">\n +([\S\s]*?)<\/treatments>', ns)
-    if temp is None:
-        print("the generated state does not have treatment section!")
-        break
-    elif temp.group(1) != "":
-        print("the generated state include interventions that should not be there!")
-        break
-    temp = re.search(r'<medical_tests description="list of medical tests conducted">\n +([\S\s]*?)<\/medical_tests>', ns)
-    if temp is None:
-        print("the generated state does not have medical_tests section!")
-        break
-    elif temp.group(1) != "":
-        print("the generated state include medical_tests that should not be there!")
-        break
+    # print("current state: ")
+    # print(ns)
+    # temp = re.search(r'<treatments description="list of applied medical interventions">\n +([\S\s]*?)<\/treatments>', ns)
+    # if temp is None:
+    #     print("the generated state does not have treatment section!")
+    #     break
+    # elif temp.group(1) != "":
+    #     print("the generated state include interventions that should not be there!")
+    #     break
+    # temp = re.search(r'<medical_tests description="list of medical tests conducted">\n +([\S\s]*?)<\/medical_tests>', ns)
+    # if temp is None:
+    #     print("the generated state does not have medical_tests section!")
+    #     break
+    # elif temp.group(1) != "":
+    #     print("the generated state include medical_tests that should not be there!")
+    #     break
     data.iat[mode, i + 2] = ns
     state = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
 # store LLM results
 data.to_excel("LLMvsPE(LLM).xlsx", index=False, index_label=False)
-# PEout.to_csv(pa, index=False, index_label=False)
+PEout.to_csv(pa, index=False, index_label=False)
 pulse.clear()
 dist.destroy_process_group()

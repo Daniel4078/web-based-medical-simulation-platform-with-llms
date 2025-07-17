@@ -38,7 +38,7 @@ def run_model(messages):
 
 
 def getstate(reply, index):
-    match = re.findall(r'<state>\n +<index>'+str(index)+r'<\/index>\n +<time_elapsed_since_first_state unit="Minute">(\d+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="0 to 10" notice= "0 if unconscious">([\d.]+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>', reply)
+    match = re.findall(r'<state>\n +<index>0?'+str(index)+r'<\/index>\n +<time_elapsed_since_first_state unit="Minute">\d+<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integers from 0 to 10" notice= "0 if unconscious">[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>', reply)
     # match = re.search(r"<state>[\S\s]+?<\/state>", reply)
     return match[-1] if len(match)!=0 else None
 
@@ -77,7 +77,7 @@ You should then output the initial state of the virtual patient you generated in
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integers from 0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
@@ -134,7 +134,7 @@ The system will first provide the current physiology state of the virtual patien
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integers from 0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
@@ -213,7 +213,7 @@ The system will first provide the current and available previous physiology stat
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integers from 0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
@@ -332,7 +332,7 @@ while True:
         <core_temperature unit="degree Celsius">{body_temperature}</core_temperature>
         <respiratory_rate unit="per minute">{respiratory_rate}</respiratory_rate>
         <heart_rate unit="per minute">{heart_rate}</heart_rate>
-        <pain_score range="0 to 10">{pain_score}</pain_score>
+        <pain_score range="integers from 0 to 10">{pain_score}</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">{level_of_alertness}</level_of_alertness>
         <blood_oxygen_saturation unit="%">{blood_oxygen_saturation}</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">{blood_pressure}</mean_arterial_pressure>
@@ -428,7 +428,7 @@ while state is not None:
         print("below is the LLM's response: ")
         print(nreply)
         if ns is not None:
-            state.append(ns.group(0))
+            state.append(ns)
             print("Below is the newest state extracted from the response: ")
             print(state[-1])
         else:
@@ -451,7 +451,7 @@ while state is not None:
         index += 1
         ns = getstate(nreply, index)
         if ns is not None:
-            state.append(ns.group(0))
+            state.append(ns)
         print("_______________________________________________________________________________")
         print("below is the LLM's response: ")
         print(nreply)
