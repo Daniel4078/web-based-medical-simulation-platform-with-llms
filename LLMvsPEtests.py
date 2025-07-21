@@ -7,7 +7,7 @@ from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwitch, eSide, eGate, IEventHandler, \
     SEEventChange, eEvent
 from pulse.cdm.patient import SEPatient, SEPatientConfiguration
-from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit, VolumePerTimeUnit
+from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit, VolumePerTimeUnit, LengthUnit, MassPerVolumeUnit
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
 from unsloth import FastLanguageModel
@@ -128,7 +128,8 @@ You should output the new state using the given structure, only editing and fill
 You should not update the "demographics" and "medical_diagnosis" part of the virtual patient's state.
 You should add the medical intervention given by the user (if there is any) to the "treatments" part of the new state.
 
-All details in the "nursing_observations" part of the new state need to be different from the given state to reflect the natural development of virtual patient's conditions, even if no intervention is applied!
+All details in the "nursing_observations" part of the new state need to be different from the given state to reflect the development of virtual patient's conditions over time, even if no intervention is applied!
+You should put the total time passed since the initial state into the consideration and 
 Your responses should not contain any code.
 You should ensure the new state does not include any interventions, treatments, or medical tests that are not requested by the user!
 """
@@ -267,7 +268,7 @@ bstate = """<state>
     </nursing_observations>
 </state>"""
 
-mode = 2
+mode = 1
 if mode == 0:  # Pneumonia
     pa = "LLMvsPE(PE)_penumonia.csv"
     pneumonia = pc.get_conditions().get_pneumonia()  # the PE engine fails to actually model the usualy side effects (immunal responses) happens together with pneumonia
@@ -299,7 +300,7 @@ elif mode == 2:  # Haemorrhage, as an action, need to start actual scenario afte
     # hemorrhage.get_severity().set_value(0.8)
     hemorrhage.get_flow_rate().set_value(value=100.0, units=VolumePerTimeUnit("mL/min"))  # SEScalarVolumePerTime
     pulse.process_action(hemorrhage)
-    pulse.advance_time_s(5)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(2*60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
     state = bstate.format(issue="deep laceration to the right leg", symptoms="general weakness, dizziness",
@@ -333,10 +334,10 @@ elif mode == 3:  # Cardiac arrest of different kinds – e.g. ventricular fibril
     #     StableVentricularTachycardia = 8
     #     UnstableVentricularTachycardia = 9
     pulse.process_action(arrhythmia)
-    pulse.advance_time_s(5)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(2*60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
-    state = bstate.format(issue="coarse ventricular fibrillation", symptoms="??", signs="pale skin, not breathing", temp=results[1],
+    state = bstate.format(issue="coarse ventricular fibrillation caused by myocardial infarction", symptoms="dizziness, palpitations", signs="pale skin, not breathing", temp=results[1],
                           rrate=results[2], hrate=results[3], pain="0", alertness="unresponsive", oxysaturate=results[4],
                           arterialp=results[5])
 elif mode == 4:  # Tension pneumothorax
@@ -347,11 +348,11 @@ elif mode == 4:  # Tension pneumothorax
     pneumothorax.set_side(eSide.Left)  # NullSide Left Right
     pneumothorax.get_severity().set_value(0.8)
     pulse.process_action(pneumothorax)
-    pulse.advance_time_s(5)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(2*60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
     state = bstate.format(issue="closed tension pneumothorax", symptoms="difficulty breathing, chest pain", signs="Tachypnoea, Hypoxia, Hyperresonant, Hypotension, Trachea deviated to the right", temp=results[1],
-                          rrate=results[2], hrate=results[3], pain="??", alertness="??", oxysaturate=results[4],
+                          rrate=results[2], hrate=results[3], pain="8", alertness="pain_responsive", oxysaturate=results[4],
                           arterialp=results[5])
 else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does not contain direct inflicting of seizure as it does not model brain stuff
     pa = None
@@ -359,25 +360,102 @@ else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does
     results = []
     # not doable for Pulse PE for it does not model brain or neural activities
 
+
+extra = False # test interventions?
 # prepare result storage
+if extra:
+    pa = pa[:-4] + "_int.csv"
+    id = mode+3
+else:
+    id = mode
 PEout = pd.read_csv(pa)
 data = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
-data.iat[mode, 1] = state
+data.iat[id, 1] = state
 results = results.tolist()
 results.append("")
 PEout.loc[0] = results
+inters = []
+queries = []
+acts = []
+# interventions:
+if mode == 2: # hamarrage
+    inters = [["""<intervention>
+    <name>pressure to bleeding point</name>
+    <start_time_since_first_state unit="Minute">10</start_time_since_first_state>
+    <method_or_route>Not applicable</method_or_route>
+    <amount_or_dose>Not applicable</amount_or_dose>
+    <application_frequency_or_length>keep pressuring for 10 minutes</application_frequency_or_length>
+</intervention>""", 10], ["""<intervention>
+    <name>blood transfusion</name>
+    <start_time_since_first_state unit="Minute">12</start_time_since_first_state>
+    <method_or_route>Intravenous</method_or_route>
+    <amount_or_dose>2000 mL</amount_or_dose>
+    <application_frequency_or_length>2 mL per minute</application_frequency_or_length>
+</intervention>""", 12]]
+    CPR = actions.SEChestCompressionAutomated()
+    CPR.get_depth().set_value(5, LengthUnit.cm)
+    CPR.get_compression_frequency().set_value(5, LengthUnit.cm)
+    Blood = actions.SESubstanceInfusion()
+    Blood.set_compound("Blood")
+    Blood.get_rate().set_value(2, VolumePerTimeUnit("mL/min"))
+    Blood.get_bag_volume().set_value(450, VolumeUnit("mL"))
+    acts = [CPR, Blood]
+    queries = [["""<test>
+    <name>ECG</name>
+    <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
+    <test_result>XX</test_results>
+</test>""", 5]]
+
+if mode == 3: # cardiac arrest CoarseVentricularFibrillation
+    inters = [["""<intervention>
+        <name>CPR</name>
+        <start_time_since_first_state unit="Minute">5</start_time_since_first_state>
+        <method_or_route>Chest compression</method_or_route>
+        <amount_or_dose>Press down the chest for 5 centimeter and hold before release.</amount_or_dose>
+        <application_frequency_or_length>120 presses per minute for 10 minutes</application_frequency_or_length>
+    </intervention>""", 5], ["""<intervention>
+        <name>administer Epinephrine</name>
+        <start_time_since_first_state unit="Minute">15</start_time_since_first_state>
+        <method_or_route>Intravenous</method_or_route>
+        <amount_or_dose>1 mg (1 mL of a 1:1000 solution)</amount_or_dose>
+        <application_frequency_or_length>1 mg every 5 minutes</application_frequency_or_length>
+    </intervention>""", 15]]
+    CPR = actions.SEChestCompressionAutomated()
+    CPR.get_depth().set_value(5, LengthUnit.cm)
+    CPR.get_compression_frequency().set_value(120, FrequencyUnit("1/min"))
+    Epinephrine = actions.SESubstanceInfusion()
+    Epinephrine.set_substance("Epinephrine")
+    Epinephrine.get_rate().set_value(0.2, VolumePerTimeUnit("mL/min"))
+    Epinephrine.get_concentration().set_value(1.0, MassPerVolumeUnit("mg/mL"))
+    acts = [CPR, Epinephrine]
+    queries = [["""<test>
+        <name>ECG</name>
+        <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
+        <test_result>XX</test_results>
+    </test>""", 5]]
+
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM 105 seconds per step.
 # for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:
 
-con = """<time_passed unit="Minute">1</time_passed>
+base_con = """<time_passed unit="Minute">1</time_passed>
 <intervention>None</intervention>"""
 st = 60
-if mode == 3:
-    con = """<time_passed unit="Minute">0.5</time_passed>
+if mode == 3 or mode == 4:
+    base_con = """<time_passed unit="Minute">0.5</time_passed>
 <intervention>None</intervention>"""
     st = 30
+
+inter_index = 0
 for i in range(20):
     t = time.time()
+    if extra and inters[inter_index][1] == i: # do special interventions
+        con = base_con + "\n" + inters[inter_index][0]
+        # engine do actions
+        pulse.process_action(acts[inter_index])
+        inter_index += 1
+    else:
+        con = base_con + "\n" + "<intervention>None</intervention>"
+    # do special query
     if not pulse.advance_time_s(st):
         print("engine does not advance time!")
         break
@@ -416,7 +494,7 @@ for i in range(20):
     # elif temp.group(1) != "":
     #     print("the generated state include medical_tests that should not be there!")
     #     break
-    data.iat[mode, i + 2] = ns
+    data.iat[id, i + 2] = ns
     state = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
 # store LLM results
