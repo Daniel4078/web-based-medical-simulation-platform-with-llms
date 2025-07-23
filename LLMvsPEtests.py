@@ -7,7 +7,8 @@ from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwitch, eSide, eGate, IEventHandler, \
     SEEventChange, eEvent
 from pulse.cdm.patient import SEPatient, SEPatientConfiguration
-from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit, VolumePerTimeUnit, VolumeUnit, LengthUnit, MassPerVolumeUnit
+from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit, VolumePerTimeUnit, VolumeUnit, LengthUnit, \
+    MassPerVolumeUnit
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
 from unsloth import FastLanguageModel
@@ -27,7 +28,7 @@ model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
-    max_seq_length=4096,# increase for longer reasoning traces
+    max_seq_length=4096,  # increase for longer reasoning traces
     # load_in_4bit=True,
     fast_inference=True,
     # max_lora_rank=32,  # Larger rank = smarter, but slower
@@ -50,12 +51,14 @@ def getreply(messages):
 def getnewstate(reply, index):
     print("___________________________________________________________________")
     print(reply)
-    s = re.findall(r'<state>\n +<index>0?'+str(index)+r'<\/index>\n +<time_elapsed_since_first_state unit="Minute">[\d.]+<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integers from 0 to 10" notice= "0 if unconscious">[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>', reply)
-    return s[-1] if len(s)!=0 else "no new state"
+    s = re.findall(r'<state>\n +<index>0?' + str(
+        index) + r'<\/index>\n +<time_elapsed_since_first_state unit="Minute">[\d.]+<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integers from 0 to 10" notice= "0 if unconscious">[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>',
+                   reply)
+    return s[-1] if len(s) != 0 else "no new state"
 
 
 # LLM's instructions
-stepper = """As an educational and professional assistant, you will simulate how a low fidelity virtual patient's medical conditions change over time after applying certain medical interventions.
+stepper = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time after applying certain medical interventions.
 
 The system will first provide the current physiology state of the virtual patient in the following structure ("X" are placeholders):
 <state>
@@ -125,13 +128,13 @@ Note, the unit of time in both the "time_elapsed_since_first_state" and "time_pa
 You should not imaging any interventions, treatments or medical tests that are not included in the current state!
 You should not consider any interventions, treatments or medical tests that are not requested by the user!
 You should output the new state using the given structure, only editing and filling in places marked with the placeholder "X".
-You do not need to include the comments (words right after "#") in the given state structure in the generated state.
+You should not include the comments (words right after "#") in the given state structure in the generated state.
 You should not update the "demographics" part of the virtual patient's state.
 You should add the medical intervention given by the user (if there is any) to the "treatments" part of the new state.
 
-All details in the "nursing_observations" part of the new state need to be different from the given state to reflect the development of virtual patient's conditions over time, even if no intervention is applied!
-You should try put the total time passed since the initial state into consideration when updating the state, so to predict significant changes appeared over long periods of time with more accuracy.
-You can record extra details about the virtual patients' current state in the "medical_diagnosis" part for future reference.
+All entries in the "nursing_observations" part of the new state must to be different from the previous state, even if no intervention is applied as that is more natural and realistic!
+You can record extra details about the virtual patients' current state in the "medical_diagnosis" and "medical_signs" part for future reference.
+You should refer to "time_elapsed_since_first_state" when updating the state, as some changes (like sudden blood pressure drop after losing too much blood over time) will happen after some hidden thresholds are crossed.
 Your responses should not contain any code.
 You should ensure the new state does not include any new interventions, treatments, or medical tests that are not requested by the user!
 """
@@ -199,7 +202,7 @@ In addition, after responding to the user's query, you should add the new test r
 then you should output the new state using the same format as the given state, with all the placeholder "X" replaced.
 
 Your responses should not contain any code!
-You do not need to include the comments (words right after "#") in the given state structure in the generated state.
+You should not include the comments (words right after "#") in the given state structure in the generated state.
 You do not need to explain details about the requested medical inspections, like what is it or how to do it!
 """
 
@@ -235,6 +238,7 @@ class MyEventHandler(IEventHandler):
     def handle_event(self, change: SEEventChange):
         self.current[change.event.value] = [change.event, change.active, change.sim_time]
 
+
 events = MyEventHandler()
 pulse.set_event_handler(events)
 
@@ -249,17 +253,17 @@ bstate = """<state>
     </demographics>
     <medical_diagnosis description="the core issue to be handled">{issue}</medical_diagnosis>
     <symptoms description="abnormalities felt or experienced by virtual patient">
-        <entry>{symptoms}</entry>
+        {symptoms}
     </symptoms>
     <medical_signs description="observable indications of medical conditions on virtual patient">
-        <entry>{signs}</entry>
+        {signs}
     </medical_signs>
     <treatments description="list of applied medical interventions">
     </treatments>
     <medical_tests description="list of medical tests conducted">
     </medical_tests>
     <nursing_observations>
-        <core_temperature unit="degree Celsius">{temp:.2f}/core_temperature>
+        <core_temperature unit="degree Celsius">{temp:.2f}</core_temperature>
         <respiratory_rate unit="per minute">{rrate:.2f}</respiratory_rate>
         <heart_rate unit="per minute">{hrate:.2f}</heart_rate>
         <pain_score range="integers from 0 to 10" notice= "0 if unconscious">{pain}</pain_score>
@@ -279,7 +283,7 @@ if mode == 0:  # Pneumonia
     pulse.initialize_engine(pc, data_mgr)
     results = pulse.pull_data()
     state = bstate.format(issue="severe Pneumonia, without infection",
-                          symptoms="severe difficulty in breathing ;coughing ; chest pain",
+                          symptoms="<entry>severe difficulty in breathing</entry>\n        <entry>coughing</entry>\n        <entry>chest pain</entry>",
                           signs="coughing", temp=results[1], rrate=results[2], hrate=results[3], pain="3",
                           alertness="alert", oxysaturate=results[4], arterialp=results[5])
 elif mode == 1:  # Sepsis
@@ -289,7 +293,9 @@ elif mode == 1:  # Sepsis
     pulse.initialize_engine(pc, data_mgr)
     pulse.advance_time_s(5)
     results = pulse.pull_data()
-    state = bstate.format(issue="severe Sepsis", symptoms="severe shivering, rapid breathing", signs="pale skin, rash",
+    state = bstate.format(issue="severe Sepsis",
+                          symptoms="<entry>severe shivering</entry>\n        <entry>rapid breathing</entry>",
+                          signs="<entry>pale skin</entry>\n        <entry>rash</entry>",
                           temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert",
                           oxysaturate=results[4], arterialp=results[5])
 elif mode == 2:  # Haemorrhage, as an action, need to start actual scenario after it active for some time
@@ -301,11 +307,13 @@ elif mode == 2:  # Haemorrhage, as an action, need to start actual scenario afte
     hemorrhage.get_severity().set_value(0.8)
     # hemorrhage.get_flow_rate().set_value(value=100.0, units=VolumePerTimeUnit("mL/min"))  # SEScalarVolumePerTime
     pulse.process_action(hemorrhage)
-    pulse.advance_time_s(2*60)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(2 * 60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
-    state = bstate.format(issue="deep laceration to the right leg", symptoms="general weakness, dizziness",
-                          signs="pale and swelling skin, constant bleeding from wound on leg", temp=results[1], rrate=results[2],
+    state = bstate.format(issue="deep laceration to the right leg",
+                          symptoms="<entry>general weakness</entry>\n        <entry>dizziness</entry>",
+                          signs="<entry>pale and swelling skin</entry>\n        <entry>constant bleeding from wound on leg</entry>",
+                          temp=results[1], rrate=results[2],
                           hrate=results[3], pain="6", alertness="alert", oxysaturate=results[4], arterialp=results[5])
 elif mode == 3:  # Cardiac arrest of different kinds – e.g. ventricular fibrillation, pulseless electrical activity
     pa = "LLMvsPE(PE)_arrhythmia.csv"
@@ -335,11 +343,14 @@ elif mode == 3:  # Cardiac arrest of different kinds – e.g. ventricular fibril
     #     StableVentricularTachycardia = 8
     #     UnstableVentricularTachycardia = 9
     pulse.process_action(arrhythmia)
-    pulse.advance_time_s(2*60)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(2 * 60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
-    state = bstate.format(issue="coarse ventricular fibrillation caused by myocardial infarction", symptoms="dizziness, palpitations", signs="pale skin, not breathing", temp=results[1],
-                          rrate=results[2], hrate=results[3], pain="0", alertness="unresponsive", oxysaturate=results[4],
+    state = bstate.format(issue="coarse ventricular fibrillation caused by myocardial infarction",
+                          symptoms="<entry>dizziness</entry>\n       <entry>palpitations</entry>",
+                          signs="<entry>pale skin</entry>\n        <entry>not breathing<\entry>", temp=results[1],
+                          rrate=results[2], hrate=results[3], pain="0", alertness="unresponsive",
+                          oxysaturate=results[4],
                           arterialp=results[5])
 elif mode == 4:  # Tension pneumothorax
     pa = "LLMvsPE(PE)_tension_pneumothorax.csv"
@@ -349,11 +360,15 @@ elif mode == 4:  # Tension pneumothorax
     pneumothorax.set_side(eSide.Left)  # NullSide Left Right
     pneumothorax.get_severity().set_value(0.8)
     pulse.process_action(pneumothorax)
-    pulse.advance_time_s(2*60)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(2 * 60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     # manually make sure the symptoms, signs, alert level, and pain scores are correct!
-    state = bstate.format(issue="closed tension pneumothorax", symptoms="difficulty breathing, chest pain", signs="Tachypnoea, Hypoxia, Hyperresonant, Hypotension, Trachea deviated to the right", temp=results[1],
-                          rrate=results[2], hrate=results[3], pain="8", alertness="pain_responsive", oxysaturate=results[4],
+    state = bstate.format(issue="closed tension pneumothorax",
+                          symptoms="<entry>difficulty breathing</entry>\n        <entry>chest pain</entry>",
+                          signs="<entry>Tachypnoea</entry>\n        <entry>Hypoxia</entry>\n        <entry>Hyperresonant</entry>\n        <entry>Hypotension</entry>\n        <entry>Trachea deviated to the right</entry>",
+                          temp=results[1],
+                          rrate=results[2], hrate=results[3], pain="8", alertness="pain_responsive",
+                          oxysaturate=results[4],
                           arterialp=results[5])
 else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does not contain direct inflicting of seizure as it does not model brain stuff
     pa = None
@@ -361,12 +376,11 @@ else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does
     results = []
     # not doable for Pulse PE for it does not model brain or neural activities
 
-
-extra = False # test interventions?
+extra = False  # test interventions?
 # prepare result storage
 if extra:
     pa = pa[:-4] + "_int.csv"
-    id = mode+3
+    id = mode + 3
 else:
     id = mode
 PEout = pd.read_csv(pa)
@@ -379,7 +393,7 @@ inters = []
 queries = []
 acts = []
 # interventions:
-if mode == 2: # hamarrage
+if mode == 2:  # hamarrage
     inters = [["""<intervention>
     <name>pressure to bleeding point</name>
     <start_time_since_first_state unit="Minute">10</start_time_since_first_state>
@@ -393,7 +407,7 @@ if mode == 2: # hamarrage
     <amount_or_dose>2000 mL</amount_or_dose>
     <application_frequency_or_length>2 mL per minute</application_frequency_or_length>
 </intervention>""", 13]]
-    hemorrhage.get_severity().set_value(0.4)# reduce severity due to pressuring on bleeding point
+    hemorrhage.get_severity().set_value(0.4)  # reduce severity due to pressuring on bleeding point
     Blood = actions.SESubstanceCompoundInfusion()
     Blood.set_compound("Blood")
     Blood.get_rate().set_value(2, VolumePerTimeUnit("mL/min"))
@@ -405,7 +419,7 @@ if mode == 2: # hamarrage
     <test_results>XX</test_results>
 </test>""", 5]]
 
-if mode == 3: # cardiac arrest CoarseVentricularFibrillation
+if mode == 3:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
         <name>CPR</name>
         <start_time_since_first_state unit="Minute">2.5</start_time_since_first_state>
@@ -450,7 +464,7 @@ print("___________________________________________________")
 inter_index = 0
 for i in range(20):
     t = time.time()
-    if extra and inters[inter_index][1] == i: # do special interventions
+    if extra and inters[inter_index][1] == i:  # do special interventions
         con = base_con + "\n" + inters[inter_index][0]
         # engine do actions
         pulse.process_action(acts[inter_index])
@@ -479,7 +493,7 @@ for i in range(20):
     messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state},
                 {"role": "user", "content": con}]
     reply = getreply(messages)
-    ns = getnewstate(reply, i+2)
+    ns = getnewstate(reply, i + 2)
     print("current state: ")
     print(ns)
     print("___________________________________________________")
