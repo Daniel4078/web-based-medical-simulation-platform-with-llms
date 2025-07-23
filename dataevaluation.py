@@ -1,7 +1,7 @@
 import pandas as pd
 import re
-mode = 4
-extra = True
+mode = 1
+extra = False
 if mode == 0:
     PE = pd.read_csv("LLMvsPE(PE)_penumonia.csv") # [Time(s),SkinTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg), events]
 elif mode == 1:
@@ -46,10 +46,10 @@ for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes
     if details[0] != index+1:
         notice += "LLM got the state index wrong;"
     if mode == 3 or mode == 4:
-        if details[1] != str(index/2):
+        if details[1] != str(index):
             notice += "LLM got the time elapsed wrong;"
     else:
-        if details[1] != str(index):
+        if details[1] != str(index*2):
             notice += "LLM got the time elapsed wrong;"
     if details[2] != "44" or details[3] != "Male" or details[4] != "European":
         notice += "LLM got the demographics wrong;"

@@ -132,7 +132,7 @@ You should not include the comments (words right after "#") in the given state s
 You should not update the "demographics" part of the virtual patient's state.
 You should add the medical intervention given by the user (if there is any) to the "treatments" part of the new state.
 
-All entries in the "nursing_observations" part of the new state must to be different from the previous state, even if no intervention is applied as that is more natural and realistic!
+All entries in the "nursing_observations" part of the new state should have significant difference from the previous state's entries even if no intervention is applied, as that is more natural and realistic!
 You can record extra details about the virtual patients' current state in the "medical_diagnosis" and "medical_signs" part for future reference.
 You should refer to "time_elapsed_since_first_state" when updating the state, as some changes (like sudden blood pressure drop after losing too much blood over time) will happen after some hidden thresholds are crossed.
 Your responses should not contain any code.
@@ -273,7 +273,7 @@ bstate = """<state>
     </nursing_observations>
 </state>"""
 
-mode = 4
+mode = 1
 if mode == 0:  # Pneumonia
     pa = "LLMvsPE(PE)_penumonia.csv"
     pneumonia = pc.get_conditions().get_pneumonia()  # the PE engine fails to actually model the usualy side effects (immunal responses) happens together with pneumonia
@@ -447,22 +447,24 @@ if mode == 3:  # cardiac arrest CoarseVentricularFibrillation
         <test_result>XX</test_results>
     </test>""", 5]]
 
-# get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM 105 seconds per step.
+# get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM 105 seconds per step (depend on hardware).
 # for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:
 
-base_con = """<time_passed unit="Minute">1</time_passed>
+base_con = """<time_passed unit="Minute">2</time_passed>
 <intervention>None</intervention>"""
 st = 60
 if mode == 3 or mode == 4:
-    base_con = """<time_passed unit="Minute">0.5</time_passed>
+    base_con = """<time_passed unit="Minute">1</time_passed>
 <intervention>None</intervention>"""
     st = 30
 
+laststate = ""
+currentstate=state
 print("initial state:")
-print(state)
+print(currentstate)
 print("___________________________________________________")
 inter_index = 0
-for i in range(20):
+for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bigger changes are to be expected and it is easier to display the error. while make experiments less time consuming
     t = time.time()
     if extra and inters[inter_index][1] == i:  # do special interventions
         con = base_con + "\n" + inters[inter_index][0]
@@ -490,7 +492,7 @@ for i in range(20):
     s_results.append(activated)
     PEout.loc[i + 1] = s_results
     data_mgr.to_console(results)  # equivalent to: pulse.print_results()
-    messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state},
+    messages = [{"role": "system", "content": stepper}, {"role": "system", "content": laststate+currentstate},
                 {"role": "user", "content": con}]
     reply = getreply(messages)
     ns = getnewstate(reply, i + 2)
@@ -515,7 +517,8 @@ for i in range(20):
     #     print("the generated state include medical_tests that should not be there!")
     #     break
     data.iat[id, i + 2] = ns
-    state = ns
+    # laststate = currentstate
+    currentstate = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
 # store LLM results
 data.to_excel("LLMvsPE(LLM).xlsx", index=False, index_label=False)
