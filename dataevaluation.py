@@ -1,7 +1,7 @@
 import pandas as pd
 import re
-mode = 1
-extra = False
+mode = 3
+extra = True
 if mode == 0:
     PE = pd.read_csv("LLMvsPE(PE)_penumonia.csv") # [Time(s),SkinTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg), events]
 elif mode == 1:
@@ -43,13 +43,13 @@ for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes
         combined.append(temp)
         continue
     notice = ""
-    if details[0] != index+1:
+    if int(details[0]) != index+1:
         notice += "LLM got the state index wrong;"
     if mode == 3 or mode == 4:
-        if details[1] != str(index):
+        if float(details[1]) != index:
             notice += "LLM got the time elapsed wrong;"
     else:
-        if details[1] != str(index*2):
+        if float(details[1]) != index*2:
             notice += "LLM got the time elapsed wrong;"
     if details[2] != "44" or details[3] != "Male" or details[4] != "European":
         notice += "LLM got the demographics wrong;"
@@ -57,8 +57,8 @@ for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes
         if details[8] != "" or details[9] != "":
             notice += "LLM added nonexistent treatments/tests;"
     else:
-        if details[8] == "" or details[9] == "":
-            notice += "LLM forgot about added treatments/tests;"
+        if details[8] == "" and index >= 4:
+            notice += "LLM forgot about added treatments;"
     temp[1] = row[2]
     temp[2] = details[10]
     temp[3] = row[3]

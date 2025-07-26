@@ -122,11 +122,10 @@ OR
 <intervention>None</intervention>
 
 
-You should predict the virtual patient's new physiological state after the given time has passed.
+You should predict and output the virtual patient's new physiological state after the given time has passed in your response!
 You should update the "index" and "time_elapsed_since_first_state" part of the new state correctly so it is different from the given current state.
 Note, the unit of time in both the "time_elapsed_since_first_state" and "time_passed" in the given state and user's input are minutes!
-You should not imaging any interventions, treatments or medical tests that are not included in the current state!
-You should not consider any interventions, treatments or medical tests that are not requested by the user!
+You should not consider any interventions, treatments or medical tests that are not included in the given state or requested by the user!
 You should output the new state using the given structure, only editing and filling in places marked with the placeholder "X".
 You should not include the comments (words right after "#") in the given state structure in the generated state.
 You should not update the "demographics" part of the virtual patient's state.
@@ -135,8 +134,8 @@ You should add the medical intervention given by the user (if there is any) to t
 All entries in the "nursing_observations" part of the new state should have significant difference from the previous state's entries even if no intervention is applied, as that is more natural and realistic!
 You can record extra details about the virtual patients' current state in the "medical_diagnosis" and "medical_signs" part for future reference.
 You should refer to "time_elapsed_since_first_state" when updating the state, as some changes (like sudden blood pressure drop after losing too much blood over time) will happen after some hidden thresholds are crossed.
-Your responses should not contain any code.
-You should ensure the new state does not include any new interventions, treatments, or medical tests that are not requested by the user!
+You should not include any code in your response!
+You can do short chain of thoughts, but you should avoid repeating the states.
 """
 
 responder = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient according to its current state. 
@@ -273,7 +272,7 @@ bstate = """<state>
     </nursing_observations>
 </state>"""
 
-mode = 1
+mode = 3
 if mode == 0:  # Pneumonia
     pa = "LLMvsPE(PE)_penumonia.csv"
     pneumonia = pc.get_conditions().get_pneumonia()  # the PE engine fails to actually model the usualy side effects (immunal responses) happens together with pneumonia
@@ -284,7 +283,7 @@ if mode == 0:  # Pneumonia
     results = pulse.pull_data()
     state = bstate.format(issue="severe Pneumonia, without infection",
                           symptoms="<entry>severe difficulty in breathing</entry>\n        <entry>coughing</entry>\n        <entry>chest pain</entry>",
-                          signs="coughing", temp=results[1], rrate=results[2], hrate=results[3], pain="3",
+                          signs="<entry>coughing</entry>", temp=results[1], rrate=results[2], hrate=results[3], pain="3",
                           alertness="alert", oxysaturate=results[4], arterialp=results[5])
 elif mode == 1:  # Sepsis
     pa = "LLMvsPE(PE)_sepsis.csv"
@@ -309,7 +308,6 @@ elif mode == 2:  # Haemorrhage, as an action, need to start actual scenario afte
     pulse.process_action(hemorrhage)
     pulse.advance_time_s(2 * 60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
-    # manually make sure the symptoms, signs, alert level, and pain scores are correct!
     state = bstate.format(issue="deep laceration to the right leg",
                           symptoms="<entry>general weakness</entry>\n        <entry>dizziness</entry>",
                           signs="<entry>pale and swelling skin</entry>\n        <entry>constant bleeding from wound on leg</entry>",
@@ -318,37 +316,14 @@ elif mode == 2:  # Haemorrhage, as an action, need to start actual scenario afte
 elif mode == 3:  # Cardiac arrest of different kinds – e.g. ventricular fibrillation, pulseless electrical activity
     pa = "LLMvsPE(PE)_arrhythmia.csv"
     pulse.initialize_engine(pc, data_mgr)
-    # check these scenario files for examples
-    # Cardiac Arrest to Normal Sinus
-    # acls / AsystoleToNormalSinus.json = ScenarioTest
-    # acls / CoarseVentricularFibrillationToNormalSinus.json = ScenarioTest
-    # acls / FineVentricularFibrillationToNormalSinus.json = ScenarioTest
-    # acls / PulselessVentricularTachycardiaToNormalSinus.json = ScenarioTest
-    # acls / SinusPulselessElectricalActivityToNormalSinus.json = ScenarioTest
-    # Cardiac Arrest to a Non Normal Sinus Beating Rhythm
-    # acls / AsystoleToSinusBradycardia.json = ScenarioTest
-    # acls / AsystoleToSinusTachycardia.json = ScenarioTest
-    # acls / AsystoleToStableVentricularTachycardia.json = ScenarioTest
-    # acls / AsystoleToUnstableVentricularTachycardia.json = ScenarioTest
     arrhythmia = actions.SEArrhythmia()
     arrhythmia.set_rhythm(actions.eHeartRhythm.CoarseVentricularFibrillation)
-    #     NormalSinus = 0
-    #     SinusBradycardia = 1
-    #     SinusTachycardia = 2
-    #     SinusPulselessElectricalActivity = 3
-    #     Asystole = 4
-    #     CoarseVentricularFibrillation = 5
-    #     FineVentricularFibrillation = 6
-    #     PulselessVentricularTachycardia = 7
-    #     StableVentricularTachycardia = 8
-    #     UnstableVentricularTachycardia = 9
     pulse.process_action(arrhythmia)
     pulse.advance_time_s(2 * 60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
-    # manually make sure the symptoms, signs, alert level, and pain scores are correct!
     state = bstate.format(issue="coarse ventricular fibrillation caused by myocardial infarction",
                           symptoms="<entry>dizziness</entry>\n       <entry>palpitations</entry>",
-                          signs="<entry>pale skin</entry>\n        <entry>not breathing<\entry>", temp=results[1],
+                          signs="<entry>pale skin</entry>\n        <entry>not breathing</entry>", temp=results[1],
                           rrate=results[2], hrate=results[3], pain="0", alertness="unresponsive",
                           oxysaturate=results[4],
                           arterialp=results[5])
@@ -362,7 +337,6 @@ elif mode == 4:  # Tension pneumothorax
     pulse.process_action(pneumothorax)
     pulse.advance_time_s(2 * 60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
-    # manually make sure the symptoms, signs, alert level, and pain scores are correct!
     state = bstate.format(issue="closed tension pneumothorax",
                           symptoms="<entry>difficulty breathing</entry>\n        <entry>chest pain</entry>",
                           signs="<entry>Tachypnoea</entry>\n        <entry>Hypoxia</entry>\n        <entry>Hyperresonant</entry>\n        <entry>Hypotension</entry>\n        <entry>Trachea deviated to the right</entry>",
@@ -376,7 +350,7 @@ else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does
     results = []
     # not doable for Pulse PE for it does not model brain or neural activities
 
-extra = False  # test interventions?
+extra = True  # test interventions?
 # prepare result storage
 if extra:
     pa = pa[:-4] + "_int.csv"
@@ -396,22 +370,22 @@ acts = []
 if mode == 2:  # hamarrage
     inters = [["""<intervention>
     <name>pressure to bleeding point</name>
-    <start_time_since_first_state unit="Minute">10</start_time_since_first_state>
+    <start_time_since_first_state unit="Minute">6</start_time_since_first_state>
     <method_or_route>Not applicable</method_or_route>
     <amount_or_dose>Not applicable</amount_or_dose>
-    <application_frequency_or_length>keep pressuring till bleeding stops</application_frequency_or_length>
-</intervention>""", 11], ["""<intervention>
+    <application_frequency_or_length>keep pressuring to halve bleeding severity</application_frequency_or_length>
+</intervention>""", 3], ["""<intervention>
     <name>blood transfusion</name>
     <start_time_since_first_state unit="Minute">12</start_time_since_first_state>
     <method_or_route>Intravenous</method_or_route>
     <amount_or_dose>2000 mL</amount_or_dose>
-    <application_frequency_or_length>2 mL per minute</application_frequency_or_length>
-</intervention>""", 13]]
+    <application_frequency_or_length>50 mL per minute nonstop</application_frequency_or_length>
+</intervention>""", 6]]
     hemorrhage.get_severity().set_value(0.4)  # reduce severity due to pressuring on bleeding point
     Blood = actions.SESubstanceCompoundInfusion()
     Blood.set_compound("Blood")
-    Blood.get_rate().set_value(2, VolumePerTimeUnit("mL/min"))
-    Blood.get_bag_volume().set_value(450, VolumeUnit("mL"))
+    Blood.get_rate().set_value(50, VolumePerTimeUnit("mL/min"))
+    Blood.get_bag_volume().set_value(2000, VolumeUnit("mL"))
     acts = [hemorrhage, Blood]
     queries = [["""<test>
     <name>ECG</name>
@@ -422,17 +396,17 @@ if mode == 2:  # hamarrage
 if mode == 3:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
         <name>CPR</name>
-        <start_time_since_first_state unit="Minute">2.5</start_time_since_first_state>
+        <start_time_since_first_state unit="Minute">3</start_time_since_first_state>
         <method_or_route>Chest compression</method_or_route>
-        <amount_or_dose>Press down the chest for 5 centimeter and hold before release.</amount_or_dose>
-        <application_frequency_or_length>120 presses per minute for 10 minutes</application_frequency_or_length>
-    </intervention>""", 6], ["""<intervention>
+        <amount_or_dose>Press down the chest for 5 centimeter every press</amount_or_dose>
+        <application_frequency_or_length>120 presses per minute non stop</application_frequency_or_length>
+    </intervention>""", 3], ["""<intervention>
         <name>administer Epinephrine</name>
-        <start_time_since_first_state unit="Minute">7.5</start_time_since_first_state>
+        <start_time_since_first_state unit="Minute">7</start_time_since_first_state>
         <method_or_route>Intravenous</method_or_route>
         <amount_or_dose>1 mg (1 mL of a 1:1000 solution)</amount_or_dose>
         <application_frequency_or_length>1 mg every 5 minutes</application_frequency_or_length>
-    </intervention>""", 16]]
+    </intervention>""", 7]]
     CPR = actions.SEChestCompressionAutomated()
     CPR.get_depth().set_value(5, LengthUnit.cm)
     CPR.get_compression_frequency().set_value(120, FrequencyUnit("1/min"))
@@ -463,10 +437,10 @@ currentstate=state
 print("initial state:")
 print(currentstate)
 print("___________________________________________________")
-inter_index = 0
+inter_index = 0 #  can take 3790 second per step if I does not tell it to not spend time repeating
 for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bigger changes are to be expected and it is easier to display the error. while make experiments less time consuming
     t = time.time()
-    if extra and inters[inter_index][1] == i:  # do special interventions
+    if extra and inter_index<len(inters) and inters[inter_index][1] == i:  # do special interventions
         con = base_con + "\n" + inters[inter_index][0]
         # engine do actions
         pulse.process_action(acts[inter_index])
