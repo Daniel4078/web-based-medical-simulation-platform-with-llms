@@ -8,7 +8,8 @@ from langchain_community.embeddings import SentenceTransformerEmbeddings
 # from fastapi.staticfiles import StaticFiles
 # from fastapi.encoders import jsonable_encoder
 from qdrant_client import QdrantClient
-from langchain_community.vectorstores import Qdrant
+from langchain_community.vectorstores import Qdrant # deprecation warning!
+from langchain_qdrant import QdrantVectorStore, RetrievalMode
 import settings
 import json
 
@@ -31,7 +32,7 @@ embeddings = SentenceTransformerEmbeddings(model_name=settings.EMBEDDINGS)
 
 client = QdrantClient(path=settings.VECTOR_DB_path)
 
-db = Qdrant(client=client, embeddings=embeddings, collection_name=settings.VECTOR_DB_NAME)
+db = QdrantVectorStore(client=client, embeddings=embeddings, collection_name=settings.VECTOR_DB_NAME)
 
 prompt = PromptTemplate(template=settings.PROMPT_TEMPLATE, input_variables=['context', 'question'])
 
@@ -53,3 +54,16 @@ retriever = db.as_retriever(search_kwargs={"k":1})
 #     response_data = jsonable_encoder(json.dumps({"answer": answer, "source_document": source_document, "doc": doc}))
 #     res = Response(response_data)
 #     return res
+
+# put these set up code at the start of the hybrid agent code, so the main loop of hybrid agent can directly call the get response
+# function in its own scope and thread after user inputs to output suggested
+
+# testing
+
+chain_type_kwargs = {"prompt": prompt}
+qa = RetrievalQA.from_chain_type(llm=llm, chain_type="stuff", retriever=retriever, return_source_documents=True, chain_type_kwargs=chain_type_kwargs, verbose=True)
+response = qa(query)
+print(response)
+print("answer = "+response['result'])
+print("source_document = "+response['source_documents'][0].page_content)
+print("doc = "+response['source_documents'][0].metadata['source'])
