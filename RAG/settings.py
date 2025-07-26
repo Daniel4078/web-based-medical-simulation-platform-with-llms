@@ -1,6 +1,6 @@
-VECTOR_DB_path = "/vector_db"
+VECTOR_DB_path = "/vol/bitbucket/jw2824/individual/vector_db"
 VECTOR_DB_NAME = "vector_db"
-DATA_DIR = "data/"
+DATA_DIR = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/RAG/data/"
 EMBEDDINGS = "NeuML/pubmedbert-base-embeddings"
 LLM_PATH = "BioMistral-7B.Q4_K_M.gguf"
 PROMPT_TEMPLATE = """Use the following pieces of information to answer the user's question.

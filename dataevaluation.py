@@ -1,29 +1,36 @@
 import pandas as pd
 import re
-mode = 3
-extra = True
+mode = 2
+sp = False
+extra = False
+target = "LLMvsPE(PE)"
 if mode == 0:
-    PE = pd.read_csv("LLMvsPE(PE)_penumonia.csv") # [Time(s),SkinTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg), events]
+    target += "_penumonia"
 elif mode == 1:
-    PE = pd.read_csv("LLMvsPE(PE)_sepsis.csv")
+    target += "_sepsis"
 elif mode == 2:
-    if extra:
-        PE = pd.read_csv("LLMvsPE(PE)_haemorrhage_int.csv")
-    else:
-        PE = pd.read_csv("LLMvsPE(PE)_haemorrhage.csv")
+    target += "_haemorrhage"
 elif mode == 3:
-    if extra:
-        PE = pd.read_csv("LLMvsPE(PE)_arrhythmia_int.csv")
-    else:
-        PE = pd.read_csv("LLMvsPE(PE)_arrhythmia.csv")
+    target += "_arrhythmia"
 elif mode == 4:
-    PE = pd.read_csv("LLMvsPE(PE)_tension_pneumothorax.csv")
+    target += "_tension_pneumothorax"
+if extra:
+    target += "_int"
+if sp:
+    target += "_dob"
+target += ".csv"
+
+PE = pd.read_csv(target) # [Time(s),SkinTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg), events]
 
 if extra:
     id = mode+3
 else:
     id = mode
-LLM = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
+if sp:
+    LLM = pd.read_excel("LLMvsPE(LLM)_dob.xlsx", dtype=str)
+else:
+    LLM = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
+
 combined = []
 titles = ["index","SkinTemperature(degC) PE", "SkinTemperature(degC) LLM","RespirationRate(1/min) PE", "RespirationRate(1/min) LLM","HeartRate(1/min) PE","HeartRate(1/min) LLM","OxygenSaturation PE", "OxygenSaturation LLM","MeanArterialPressure(mmHg) PE", "MeanArterialPressure(mmHg) LLM","extra notes"]
 

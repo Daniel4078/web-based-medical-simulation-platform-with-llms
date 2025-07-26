@@ -4,7 +4,7 @@
 [INFO] [0(s)] Human Adult Whole Body
 [INFO] [0(s)] Version : 4.3.1
 [INFO] [0(s)] GitHash : 46d10cca0
-[INFO] [0(s)] Build Time : Sat Jul 26 06:51:41 2025
+[INFO] [0(s)] Build Time : Sat Jul 26 16:08:43 2025
 [INFO] [0(s)] Looking for files in /vol/bitbucket/jw2824/Pulse/builds/install/bin
 [INFO] [0(s)] [Provided Patient] Name: "StandardMale"
 Age {
@@ -347,79 +347,79 @@ SystolicArterialPressureBaseline {
 [INFO] [0(s)] Successfully tuned circuit with tissue resistances. Final values : HeartRate(bpm):72 Systolic(mmHg):114.311 Diastolic(mmHg):73.606 Cardiac Output(mL/min):5791.92 Mean CVP(mmHg):4.69886 MAP(mmHg):95.3607 BloodVolume(mL): 5488.15
 [INFO] [0(s)] Cardiovascular Graph does not have cmpt Pericardium
 [INFO] [0(s)] [Event Stabilizing 1]  Engine is stabilizing
-[INFO] [10.02(s)] Converging System... it took 0.853s to simulate the past 10s
-[INFO] [20.04(s)] Converging System... it took 0.856s to simulate the past 10s
+[INFO] [10.02(s)] Converging System... it took 0.879s to simulate the past 10s
+[INFO] [20.04(s)] Converging System... it took 0.859s to simulate the past 10s
 [INFO] [27.1(s)] 27.1s - Resetting the target for TidalVolume to 0.374886, the last target value was 0.404409
-[INFO] [30.06(s)] Converging System... it took 0.846s to simulate the past 10s
+[INFO] [30.06(s)] Converging System... it took 0.853s to simulate the past 10s
 [INFO] [32.56(s)] 32.56s - Resetting the target for OxygenSaturation to 0.984419, the last target value was 0.986887
 [INFO] [33.18(s)] 33.18s - Resetting the target for TidalVolume to 0.348417, the last target value was 0.374886
 [INFO] [39.08(s)] 39.08s - Resetting the target for TidalVolume to 0.332062, the last target value was 0.348417
-[INFO] [40.08(s)] Converging System... it took 0.848s to simulate the past 10s
+[INFO] [40.08(s)] Converging System... it took 0.859s to simulate the past 10s
 [INFO] [40.12(s)] 40.12s - Resetting the target for OxygenSaturation to 0.981941, the last target value was 0.984419
 [INFO] [44.58(s)] 44.58s - Resetting the target for TidalVolume to 0.324671, the last target value was 0.332062
 [INFO] [47.7(s)] 47.7s - Resetting the target for OxygenSaturation to 0.979475, the last target value was 0.981941
-[INFO] [50.1(s)] Converging System... it took 0.852s to simulate the past 10s
+[INFO] [50.1(s)] Converging System... it took 0.868s to simulate the past 10s
 [INFO] [54.2(s)] 54.2s - Resetting the target for TidalVolume to 0.331282, the last target value was 0.324671
 [INFO] [56.06(s)] 56.06s - Resetting the target for OxygenSaturation to 0.977006, the last target value was 0.979475
 [INFO] [58.54(s)] 58.54s - Resetting the target for TidalVolume to 0.347588, the last target value was 0.331282
-[INFO] [60.12(s)] Converging System... it took 0.855s to simulate the past 10s
+[INFO] [60.12(s)] Converging System... it took 0.871s to simulate the past 10s
 [INFO] [62.76(s)] 62.76s - Resetting the target for TidalVolume to 0.376064, the last target value was 0.347588
 [INFO] [67.02(s)] 67.02s - Resetting the target for TidalVolume to 0.417493, the last target value was 0.376064
-[INFO] [70.14(s)] Converging System... it took 0.86s to simulate the past 10s
+[INFO] [70.14(s)] Converging System... it took 0.911s to simulate the past 10s
 [INFO] [71.42(s)] 71.42s - Resetting the target for TidalVolume to 0.466583, the last target value was 0.417493
 [INFO] [76(s)] 76s - Resetting the target for TidalVolume to 0.512387, the last target value was 0.466583
-[INFO] [80.16(s)] Converging System... it took 0.852s to simulate the past 10s
+[INFO] [80.16(s)] Converging System... it took 0.971s to simulate the past 10s
 [INFO] [80.72(s)] 80.72s - Resetting the target for TidalVolume to 0.546606, the last target value was 0.512387
 [INFO] [85.58(s)] 85.58s - Resetting the target for TidalVolume to 0.564794, the last target value was 0.546606
-[INFO] [90.18(s)] Converging System... it took 0.845s to simulate the past 10s
+[INFO] [90.18(s)] Converging System... it took 0.948s to simulate the past 10s
 [INFO] [90.56(s)] 90.56s - Resetting the target for TidalVolume to 0.568769, the last target value was 0.564794
 [INFO] [95.6(s)] 95.6s - Resetting the target for TidalVolume to 0.561199, the last target value was 0.568769
-[INFO] [100.2(s)] Converging System... it took 0.847s to simulate the past 10s
+[INFO] [100.2(s)] Converging System... it took 0.877s to simulate the past 10s
 [INFO] [100.7(s)] 100.7s - Resetting the target for TidalVolume to 0.546373, the last target value was 0.561199
 [INFO] [105.86(s)] 105.86s - Resetting the target for TidalVolume to 0.528486, the last target value was 0.546373
-[INFO] [110.22(s)] Converging System... it took 0.851s to simulate the past 10s
+[INFO] [110.22(s)] Converging System... it took 0.87s to simulate the past 10s
 [INFO] [111.02(s)] 111.02s - Resetting the target for TidalVolume to 0.51089, the last target value was 0.528486
 [INFO] [116.16(s)] 116.16s - Resetting the target for TidalVolume to 0.496143, the last target value was 0.51089
-[INFO] [120.24(s)] Converging System... it took 0.853s to simulate the past 10s
+[INFO] [120.24(s)] Converging System... it took 0.877s to simulate the past 10s
 [INFO] [121.28(s)] 121.28s - Resetting the target for TidalVolume to 0.485588, the last target value was 0.496143
 [INFO] [126.34(s)] 126.34s - Resetting the target for TidalVolume to 0.479763, the last target value was 0.485588
-[INFO] [130.26(s)] Converging System... it took 0.842s to simulate the past 10s
+[INFO] [130.26(s)] Converging System... it took 0.87s to simulate the past 10s
 [INFO] [130.78(s)] 130.78s - Resetting the target for OxygenSaturation to 0.97456, the last target value was 0.977006
 [INFO] [136.3(s)] 136.3s - Resetting the target for TidalVolume to 0.481903, the last target value was 0.479763
-[INFO] [140.28(s)] Converging System... it took 0.846s to simulate the past 10s
+[INFO] [140.28(s)] Converging System... it took 0.881s to simulate the past 10s
 [INFO] [141.22(s)] 141.22s - Resetting the target for TidalVolume to 0.488628, the last target value was 0.481903
 [INFO] [146.12(s)] 146.12s - Resetting the target for TidalVolume to 0.497663, the last target value was 0.488628
-[INFO] [150.3(s)] Converging System... it took 0.85s to simulate the past 10s
+[INFO] [150.3(s)] Converging System... it took 0.869s to simulate the past 10s
 [INFO] [151(s)] 151s - Resetting the target for TidalVolume to 0.507622, the last target value was 0.497663
 [INFO] [155.9(s)] 155.9s - Resetting the target for TidalVolume to 0.517473, the last target value was 0.507622
-[INFO] [160.32(s)] Converging System... it took 0.845s to simulate the past 10s
+[INFO] [160.32(s)] Converging System... it took 0.856s to simulate the past 10s
 [INFO] [160.82(s)] 160.82s - Resetting the target for TidalVolume to 0.525859, the last target value was 0.517473
 [INFO] [165.76(s)] 165.76s - Resetting the target for TidalVolume to 0.531833, the last target value was 0.525859
-[INFO] [170.34(s)] Converging System... it took 0.845s to simulate the past 10s
+[INFO] [170.34(s)] Converging System... it took 0.871s to simulate the past 10s
 [INFO] [170.72(s)] 170.72s - Resetting the target for TidalVolume to 0.535063, the last target value was 0.531833
-[INFO] [180.36(s)] Converging System... it took 0.844s to simulate the past 10s
+[INFO] [180.36(s)] Converging System... it took 0.867s to simulate the past 10s
 [INFO] [185.72(s)] 185.72s - Resetting the target for TidalVolume to 0.531256, the last target value was 0.535063
-[INFO] [190.38(s)] Converging System... it took 0.859s to simulate the past 10s
+[INFO] [190.38(s)] Converging System... it took 0.86s to simulate the past 10s
 [INFO] [190.74(s)] 190.74s - Resetting the target for TidalVolume to 0.52784, the last target value was 0.531256
 [INFO] [195.76(s)] 195.76s - Resetting the target for TidalVolume to 0.524631, the last target value was 0.52784
-[INFO] [200.4(s)] Converging System... it took 0.862s to simulate the past 10s
+[INFO] [200.4(s)] Converging System... it took 0.863s to simulate the past 10s
 [INFO] [200.78(s)] 200.78s - Resetting the target for TidalVolume to 0.522169, the last target value was 0.524631
 [INFO] [205.78(s)] 205.78s - Resetting the target for TidalVolume to 0.520774, the last target value was 0.522169
-[INFO] [210.42(s)] Converging System... it took 0.85s to simulate the past 10s
-[INFO] [220.44(s)] Converging System... it took 0.845s to simulate the past 10s
+[INFO] [210.42(s)] Converging System... it took 0.96s to simulate the past 10s
+[INFO] [220.44(s)] Converging System... it took 0.948s to simulate the past 10s
 [INFO] [220.74(s)] 220.74s - Resetting the target for TidalVolume to 0.523555, the last target value was 0.520774
 [INFO] [221.38(s)] 221.38s - Resetting the target for SkinTemperature to 32.9062, the last target value was 32.9887
 [INFO] [225.7(s)] 225.7s - Resetting the target for TidalVolume to 0.526343, the last target value was 0.523555
-[INFO] [230.46(s)] Converging System... it took 0.843s to simulate the past 10s
+[INFO] [230.46(s)] Converging System... it took 0.894s to simulate the past 10s
 [INFO] [230.66(s)] 230.66s - Resetting the target for TidalVolume to 0.529423, the last target value was 0.526343
 [INFO] [235.62(s)] 235.62s - Resetting the target for TidalVolume to 0.532359, the last target value was 0.529423
-[INFO] [240.48(s)] Converging System... it took 0.841s to simulate the past 10s
+[INFO] [240.48(s)] Converging System... it took 0.878s to simulate the past 10s
 [INFO] [240.58(s)] 240.58s - Resetting the target for TidalVolume to 0.534799, the last target value was 0.532359
 [INFO] [245.56(s)] 245.56s - Resetting the target for TidalVolume to 0.536522, the last target value was 0.534799
-[INFO] [250.5(s)] Converging System... it took 0.848s to simulate the past 10s
-[INFO] [260.52(s)] Converging System... it took 0.845s to simulate the past 10s
+[INFO] [250.5(s)] Converging System... it took 0.869s to simulate the past 10s
+[INFO] [260.52(s)] Converging System... it took 0.892s to simulate the past 10s
 [INFO] [260.58(s)] We have passed required and optional convergence criteria.
-[INFO] [260.58(s)] Convergence took 22.1s to simulate 261s to get engine to a steady state
+[INFO] [260.58(s)] Convergence took 23s to simulate 261s to get engine to a steady state
 [INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient heart rate = 72(1/min)
 [INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient diastolic arterial pressure = 73.5794(mmHg)
 [INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient systolic arterial pressure = 114.255(mmHg)
@@ -445,46 +445,18 @@ SystolicArterialPressureBaseline {
 [INFO] [0(s)] [Action]
 {
  "PatientAction": {
-  "Arrhythmia": {
+  "Hemorrhage": {
    "PatientAction": {
     "Action": {
-     "Comment": ""
+     "Comment": "Laceration to the right leg"
     }
    },
-   "Rhythm": "CoarseVentricularFibrillation"
-  }
- }
-}
-
-[INFO] [0.68(s)] Switching heart rhythm to CoarseVentricularFibrillation
-[INFO] [0.68(s)] Starting Cardiac Arrest
-[INFO] [0.68(s)] [Event CardiacArrest 1]  Patient has Cardiac Arrest
-[INFO] [0.68(s)] [Event Bradypnea 1]  Patient has Bradypnea
-[INFO] [31.38(s)] [Event MyocardiumOxygenDeficit 1]  The patient's heart is not receiving enough oxygen
-[INFO] [31.92(s)] [Event BrainOxygenDeficit 1]  Oxygen tension in the brain is dangerously low
-[INFO] [48.66(s)] [Event CardiovascularCollapse 1]  Patient has low blood pressure and the vasculature has collapsed
-[INFO] [48.66(s)] [Event CardiogenicShock 1]  Patient has Cardiogenic Shock
-[INFO] [52.94(s)] [Event CriticalBrainOxygenDeficit 1]  Oxygen tension in the brain is critically low
-[INFO] [210(s)] [Action]
-{
- "PatientAction": {
-  "ChestCompressionAutomated": {
-   "PatientAction": {
-    "Action": {
-     "Comment": ""
-    }
-   },
-   "Depth": {
-    "ScalarLength": {
-     "Value": 5,
-     "Unit": "cm",
-     "ReadOnly": false
-    }
-   },
-   "CompressionFrequency": {
-    "ScalarFrequency": {
-     "Value": 120,
-     "Unit": "1/min",
+   "Compartment": "RightLeg",
+   "Type": "External",
+   "Severity": {
+    "Scalar0To1": {
+     "Value": 0.8,
+     "Unit": "",
      "ReadOnly": false
     }
    }
@@ -492,456 +464,3 @@ SystolicArterialPressureBaseline {
  }
 }
 
-[INFO] [210.48(s)] Starting new automated CPR compression
-[INFO] [210.66(s)] [Event CardiovascularCollapse 0]  Patient is no longer experiencing cardiovasculature collapse
-[INFO] [210.98(s)] Starting new automated CPR compression
-[INFO] [211.48(s)] Starting new automated CPR compression
-[INFO] [211.98(s)] Starting new automated CPR compression
-[INFO] [212.48(s)] Starting new automated CPR compression
-[INFO] [212.98(s)] Starting new automated CPR compression
-[INFO] [213.48(s)] Starting new automated CPR compression
-[INFO] [213.98(s)] Starting new automated CPR compression
-[INFO] [214.48(s)] Starting new automated CPR compression
-[INFO] [214.98(s)] Starting new automated CPR compression
-[INFO] [215.48(s)] Starting new automated CPR compression
-[INFO] [215.98(s)] Starting new automated CPR compression
-[INFO] [216.48(s)] Starting new automated CPR compression
-[INFO] [216.98(s)] Starting new automated CPR compression
-[INFO] [217.48(s)] Starting new automated CPR compression
-[INFO] [217.98(s)] Starting new automated CPR compression
-[INFO] [218.48(s)] Starting new automated CPR compression
-[INFO] [218.98(s)] Starting new automated CPR compression
-[INFO] [219.48(s)] Starting new automated CPR compression
-[INFO] [219.98(s)] Starting new automated CPR compression
-[INFO] [220.48(s)] Starting new automated CPR compression
-[INFO] [220.98(s)] Starting new automated CPR compression
-[INFO] [221.48(s)] Starting new automated CPR compression
-[INFO] [221.98(s)] Starting new automated CPR compression
-[INFO] [222.48(s)] Starting new automated CPR compression
-[INFO] [222.98(s)] Starting new automated CPR compression
-[INFO] [223.48(s)] Starting new automated CPR compression
-[INFO] [223.98(s)] Starting new automated CPR compression
-[INFO] [224.48(s)] Starting new automated CPR compression
-[INFO] [224.98(s)] Starting new automated CPR compression
-[INFO] [225.48(s)] Starting new automated CPR compression
-[INFO] [225.98(s)] Starting new automated CPR compression
-[INFO] [226.48(s)] Starting new automated CPR compression
-[INFO] [226.98(s)] Starting new automated CPR compression
-[INFO] [227.48(s)] Starting new automated CPR compression
-[INFO] [227.98(s)] Starting new automated CPR compression
-[INFO] [228.48(s)] Starting new automated CPR compression
-[INFO] [228.98(s)] Starting new automated CPR compression
-[INFO] [229.48(s)] Starting new automated CPR compression
-[INFO] [229.98(s)] Starting new automated CPR compression
-[INFO] [230.48(s)] Starting new automated CPR compression
-[INFO] [230.98(s)] Starting new automated CPR compression
-[INFO] [231.48(s)] Starting new automated CPR compression
-[INFO] [231.98(s)] Starting new automated CPR compression
-[INFO] [232.48(s)] Starting new automated CPR compression
-[INFO] [232.98(s)] Starting new automated CPR compression
-[INFO] [233.48(s)] Starting new automated CPR compression
-[INFO] [233.98(s)] Starting new automated CPR compression
-[INFO] [234.04(s)] [Event CriticalBrainOxygenDeficit 0]  Oxygen tension in the brain has increased above the critical threshold
-[INFO] [234.48(s)] Starting new automated CPR compression
-[INFO] [234.98(s)] Starting new automated CPR compression
-[INFO] [235.48(s)] Starting new automated CPR compression
-[INFO] [235.98(s)] Starting new automated CPR compression
-[INFO] [236.48(s)] Starting new automated CPR compression
-[INFO] [236.98(s)] Starting new automated CPR compression
-[INFO] [237.48(s)] Starting new automated CPR compression
-[INFO] [237.98(s)] Starting new automated CPR compression
-[INFO] [238.48(s)] Starting new automated CPR compression
-[INFO] [238.98(s)] Starting new automated CPR compression
-[INFO] [239.48(s)] Starting new automated CPR compression
-[INFO] [239.98(s)] Starting new automated CPR compression
-[INFO] [240.48(s)] Starting new automated CPR compression
-[INFO] [240.98(s)] Starting new automated CPR compression
-[INFO] [241.48(s)] Starting new automated CPR compression
-[INFO] [241.98(s)] Starting new automated CPR compression
-[INFO] [242.48(s)] Starting new automated CPR compression
-[INFO] [242.98(s)] Starting new automated CPR compression
-[INFO] [243.48(s)] Starting new automated CPR compression
-[INFO] [243.98(s)] Starting new automated CPR compression
-[INFO] [244.48(s)] Starting new automated CPR compression
-[INFO] [244.98(s)] Starting new automated CPR compression
-[INFO] [245.48(s)] Starting new automated CPR compression
-[INFO] [245.98(s)] Starting new automated CPR compression
-[INFO] [246.48(s)] Starting new automated CPR compression
-[INFO] [246.98(s)] Starting new automated CPR compression
-[INFO] [247.48(s)] Starting new automated CPR compression
-[INFO] [247.98(s)] Starting new automated CPR compression
-[INFO] [248.48(s)] Starting new automated CPR compression
-[INFO] [248.98(s)] Starting new automated CPR compression
-[INFO] [249.48(s)] Starting new automated CPR compression
-[INFO] [249.98(s)] Starting new automated CPR compression
-[INFO] [250.48(s)] Starting new automated CPR compression
-[INFO] [250.98(s)] Starting new automated CPR compression
-[INFO] [251.48(s)] Starting new automated CPR compression
-[INFO] [251.98(s)] Starting new automated CPR compression
-[INFO] [252.48(s)] Starting new automated CPR compression
-[INFO] [252.98(s)] Starting new automated CPR compression
-[INFO] [253.48(s)] Starting new automated CPR compression
-[INFO] [253.98(s)] Starting new automated CPR compression
-[INFO] [254.48(s)] Starting new automated CPR compression
-[INFO] [254.98(s)] Starting new automated CPR compression
-[INFO] [255.48(s)] Starting new automated CPR compression
-[INFO] [255.98(s)] Starting new automated CPR compression
-[INFO] [256.48(s)] Starting new automated CPR compression
-[INFO] [256.98(s)] Starting new automated CPR compression
-[INFO] [257.48(s)] Starting new automated CPR compression
-[INFO] [257.98(s)] Starting new automated CPR compression
-[INFO] [258.48(s)] Starting new automated CPR compression
-[INFO] [258.98(s)] Starting new automated CPR compression
-[INFO] [259.48(s)] Starting new automated CPR compression
-[INFO] [259.98(s)] Starting new automated CPR compression
-[INFO] [260.48(s)] Starting new automated CPR compression
-[INFO] [260.98(s)] Starting new automated CPR compression
-[INFO] [261.48(s)] Starting new automated CPR compression
-[INFO] [261.98(s)] Starting new automated CPR compression
-[INFO] [262.48(s)] Starting new automated CPR compression
-[INFO] [262.98(s)] Starting new automated CPR compression
-[INFO] [263.48(s)] Starting new automated CPR compression
-[INFO] [263.98(s)] Starting new automated CPR compression
-[INFO] [264.48(s)] Starting new automated CPR compression
-[INFO] [264.98(s)] Starting new automated CPR compression
-[INFO] [265.48(s)] Starting new automated CPR compression
-[INFO] [265.98(s)] Starting new automated CPR compression
-[INFO] [266.48(s)] Starting new automated CPR compression
-[INFO] [266.98(s)] Starting new automated CPR compression
-[INFO] [267.48(s)] Starting new automated CPR compression
-[INFO] [267.98(s)] Starting new automated CPR compression
-[INFO] [268.48(s)] Starting new automated CPR compression
-[INFO] [268.98(s)] Starting new automated CPR compression
-[INFO] [269.48(s)] Starting new automated CPR compression
-[INFO] [269.98(s)] Starting new automated CPR compression
-[INFO] [270.48(s)] Starting new automated CPR compression
-[INFO] [270.98(s)] Starting new automated CPR compression
-[INFO] [271.48(s)] Starting new automated CPR compression
-[INFO] [271.98(s)] Starting new automated CPR compression
-[INFO] [272.48(s)] Starting new automated CPR compression
-[INFO] [272.98(s)] Starting new automated CPR compression
-[INFO] [273.48(s)] Starting new automated CPR compression
-[INFO] [273.98(s)] Starting new automated CPR compression
-[INFO] [274.48(s)] Starting new automated CPR compression
-[INFO] [274.98(s)] Starting new automated CPR compression
-[INFO] [275.48(s)] Starting new automated CPR compression
-[INFO] [275.98(s)] Starting new automated CPR compression
-[INFO] [276.48(s)] Starting new automated CPR compression
-[INFO] [276.98(s)] Starting new automated CPR compression
-[INFO] [277.48(s)] Starting new automated CPR compression
-[INFO] [277.98(s)] Starting new automated CPR compression
-[INFO] [278.48(s)] Starting new automated CPR compression
-[INFO] [278.98(s)] Starting new automated CPR compression
-[INFO] [279.48(s)] Starting new automated CPR compression
-[INFO] [279.98(s)] Starting new automated CPR compression
-[INFO] [280.48(s)] Starting new automated CPR compression
-[INFO] [280.98(s)] Starting new automated CPR compression
-[INFO] [281.48(s)] Starting new automated CPR compression
-[INFO] [281.98(s)] Starting new automated CPR compression
-[INFO] [282.48(s)] Starting new automated CPR compression
-[INFO] [282.98(s)] Starting new automated CPR compression
-[INFO] [283.48(s)] Starting new automated CPR compression
-[INFO] [283.98(s)] Starting new automated CPR compression
-[INFO] [284.48(s)] Starting new automated CPR compression
-[INFO] [284.98(s)] Starting new automated CPR compression
-[INFO] [285.48(s)] Starting new automated CPR compression
-[INFO] [285.98(s)] Starting new automated CPR compression
-[INFO] [286.48(s)] Starting new automated CPR compression
-[INFO] [286.98(s)] Starting new automated CPR compression
-[INFO] [287.48(s)] Starting new automated CPR compression
-[INFO] [287.98(s)] Starting new automated CPR compression
-[INFO] [288.48(s)] Starting new automated CPR compression
-[INFO] [288.98(s)] Starting new automated CPR compression
-[INFO] [289.48(s)] Starting new automated CPR compression
-[INFO] [289.98(s)] Starting new automated CPR compression
-[INFO] [290.48(s)] Starting new automated CPR compression
-[INFO] [290.98(s)] Starting new automated CPR compression
-[INFO] [291.48(s)] Starting new automated CPR compression
-[INFO] [291.98(s)] Starting new automated CPR compression
-[INFO] [292.48(s)] Starting new automated CPR compression
-[INFO] [292.98(s)] Starting new automated CPR compression
-[INFO] [293.48(s)] Starting new automated CPR compression
-[INFO] [293.98(s)] Starting new automated CPR compression
-[INFO] [294.48(s)] Starting new automated CPR compression
-[INFO] [294.98(s)] Starting new automated CPR compression
-[INFO] [295.48(s)] Starting new automated CPR compression
-[INFO] [295.98(s)] Starting new automated CPR compression
-[INFO] [296.48(s)] Starting new automated CPR compression
-[INFO] [296.98(s)] Starting new automated CPR compression
-[INFO] [297.48(s)] Starting new automated CPR compression
-[INFO] [297.98(s)] Starting new automated CPR compression
-[INFO] [298.48(s)] Starting new automated CPR compression
-[INFO] [298.98(s)] Starting new automated CPR compression
-[INFO] [299.48(s)] Starting new automated CPR compression
-[INFO] [299.98(s)] Starting new automated CPR compression
-[INFO] [300.48(s)] Starting new automated CPR compression
-[INFO] [300.98(s)] Starting new automated CPR compression
-[INFO] [301.48(s)] Starting new automated CPR compression
-[INFO] [301.98(s)] Starting new automated CPR compression
-[INFO] [302.48(s)] Starting new automated CPR compression
-[INFO] [302.98(s)] Starting new automated CPR compression
-[INFO] [303.48(s)] Starting new automated CPR compression
-[INFO] [303.98(s)] Starting new automated CPR compression
-[INFO] [304.48(s)] Starting new automated CPR compression
-[INFO] [304.98(s)] Starting new automated CPR compression
-[INFO] [305.48(s)] Starting new automated CPR compression
-[INFO] [305.98(s)] Starting new automated CPR compression
-[INFO] [306.48(s)] Starting new automated CPR compression
-[INFO] [306.98(s)] Starting new automated CPR compression
-[INFO] [307.48(s)] Starting new automated CPR compression
-[INFO] [307.98(s)] Starting new automated CPR compression
-[INFO] [308.48(s)] Starting new automated CPR compression
-[INFO] [308.98(s)] Starting new automated CPR compression
-[INFO] [309.48(s)] Starting new automated CPR compression
-[INFO] [309.98(s)] Starting new automated CPR compression
-[INFO] [310.48(s)] Starting new automated CPR compression
-[INFO] [310.98(s)] Starting new automated CPR compression
-[INFO] [311.48(s)] Starting new automated CPR compression
-[INFO] [311.98(s)] Starting new automated CPR compression
-[INFO] [312.48(s)] Starting new automated CPR compression
-[INFO] [312.98(s)] Starting new automated CPR compression
-[INFO] [313.48(s)] Starting new automated CPR compression
-[INFO] [313.98(s)] Starting new automated CPR compression
-[INFO] [314.48(s)] Starting new automated CPR compression
-[INFO] [314.98(s)] Starting new automated CPR compression
-[INFO] [315.48(s)] Starting new automated CPR compression
-[INFO] [315.98(s)] Starting new automated CPR compression
-[INFO] [316.48(s)] Starting new automated CPR compression
-[INFO] [316.98(s)] Starting new automated CPR compression
-[INFO] [317.48(s)] Starting new automated CPR compression
-[INFO] [317.98(s)] Starting new automated CPR compression
-[INFO] [318.48(s)] Starting new automated CPR compression
-[INFO] [318.98(s)] Starting new automated CPR compression
-[INFO] [319.48(s)] Starting new automated CPR compression
-[INFO] [319.98(s)] Starting new automated CPR compression
-[INFO] [320.48(s)] Starting new automated CPR compression
-[INFO] [320.98(s)] Starting new automated CPR compression
-[INFO] [321.48(s)] Starting new automated CPR compression
-[INFO] [321.98(s)] Starting new automated CPR compression
-[INFO] [322.48(s)] Starting new automated CPR compression
-[INFO] [322.98(s)] Starting new automated CPR compression
-[INFO] [323.48(s)] Starting new automated CPR compression
-[INFO] [323.98(s)] Starting new automated CPR compression
-[INFO] [324.48(s)] Starting new automated CPR compression
-[INFO] [324.98(s)] Starting new automated CPR compression
-[INFO] [325.48(s)] Starting new automated CPR compression
-[INFO] [325.98(s)] Starting new automated CPR compression
-[INFO] [326.48(s)] Starting new automated CPR compression
-[INFO] [326.98(s)] Starting new automated CPR compression
-[INFO] [327.48(s)] Starting new automated CPR compression
-[INFO] [327.98(s)] Starting new automated CPR compression
-[INFO] [328.48(s)] Starting new automated CPR compression
-[INFO] [328.98(s)] Starting new automated CPR compression
-[INFO] [329.48(s)] Starting new automated CPR compression
-[INFO] [329.98(s)] Starting new automated CPR compression
-[INFO] [330(s)] [Action]
-{
- "PatientAction": {
-  "SubstanceInfusion": {
-   "PatientAction": {
-    "Action": {
-     "Comment": ""
-    }
-   },
-   "Substance": "Epinephrine",
-   "Concentration": {
-    "ScalarMassPerVolume": {
-     "Value": 1,
-     "Unit": "mg/mL",
-     "ReadOnly": false
-    }
-   },
-   "Rate": {
-    "ScalarVolumePerTime": {
-     "Value": 0.2,
-     "Unit": "mL/min",
-     "ReadOnly": false
-    }
-   }
-  }
- }
-}
-
-[INFO] [330.48(s)] Starting new automated CPR compression
-[INFO] [330.98(s)] Starting new automated CPR compression
-[INFO] [331.48(s)] Starting new automated CPR compression
-[INFO] [331.98(s)] Starting new automated CPR compression
-[INFO] [332.48(s)] Starting new automated CPR compression
-[INFO] [332.98(s)] Starting new automated CPR compression
-[INFO] [333.48(s)] Starting new automated CPR compression
-[INFO] [333.98(s)] Starting new automated CPR compression
-[INFO] [334.48(s)] Starting new automated CPR compression
-[INFO] [334.98(s)] Starting new automated CPR compression
-[INFO] [335.48(s)] Starting new automated CPR compression
-[INFO] [335.98(s)] Starting new automated CPR compression
-[INFO] [336.48(s)] Starting new automated CPR compression
-[INFO] [336.98(s)] Starting new automated CPR compression
-[INFO] [337.48(s)] Starting new automated CPR compression
-[INFO] [337.98(s)] Starting new automated CPR compression
-[INFO] [338.48(s)] Starting new automated CPR compression
-[INFO] [338.98(s)] Starting new automated CPR compression
-[INFO] [339.48(s)] Starting new automated CPR compression
-[INFO] [339.98(s)] Starting new automated CPR compression
-[INFO] [340.48(s)] Starting new automated CPR compression
-[INFO] [340.98(s)] Starting new automated CPR compression
-[INFO] [341.48(s)] Starting new automated CPR compression
-[INFO] [341.98(s)] Starting new automated CPR compression
-[INFO] [342.48(s)] Starting new automated CPR compression
-[INFO] [342.98(s)] Starting new automated CPR compression
-[INFO] [343.48(s)] Starting new automated CPR compression
-[INFO] [343.98(s)] Starting new automated CPR compression
-[INFO] [344.48(s)] Starting new automated CPR compression
-[INFO] [344.98(s)] Starting new automated CPR compression
-[INFO] [345.48(s)] Starting new automated CPR compression
-[INFO] [345.98(s)] Starting new automated CPR compression
-[INFO] [346.48(s)] Starting new automated CPR compression
-[INFO] [346.98(s)] Starting new automated CPR compression
-[INFO] [347.48(s)] Starting new automated CPR compression
-[INFO] [347.98(s)] Starting new automated CPR compression
-[INFO] [348.48(s)] Starting new automated CPR compression
-[INFO] [348.98(s)] Starting new automated CPR compression
-[INFO] [349.48(s)] Starting new automated CPR compression
-[INFO] [349.98(s)] Starting new automated CPR compression
-[INFO] [350.48(s)] Starting new automated CPR compression
-[INFO] [350.98(s)] Starting new automated CPR compression
-[INFO] [351.48(s)] Starting new automated CPR compression
-[INFO] [351.98(s)] Starting new automated CPR compression
-[INFO] [352.48(s)] Starting new automated CPR compression
-[INFO] [352.98(s)] Starting new automated CPR compression
-[INFO] [353.48(s)] Starting new automated CPR compression
-[INFO] [353.98(s)] Starting new automated CPR compression
-[INFO] [354.48(s)] Starting new automated CPR compression
-[INFO] [354.98(s)] Starting new automated CPR compression
-[INFO] [355.48(s)] Starting new automated CPR compression
-[INFO] [355.98(s)] Starting new automated CPR compression
-[INFO] [356.48(s)] Starting new automated CPR compression
-[INFO] [356.98(s)] Starting new automated CPR compression
-[INFO] [357.48(s)] Starting new automated CPR compression
-[INFO] [357.98(s)] Starting new automated CPR compression
-[INFO] [358.48(s)] Starting new automated CPR compression
-[INFO] [358.98(s)] Starting new automated CPR compression
-[INFO] [359.48(s)] Starting new automated CPR compression
-[INFO] [359.98(s)] Starting new automated CPR compression
-[INFO] [360.48(s)] Starting new automated CPR compression
-[INFO] [360.98(s)] Starting new automated CPR compression
-[INFO] [361.48(s)] Starting new automated CPR compression
-[INFO] [361.98(s)] Starting new automated CPR compression
-[INFO] [362.48(s)] Starting new automated CPR compression
-[INFO] [362.98(s)] Starting new automated CPR compression
-[INFO] [363.48(s)] Starting new automated CPR compression
-[INFO] [363.98(s)] Starting new automated CPR compression
-[INFO] [364.48(s)] Starting new automated CPR compression
-[INFO] [364.98(s)] Starting new automated CPR compression
-[INFO] [365.48(s)] Starting new automated CPR compression
-[INFO] [365.98(s)] Starting new automated CPR compression
-[INFO] [366.48(s)] Starting new automated CPR compression
-[INFO] [366.98(s)] Starting new automated CPR compression
-[INFO] [367.48(s)] Starting new automated CPR compression
-[INFO] [367.98(s)] Starting new automated CPR compression
-[INFO] [368.48(s)] Starting new automated CPR compression
-[INFO] [368.98(s)] Starting new automated CPR compression
-[INFO] [369.48(s)] Starting new automated CPR compression
-[INFO] [369.98(s)] Starting new automated CPR compression
-[INFO] [370.48(s)] Starting new automated CPR compression
-[INFO] [370.98(s)] Starting new automated CPR compression
-[INFO] [371.48(s)] Starting new automated CPR compression
-[INFO] [371.98(s)] Starting new automated CPR compression
-[INFO] [372.48(s)] Starting new automated CPR compression
-[INFO] [372.98(s)] Starting new automated CPR compression
-[INFO] [373.48(s)] Starting new automated CPR compression
-[INFO] [373.98(s)] Starting new automated CPR compression
-[INFO] [374.48(s)] Starting new automated CPR compression
-[INFO] [374.98(s)] Starting new automated CPR compression
-[INFO] [375.48(s)] Starting new automated CPR compression
-[INFO] [375.98(s)] Starting new automated CPR compression
-[INFO] [376.48(s)] Starting new automated CPR compression
-[INFO] [376.9(s)] [Event CriticalBrainOxygenDeficit 1]  Oxygen tension in the brain is critically low
-[INFO] [376.98(s)] Starting new automated CPR compression
-[INFO] [377.48(s)] Starting new automated CPR compression
-[INFO] [377.98(s)] Starting new automated CPR compression
-[INFO] [378.48(s)] Starting new automated CPR compression
-[INFO] [378.98(s)] Starting new automated CPR compression
-[INFO] [379.48(s)] Starting new automated CPR compression
-[INFO] [379.98(s)] Starting new automated CPR compression
-[INFO] [380.48(s)] Starting new automated CPR compression
-[INFO] [380.98(s)] Starting new automated CPR compression
-[INFO] [381.48(s)] Starting new automated CPR compression
-[INFO] [381.98(s)] Starting new automated CPR compression
-[INFO] [382.48(s)] Starting new automated CPR compression
-[INFO] [382.98(s)] Starting new automated CPR compression
-[INFO] [383.48(s)] Starting new automated CPR compression
-[INFO] [383.98(s)] Starting new automated CPR compression
-[INFO] [384.48(s)] Starting new automated CPR compression
-[INFO] [384.98(s)] Starting new automated CPR compression
-[INFO] [385.48(s)] Starting new automated CPR compression
-[INFO] [385.98(s)] Starting new automated CPR compression
-[INFO] [386.48(s)] Starting new automated CPR compression
-[INFO] [386.98(s)] Starting new automated CPR compression
-[INFO] [387.48(s)] Starting new automated CPR compression
-[INFO] [387.98(s)] Starting new automated CPR compression
-[INFO] [388.48(s)] Starting new automated CPR compression
-[INFO] [388.98(s)] Starting new automated CPR compression
-[INFO] [389.48(s)] Starting new automated CPR compression
-[INFO] [389.98(s)] Starting new automated CPR compression
-[INFO] [390.48(s)] Starting new automated CPR compression
-[INFO] [390.98(s)] Starting new automated CPR compression
-[INFO] [391.48(s)] Starting new automated CPR compression
-[INFO] [391.98(s)] Starting new automated CPR compression
-[INFO] [392.48(s)] Starting new automated CPR compression
-[INFO] [392.98(s)] Starting new automated CPR compression
-[INFO] [393.48(s)] Starting new automated CPR compression
-[INFO] [393.98(s)] Starting new automated CPR compression
-[INFO] [394.48(s)] Starting new automated CPR compression
-[INFO] [394.98(s)] Starting new automated CPR compression
-[INFO] [395.48(s)] Starting new automated CPR compression
-[INFO] [395.98(s)] Starting new automated CPR compression
-[INFO] [396.48(s)] Starting new automated CPR compression
-[INFO] [396.98(s)] Starting new automated CPR compression
-[INFO] [397.48(s)] Starting new automated CPR compression
-[INFO] [397.98(s)] Starting new automated CPR compression
-[INFO] [398.48(s)] Starting new automated CPR compression
-[INFO] [398.98(s)] Starting new automated CPR compression
-[INFO] [399.48(s)] Starting new automated CPR compression
-[INFO] [399.98(s)] Starting new automated CPR compression
-[INFO] [400.48(s)] Starting new automated CPR compression
-[INFO] [400.98(s)] Starting new automated CPR compression
-[INFO] [401.48(s)] Starting new automated CPR compression
-[INFO] [401.98(s)] Starting new automated CPR compression
-[INFO] [402.48(s)] Starting new automated CPR compression
-[INFO] [402.98(s)] Starting new automated CPR compression
-[INFO] [403.48(s)] Starting new automated CPR compression
-[INFO] [403.98(s)] Starting new automated CPR compression
-[INFO] [404.48(s)] Starting new automated CPR compression
-[INFO] [404.98(s)] Starting new automated CPR compression
-[INFO] [405.48(s)] Starting new automated CPR compression
-[INFO] [405.98(s)] Starting new automated CPR compression
-[INFO] [406.48(s)] Starting new automated CPR compression
-[INFO] [406.98(s)] Starting new automated CPR compression
-[INFO] [407.48(s)] Starting new automated CPR compression
-[INFO] [407.98(s)] Starting new automated CPR compression
-[INFO] [408.48(s)] Starting new automated CPR compression
-[INFO] [408.98(s)] Starting new automated CPR compression
-[INFO] [409.48(s)] Starting new automated CPR compression
-[INFO] [409.98(s)] Starting new automated CPR compression
-[INFO] [410.48(s)] Starting new automated CPR compression
-[INFO] [410.98(s)] Starting new automated CPR compression
-[INFO] [411.48(s)] Starting new automated CPR compression
-[INFO] [411.98(s)] Starting new automated CPR compression
-[INFO] [412.48(s)] Starting new automated CPR compression
-[INFO] [412.98(s)] Starting new automated CPR compression
-[INFO] [413.48(s)] Starting new automated CPR compression
-[INFO] [413.98(s)] Starting new automated CPR compression
-[INFO] [414.48(s)] Starting new automated CPR compression
-[INFO] [414.98(s)] Starting new automated CPR compression
-[INFO] [415.48(s)] Starting new automated CPR compression
-[INFO] [415.98(s)] Starting new automated CPR compression
-[INFO] [416.48(s)] Starting new automated CPR compression
-[INFO] [416.98(s)] Starting new automated CPR compression
-[INFO] [417.48(s)] Starting new automated CPR compression
-[INFO] [417.98(s)] Starting new automated CPR compression
-[INFO] [418.48(s)] Starting new automated CPR compression
-[INFO] [418.98(s)] Starting new automated CPR compression
-[INFO] [419.48(s)] Starting new automated CPR compression
-[INFO] [419.98(s)] Starting new automated CPR compression
-[INFO] [0(s)] Clearing engine
-[INFO] [Final SimTime(s)] 0(s)

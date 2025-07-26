@@ -1,37 +1,39 @@
 import os
-from langchain_community.embeddings import SentenceTransformerEmbeddings
+from langchain_community.embeddings import SentenceTransformerEmbeddings # deprecation warning!
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.document_loaders import UnstructuredFileLoader, DirectoryLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Qdrant # deprecation warning!
 from langchain_qdrant import QdrantVectorStore, RetrievalMode
 import settings
 
-embeddings = SentenceTransformerEmbeddings(model_name=settings.EMBEDDINGS)
+# embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, multi_process=True, show_progress=True)
 
-print(embeddings)
+# print(embeddings)
 
-# try directly load all docxs with tables.
-loader = DirectoryLoader(settings.DATA_DIR, show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
+# try directly load one docxs with tables.
+loader = DirectoryLoader(settings.DATA_DIR, glob="List of all actions that PE can apply on the virtual patient, the environment and the equipments.docx", show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
 
 documents = loader.load()
 
 # check loaded document
-print(len(documents))
-print(docs[0].page_content[:700])
+# print(len(documents))
+# print(documents[0].page_content[:700])
 
 
 # this chunking tech is good for generic pure texts in paragraphs and sentences as it splits by ["\n\n", "\n", " ", ""]
 # to keep natural paragraphs and lines together. though it will fall with tables.
-# text_splitter = RecursiveCharacterTextSplitter(chunk_size=700, chunk_overlap=70)
+text_splitter = RecursiveCharacterTextSplitter(chunk_size=1200, chunk_overlap=100) 
+# the chunk size has to be at least than 1200 to host some large entries
 
 # the unstructued loader accept docx files, though I can convert my documents into Markdown txt files for preserving tables?
 # while PDFs are also doable, it may needs advanced chunking due to the long tables with AI support from pinecone and openai to work
 # May need to convert word tables into markdown/pure text lists as that removes the worry of chunking deletes too much header context
 
 docs = text_splitter.split_documents(documents)
-# check result of this basic chunking method
-print(docs[0])
-print(docs[50])
+# check result of this basic chunking method for tables
+print(len(docs))
+print(docs[5])
 
 # qdrant = QdrantVectorStore.from_documents(
 #     docs,

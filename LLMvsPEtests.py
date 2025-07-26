@@ -56,11 +56,16 @@ def getnewstate(reply, index):
                    reply)
     return s[-1] if len(s) != 0 else "no new state"
 
+# run settings
+mode = 2 # scenario number
+extra = False  # test interventions?
+sp = False # provide two states?
+
 
 # LLM's instructions
 stepper = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time after applying certain medical interventions.
 
-The system will first provide the current physiology state of the virtual patient in the following structure ("X" are placeholders):
+The system will first provide the latest one or two physiology states of the virtual patient in the following structure ("XX" are placeholders):
 <state>
     <index>XX</index>
     <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
@@ -123,19 +128,20 @@ OR
 
 
 You should predict and output the virtual patient's new physiological state after the given time has passed in your response!
-You should update the "index" and "time_elapsed_since_first_state" part of the new state correctly so it is different from the given current state.
-Note, the unit of time in both the "time_elapsed_since_first_state" and "time_passed" in the given state and user's input are minutes!
-You should not consider any interventions, treatments or medical tests that are not included in the given state or requested by the user!
-You should output the new state using the given structure, only editing and filling in places marked with the placeholder "X".
-You should not include the comments (words right after "#") in the given state structure in the generated state.
+You should update the "index" and "time_elapsed_since_first_state" part of the new state correctly so it is different from the given states.
+Note, the unit of time in both the "time_elapsed_since_first_state" and "time_passed" in the given states and user's input are minutes!
+You should not consider any interventions, treatments or medical tests that are not included in the latest states or requested by the user!
+You should output the new state using the given structure, only editing and filling in places marked with the placeholder "XX".
+You should not include the comments (words right after "#") in the generated state.
 You should not update the "demographics" part of the virtual patient's state.
 You should add the medical intervention given by the user (if there is any) to the "treatments" part of the new state.
 
-All entries in the "nursing_observations" part of the new state should have significant difference from the previous state's entries even if no intervention is applied, as that is more natural and realistic!
+All entries in the "nursing_observations" part of the new state should be significantly different from the given states' entries, even if no intervention is applied!
 You can record extra details about the virtual patients' current state in the "medical_diagnosis" and "medical_signs" part for future reference.
 You should refer to "time_elapsed_since_first_state" when updating the state, as some changes (like sudden blood pressure drop after losing too much blood over time) will happen after some hidden thresholds are crossed.
 You should not include any code in your response!
-You can do short chain of thoughts, but you should avoid repeating the states.
+You can do short analysis in the form of chain of thought.
+You do not need to repeat the given states or the new current state of the virtual patient!
 """
 
 responder = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient according to its current state. 
@@ -272,7 +278,6 @@ bstate = """<state>
     </nursing_observations>
 </state>"""
 
-mode = 3
 if mode == 0:  # Pneumonia
     pa = "LLMvsPE(PE)_penumonia.csv"
     pneumonia = pc.get_conditions().get_pneumonia()  # the PE engine fails to actually model the usualy side effects (immunal responses) happens together with pneumonia
@@ -350,7 +355,6 @@ else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does
     results = []
     # not doable for Pulse PE for it does not model brain or neural activities
 
-extra = True  # test interventions?
 # prepare result storage
 if extra:
     pa = pa[:-4] + "_int.csv"
@@ -424,12 +428,10 @@ if mode == 3:  # cardiac arrest CoarseVentricularFibrillation
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM 105 seconds per step (depend on hardware).
 # for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:
 
-base_con = """<time_passed unit="Minute">2</time_passed>
-<intervention>None</intervention>"""
+base_con = """<time_passed unit="Minute">2</time_passed>"""
 st = 60
 if mode == 3 or mode == 4:
-    base_con = """<time_passed unit="Minute">1</time_passed>
-<intervention>None</intervention>"""
+    base_con = """<time_passed unit="Minute">1</time_passed>"""
     st = 30
 
 laststate = ""
@@ -437,7 +439,7 @@ currentstate=state
 print("initial state:")
 print(currentstate)
 print("___________________________________________________")
-inter_index = 0 #  can take 3790 second per step if I does not tell it to not spend time repeating
+inter_index = 0 #  can take more than 2000 second per step if I tell it to do chain of thought analysis.
 for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bigger changes are to be expected and it is easier to display the error. while make experiments less time consuming
     t = time.time()
     if extra and inter_index<len(inters) and inters[inter_index][1] == i:  # do special interventions
@@ -447,6 +449,7 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
         inter_index += 1
     else:
         con = base_con + "\n" + "<intervention>None</intervention>"
+    print(con)
     # do special query
     if not pulse.advance_time_s(st):
         print("engine does not advance time!")
@@ -491,7 +494,8 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
     #     print("the generated state include medical_tests that should not be there!")
     #     break
     data.iat[id, i + 2] = ns
-    # laststate = currentstate
+    if sp:
+        laststate = currentstate
     currentstate = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
 # store LLM results
