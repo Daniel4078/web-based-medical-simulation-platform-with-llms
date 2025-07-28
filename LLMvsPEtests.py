@@ -28,7 +28,7 @@ model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
-    max_seq_length=4096,  # increase for longer reasoning traces
+    max_seq_length=3000,  # increase for longer reasoning traces
     # load_in_4bit=True,
     fast_inference=True,
     # max_lora_rank=32,  # Larger rank = smarter, but slower
@@ -43,7 +43,7 @@ def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
         model.device)
     prompt_length = inputs.shape[-1]
-    outputs = model.generate(input_ids=inputs, max_new_tokens=4096)
+    outputs = model.generate(input_ids=inputs, max_new_tokens=3000)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
     return reply
 
@@ -57,8 +57,8 @@ def getnewstate(reply, index):
     return s[-1] if len(s) != 0 else "no new state"
 
 # run settings
-mode = 2 # scenario number
-extra = False  # test interventions?
+mode = 3 # scenario number
+extra = True  # test interventions?
 sp = False # provide two states?
 
 
@@ -127,22 +127,19 @@ OR
 <intervention>None</intervention>
 
 
-You should predict and output the virtual patient's new physiological state after the given time has passed in your response!
-You should update the "index" and "time_elapsed_since_first_state" part of the new state correctly so it is different from the given states.
-Note, the unit of time in both the "time_elapsed_since_first_state" and "time_passed" in the given states and user's input are minutes!
+You must predict and output the virtual patient's new physiological state after the given time has passed in your response!
+You should update the "index" and "time_elapsed_since_first_state" part of the new state correctly.
+The unit of time in both the "time_elapsed_since_first_state" and "time_passed" in the given states and user's input are minutes!
 You should not consider any interventions, treatments or medical tests that are not included in the latest states or requested by the user!
+You can record extra details about the virtual patients' current state in the "medical_diagnosis" and "medical_signs" part for future reference.
+You should refer to "time_elapsed_since_first_state" when updating the state, as some changes (like sudden blood pressure drop after losing too much blood over time) will happen after some hidden thresholds are crossed.
+You should not include any code in your response!
 You should output the new state using the given structure, only editing and filling in places marked with the placeholder "XX".
 You should not include the comments (words right after "#") in the generated state.
 You should not update the "demographics" part of the virtual patient's state.
 You should add the medical intervention given by the user (if there is any) to the "treatments" part of the new state.
-
 All entries in the "nursing_observations" part of the new state should be significantly different from the given states' entries, even if no intervention is applied!
-You can record extra details about the virtual patients' current state in the "medical_diagnosis" and "medical_signs" part for future reference.
-You should refer to "time_elapsed_since_first_state" when updating the state, as some changes (like sudden blood pressure drop after losing too much blood over time) will happen after some hidden thresholds are crossed.
-You should not include any code in your response!
-You can do short analysis in the form of chain of thought.
-You do not need to repeat the given states or the new current state of the virtual patient!
-"""
+You should do short analysis using chain of thought, though you must be concise!"""
 
 responder = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient according to its current state. 
 
@@ -318,13 +315,13 @@ elif mode == 2:  # Haemorrhage, as an action, need to start actual scenario afte
                           signs="<entry>pale and swelling skin</entry>\n        <entry>constant bleeding from wound on leg</entry>",
                           temp=results[1], rrate=results[2],
                           hrate=results[3], pain="6", alertness="alert", oxysaturate=results[4], arterialp=results[5])
-elif mode == 3:  # Cardiac arrest of different kinds – e.g. ventricular fibrillation, pulseless electrical activity
+elif mode == 3:  # Cardiac arrest, CoarseVentricularFibrillation
     pa = "LLMvsPE(PE)_arrhythmia.csv"
     pulse.initialize_engine(pc, data_mgr)
     arrhythmia = actions.SEArrhythmia()
     arrhythmia.set_rhythm(actions.eHeartRhythm.CoarseVentricularFibrillation)
     pulse.process_action(arrhythmia)
-    pulse.advance_time_s(2 * 60)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(30)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     state = bstate.format(issue="coarse ventricular fibrillation caused by myocardial infarction",
                           symptoms="<entry>dizziness</entry>\n       <entry>palpitations</entry>",
@@ -363,6 +360,7 @@ else:
     id = mode
 PEout = pd.read_csv(pa)
 data = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
+raw = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
 data.iat[id, 1] = state
 results = results.tolist()
 results.append("")
@@ -450,7 +448,7 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
     else:
         con = base_con + "\n" + "<intervention>None</intervention>"
     print(con)
-    # do special query
+    # do special query?
     if not pulse.advance_time_s(st):
         print("engine does not advance time!")
         break
@@ -472,12 +470,14 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
     messages = [{"role": "system", "content": stepper}, {"role": "system", "content": laststate+currentstate},
                 {"role": "user", "content": con}]
     reply = getreply(messages)
+    raw.iat[id, i + 2] = reply
     ns = getnewstate(reply, i + 2)
     print("current state: ")
     print(ns)
     print("___________________________________________________")
     if ns == "" or ns == "no new state":
         print("no good state extracted, terminating")
+        print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
         break
     # temp = re.search(r'<treatments description="list of applied medical interventions">\n +([\S\s]*?)<\/treatments>', ns)
     # if temp is None:
@@ -499,7 +499,9 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
     currentstate = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
 # store LLM results
-data.to_excel("LLMvsPE(LLM).xlsx", index=False, index_label=False)
+data.to_excel("LLMvsPE(LLM)_temp_3_extra.xlsx", index=False, index_label=False)
+raw.to_excel("LLMvsPE(LLM)_temp_3_extra.xlsx", index=False, index_label=False)
 PEout.to_csv(pa, index=False, index_label=False)
+print("saved PE result to: "+pa)
 pulse.clear()
 dist.destroy_process_group()

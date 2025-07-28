@@ -6,8 +6,9 @@ from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Qdrant # deprecation warning!
 from langchain_qdrant import QdrantVectorStore, RetrievalMode
 import settings
-
-# embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, multi_process=True, show_progress=True)
+RAG_embed = "/vol/bitbucket/jw2824/individual/PubMedBERT_Embed"
+model_kwargs = {'device': 'cuda', 'local_files_only': True}
+embeddings = HuggingFaceEmbeddings(model_name=RAG_embed, model_kwargs=model_kwargs, show_progress=True)
 
 # print(embeddings)
 
@@ -23,8 +24,9 @@ documents = loader.load()
 
 # this chunking tech is good for generic pure texts in paragraphs and sentences as it splits by ["\n\n", "\n", " ", ""]
 # to keep natural paragraphs and lines together. though it will fall with tables.
-text_splitter = RecursiveCharacterTextSplitter(chunk_size=1200, chunk_overlap=100) 
-# the chunk size has to be at least than 1200 to host some large entries
+text_splitter = RecursiveCharacterTextSplitter(chunk_size=1400, chunk_overlap=100) 
+# the chunk size has to be at least 1400 characters to host some large lists.
+# the bert model seems to only allow max input token length of 512, which is about 2048 character?
 
 # the unstructued loader accept docx files, though I can convert my documents into Markdown txt files for preserving tables?
 # while PDFs are also doable, it may needs advanced chunking due to the long tables with AI support from pinecone and openai to work

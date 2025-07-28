@@ -81,19 +81,22 @@ for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes
     combined.append(temp)
 
 results = pd.DataFrame(data=combined, columns=titles)
+result_path = "LLMvsPE"
 if mode == 0:
-    results.to_excel("LLMvsPE_penumonia.xlsx",index=False, index_label=False)
+    result_path += "_penumonia"
 elif mode == 1:
-    results.to_excel("LLMvsPE_sepsis.xlsx",index=False, index_label=False)
+    result_path += "_sepsis"
 elif mode == 2:
-    if extra:
-        results.to_excel("LLMvsPE_haemorrhage_int.xlsx", index=False, index_label=False)
-    else:
-        results.to_excel("LLMvsPE_haemorrhage.xlsx",index=False, index_label=False)
+    result_path += "_haemorrhage"
 elif mode == 3:
-    if extra:
-        results.to_excel("LLMvsPE_arrhythmia_int.xlsx", index=False, index_label=False)
-    else:
-        results.to_excel("LLMvsPE_arrhythmia.xlsx",index=False, index_label=False)
+    result_path += "_arrhythmia"
 elif mode == 4:
-    results.to_excel("LLMvsPE_tension_pneumothorax.xlsx",index=False, index_label=False)
+    result_path += "_tension_pneumothorax"
+
+if extra:
+    result_path += "_int"
+
+if sp:
+    result_path += "_dob"
+result_path += ".xlsx"
+results.to_excel(result_path, index=False, index_label=False)
