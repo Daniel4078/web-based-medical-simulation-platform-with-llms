@@ -1,0 +1,323 @@
+The Pulse Physiology Engine (PE) uses a combination of many lumped parameter mathematical models (systems) that, together, simulate whole body physiology. This document listed all the systems that PE uses, along with all the properties/variable (and their data type) of the systems that can be monitored.
+
+The Blood Chemistry System houses all the blood concentrations and compositions data needed to model the virtual patient's health. Below is part 1 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* AnatomicShuntFraction: type is SEScalar0To1, stores the fraction of cardiac output that bypasses ventilated alveoli via anatomical pathways and does not participate in gas exchange.
+* ArterialCarbonDioxidePressure: type is SEScalarPressure, stores the partial pressure of carbon dioxide in the aorta.
+* ArterialOxygenContent: type is SEScalar, stores the total oxygen content in arterial blood, including dissolved and hemoglobin-bound oxygen.
+* ArterialOxygenPressure: type is SEScalarPressure, stores the partial pressure of oxygen in the aorta.
+* ArteriovenousOxygenDifference: type is SEScalar, stores the difference between arterial and mixed venous oxygen content.
+* BaseExcess: type is SEScalarAmountPerVolume, stores the excess or deficit in the amount of base present in the blood.
+* BloodDensity: type is SEScalarMassPerVolume, stores the mass per unit volume of the blood.
+* BloodPH: type is SEScalar (unitless scalar), stores the measure of acidity or basicity of the blood.
+
+The Blood Chemistry System houses all the blood concentrations and compositions data needed to model the virtual patient's health. Below is part 2 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* BloodSpecificHeat: type is SEScalarHeatCapacitancePerMass, stores the amount of energy required to raise one kilogram of blood by one degree Celsius.
+* BloodUreaNitrogenConcentration: type is SEScalarMassPerVolume, stores the BUN (Urea Nitrogen) concentration in the blood.
+* CarbonDioxideSaturation: type is SEScalar0To1, stores the fraction of hemoglobin that is carbon dioxide bound.
+* CarbonMonoxideSaturation: type is SEScalar0To1, stores the fraction of hemoglobin that is carbon monoxide bound.
+* ClinicalOxygenConsumption: type is SEScalarVolumePerTime, stores the rate at which oxygen is consumed by the tissues, calculated as the product of cardiac output and arteriovenous oxygen difference.
+* ClinicalShuntFraction: type is SEScalar0To1, stores the shunt Fraction (Qs/Qt) based on the difference between the ideal pulmonary capillary oxygen content and the arterial oxygen content.
+* Hematocrit: type is SEScalar0To1, stores the volume percentage of red blood cells in the blood.
+* HemoglobinContent: type is SEScalarMass, stores the total amount of hemoglobin in the blood.
+
+The Blood Chemistry System houses all the blood concentrations and compositions data needed to model the virtual patient's health. Below is part 3 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* MixedVenousOxygenContent: type is SEScalar, stores the total oxygen content in mixed venous blood, including dissolved and hemoglobin-bound oxygen.
+* OxygenDelivery: type is SEScalarVolumePerTime, stores the rate at which oxygen is delivered to the tissues, calculated as the product of cardiac output and arterial oxygen content.
+* OxygenDeliveryToOxygenConsumptionRatio: type is SEScalar, stores the rate at which oxygen is delivered to the tissues, calculated as the product of cardiac output and arterial oxygen content.
+* OxygenSaturation: type is SEScalar0To1, stores the fraction of hemoglobin that is oxygen bound.
+* Phosphate: type is SEScalarAmountPerVolume, stores the sum of all inorganic phosphate in the blood.
+* PlasmaOsmolality: type is SEScalarOsmolality, stores the osmolar pressure contributions of the sodium, urea and glucose divided by the mass of the fluid.
+* PlasmaOsmolarity: type is SEScalarOsmolarity, stores the osmolar pressure contributions of the sodium, urea and glucose divided by the volume of the fluid.
+
+The Blood Chemistry System houses all the blood concentrations and compositions data needed to model the virtual patient's health. Below is part 4 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest" with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* PlasmaVolume: type is SEScalarVolumn, stores the total volume of the plasma in the virtual patient.
+* PulmonaryArterialCarbonDioxidePressure: type is SEScalarPressure, stores the partial pressure of carbon dioxide in the pulmonary arteries.
+* PulmonaryArterialOxygenPressure: type is SEScalarPressure, stores the partial pressure of oxygen in the pulmonary arteries.
+* PulmonaryVenousCarbonDioxidePressure: type is SEScalarPressure, stores the partial pressure of carbon dioxide in the pulmonary veins.
+* PulmonaryVenousOxygenPressure: type is SEScalarPressure, stores the partial pressure of oxygen in the pulmonary veins.
+* PulseOximetry: type is SEScalar0To1, stores the fraction of hemoglobin with bound oxygen as measured optically, which can include Carbon Monoxide.
+
+The Blood Chemistry System houses all the blood concentrations and compositions data needed to model the virtual patient's health. Below is part 5 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* RedBloodCellCount: type is SEScalarAmountPerVolume, stores the total number of red blood cells in the blood.
+* StrongIonDifference: type is SEScalarAmountPerVolume, stores the difference between the positive and negative strong ion concentrations in the blood.
+* TotalProteinConcentration: type is SEScalarMassPerVolume, stores the concentration of urea in the blood.
+* VenousCarbonDioxidePressure: type is SEScalarPressure, stores the partial pressure of carbon dioxide in the vena cava.
+* VenousOxygenPressure: type is SEScalarPressure, stores the partial pressure of oxygen in the vena cava.
+* VolumeFractionNeutralLipidInPlasma: type is SEScalar0To1, stores the fraction of the plasma that is made up of neutral lipids.
+* VolumeFractionNeutralPhospholipidInPlasma: type is SEScalar0To1, stores the fraction of the plasma that is made up of neutral phospholipids.
+* WhiteBloodCellCount: type is SEScalarAmountPerVolume, stores the total number of white blood cells in the blood.
+
+The Cardiovascular System represents the human vasculature and models the blood flow throughout the human body. Below is part 1 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* ArterialPressure: type is SEScalarPressure, stores The current arterial pressure.
+* BloodVolume: type is SEScalarVolume, stores The total volume of fluid within the cardiovascular system.
+* CardiacIndex: type is SEScalarVolumePerTimeArea, stores Relates heart performance to the size of the individual.
+* CardiacOutput: type is SEScalarVolumePerTime, stores the volume of blood being pumped from the heart in each time interval. Defined as the heart rate multiplied by the stroke volume.
+* CentralVenousPressure: type is SEScalarPressure, stores the current blood pressure in the vena cava.
+* CerebralBloodFlow: type is SEScalarVolumeVolumePerTime, stores the rate of blood flow into the skull.
+* CerebralPerfusionPressure: type is SEScalarPressure, stores the difference between the mean arterial pressure and the cerebral blood pressure. Defines the hydrostatic diffusion gradient.
+
+The Cardiovascular System represents the human vasculature and models the blood flow throughout the human body. Below is part 2 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* DiastolicArterialPressure: type is SEScalarPressure, stores the minimum pressure in the aorta over the course of a cardiac cycle.
+* DiastolicLeftHeartPressure: type is SEScalarPressure, stores the minimum pressure in the left heart over the course of a cardiac cycle.
+* DiastolicRightHeartPressure: type is SEScalarPressure, stores the minimum pressure in the right heart over the course of a cardiac cycle.
+* HeartEjectionFraction: type is SEScalar0To1, stores the fraction of blood ejected from the left ventricle relative to the total amount of blood present at the end of diastole.
+* HeartRate: type is SEScalarFrequency, stores The fraction of the blood that is pumped out of the ventricle during a cardiac cycle.
+* HeartStrokeVolume: type is SEScalarVolume, stores the volume of blood pumped from the left ventricle in one contraction.
+* IntracranialPressure: type is SEScalarPressure, stores the pressure inside the skull and is equal to the cerebral blood pressure and the cerebrospinal fluid pressure.
+
+The Cardiovascular System represents the human vasculature and models the blood flow throughout the human body. Below is part 3 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):3
+* MeanArterialCarbonDioxidePartialPressure: type is SEScalarPressure, stores the mean of the partial pressure of carbon dioxide in the aorta over a cardiac cycle.
+* MeanArterialCarbonDioxidePartialPressureDelta: type is SEScalarPressure, stores the change to the average partial pressure of carbon dioxide in the aorta since the previous cardiac cycle.
+* MeanArterialPressure: type is SEScalarPressure, stores the average arterial pressure throughout each cardiac cycle.
+* MeanCentralVenousPressure: type is SEScalarPressure, stores the average pressure in the vena cava over the course of a cardiac cycle.
+* MeanSkinFlow: type is SEScalarVolumePerTime, stores the blood flow to the skin averaged over the current cardiac cycle time.
+* PeripheralPerfusionIndex: type is SEScalar0To1, stores the ratio of pulsatile blood flow to non-pulsatile blood flow in the peripheral tissue.
+
+The Cardiovascular System represents the human vasculature and models the blood flow throughout the human body. Below is part 4 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* PulmonaryArterialPressure: type is SEScalarPressure, stores the current pressure in the pulmonary arteries.
+* PulmonaryCapillariesCoverageFraction: type is SEScalar0To1, stores the fraction of the capillaries interacting with blood.
+* PulmonaryCapillariesWedgePressure: type is SEScalarPressure, stores the current pressure within the pulmonary capillaries.
+* PulmonaryDiastolicArterialPressure: type is SEScalarPressure, stores the minimum pressure that occurs in the pulmonary arteries over the course of a cardiac cycle.
+* PulmonaryMeanArterialPressure: type is SEScalarPressure, stores the average pressure that occurs in the pulmonary arteries over the course of a cardiac cycle.
+* PulmonaryMeanCapillaryFlow: type is SEScalarVolumePerTime, stores the average blood flow in the pulmonary capillaries over the course of a cardiac cycle.
+* PulmonaryMeanShuntFlow: type is SEScalarVolumePerTime, stores the average blood flow diverted from the pulmonary capillaries (not oxygenated) over the course of a cardiac cycle.
+
+The Cardiovascular System represents the human vasculature and models the blood flow throughout the human body. Below is part 5 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* PulmonarySystolicArterialPressure: type is SEScalarPressure, stores the maximum pressure in the pulmonary arteries over the course of a cardiac cycle.
+* PulmonaryVascularResistance: type is SEScalarPressureTimePerVolume, stores the resistance offered by the pulmonary circulation.
+* PulmonaryVascularResistanceIndex: type is SEScalarPressureTimePerVolumeArea, stores the resistence offered by the pulmonary circulation divided by its area.
+* PulsePressure: type is SEScalarPressure, stores the difference between the systolic and diastolic pressures.
+* SystemicVascularResistance: type is SEScalarPressureTimePerVolume, stores the resistance to blood flow through the entire systemic vasculature, not including the pulmonary circulation.
+
+The Cardiovascular System represents the human vasculature and models the blood flow throughout the human body. Below is part 6 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest"), with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* SystolicArterialPressure: type is SEScalarPressure, stores the maximum pressure in the aorta over the course of a cardiac cycle.
+* SystolicLeftHeartPressure: type is SEScalarPressure, stores the maximum pressure in the aorta over the course of a cardiac cycle.
+* SystolicRightHeartPressure: type is SEScalarPressure, stores the maximum pressure in the aorta over the course of a cardiac cycle.
+* TotalHemorrhageRate: type is SEScalarVolumePerTime, stores the total rate of blood loss due to all active hemorrhages.
+* TotalHemorrhagedVolume: type is SEScalarVolumn, stores the total amount of blood lost due to all past hemorrhages.
+* TotalPulmonaryPerfusion: type is SEScalarVolumePerTime, stores the total blood flow that participates in gas exchange over the course of a cardiac cycle.
+
+The Drugs system simulates the transport and effects of drugs in the cardiovascular and respiratory systems. Below is part 1 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"). Note: all the following properties are refering to combined effect of all currently active drugs in the virtual patient's body.
+* BronchodilationLevel: type is SEScalarNegative1To1, stores the lungs' airways' ratio of widening due to the active drugs.
+* HeartRateChange: type is SEScalarFrequency, stores the change of heartrate from current baseline due to active drugs.
+* MeanBloodPressureChange: type is SEScalarPressure, stores the change to averaged blood pressure from current baseline due to active drugs.
+* NeuromuscularBlockLevel: type is SEScalar0To1, stores the extent to which the neuromuscular blocking agents in active drugs has paralyzed muscles
+* PulsePressureChange: type is SEScalarPressure, stores the change to the variation between systolic and diastolic blood pressure due to active drugs.
+* PupillaryResponse-ReactivityModifier: type is SEScalarNegative1To1, stores the change of reaction time for the pupil's change in response to light due to active drugs. -1 complete reduction/no response, 0 is normal, and 1 is the fastest reaction time.
+
+The Drugs system simulates the transport and effects of drugs in the cardiovascular and respiratory systems. Below is part 2 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"). Note: all the following properties are refering to combined effect of all currently active drugs in the virtual patient's body.
+* PupillaryResponse-ShapeModifier: type is SEScalarNegative1To1, stores the change in pupil shape in response to light affected by active drugs. Positive is vertical ovoid. Negative is horizontal ovoid.
+* PupillaryResponse-SizeModifier: type is SEScalarNegative1To1, stores the change in pupil size in response to light affected by active drugs. -1 is fully constricted, 0 is no change, +1 is fully dilated.
+* RespirationRateChange: type is SEScalarFrequency, stores the change to respiration rate from current baseline due to active drugs
+* SedationLevel: type is SEScalar0To1, stores the scale of sedation effect from the active drugs.
+* TidalVolumeChange: type is SEScalarVolume, stores the change to amount of air inhaled or exhaled during a normal breath due to active drugs.
+* TubularPermeabilityChange: type is SEScalarNegative1To1, stores the change to how easy substances can move across the wall of a nephron tubule due to active drugs.
+
+The Endocrine System simulates releasing hormones in response to stimuli and model the response of the sympathetic nervous system, help maintain homeostasis and regulate body functions like metabolism and behavior. It only has 1 property that can be used as the PROPERTY when requesting data with "SEDataRequest", which is given here with the corresponding datatype (determines the valid UNIT to use in "SEDataRequest"): * InsulinSynthesisRate: type is SEScalarAmountPerTime, stores the virtual patient's insulin production rate.
+
+The Energy System simulates heat transfer, nutrition, and exercise physiology in the virtual patient's body. Below is part 1 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* AchievedExerciseLevel: type is SEScalar0To1, stores the fraction of how much of the requested exercise the virtual patient is able to achieve. 1.0 means the the virtual patient is performing at the requested level. Nan means the virtual patient is not exercising.
+* CoreTemperature: type is SEScalarTemperature, stores the virtual patient's internal body temperature.
+* CreatinineProductionRate: type is SEScalarAmountPerTime, stores the generation rate of creatinine in the muscle tissue per.
+* ExerciseMeanArterialPressureDelta: type is SEScalarPressure, stores the pressure delta that occurs during exercise. Used to modify the baroreceptor set-point.
+* FatigueLevel: type is SEScalar0To1, stores the exhaustion level of the body, also means the inability to perform physical exercise.
+
+The Energy System simulates heat transfer, nutrition, and exercise physiology in the virtual patient's body. Below is part 2 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* KetoneProductionRate: type is SEScalarAmountPerTime, stores the molar amount of ketones generated in the liver.
+* LactateProductionRate: type is SEScalarAmountPerTime, stores the molar amount of lactate generated on the tissue level from anaerobic metabolism.
+* SkinTemperature: type is SEScalarTemperature, stores the virtual patient's skin surface temperature.
+* SweatRate: type is SEScalarMassPerTime, stores the mass of sweat generated per unit time by the virtual patient due to elevated core temperature.
+* TotalMetabolicRate: type is SEScalarPower, stores the virtual patient's basal metabolic rate plus additional energy expenditure rates due to activity.
+* TotalWorkRateLevel: type is SEScalar0To1, stores the ratio of virtual patient's current work rate above basal divided by the maximum work rate capable by the virtual patient.
+
+The Gastrointestinal System models the virtual patient's body absorb substances. Below are all of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* WaterAbsorptionRate: type is SEScalarVolumePerTime, stores the water absorption rate from stomach into blood stream.
+* StomachContents-Calcium: type is SEScalarMass, stores the about of calcium currently left unabsorped in stomach.
+* StomachContents-Carbohydrate: type is SEScalarMass, stores the about of carbohydrate currently left unabsorped in stomach.
+* StomachContents-CarbohydrateDigestionRate: type is SEScalarMassPerTime, stores the current rate of carbohydrate in stomach being absorped.
+* StomachContents-Fat: type is SEScalarMass, stores the about of fat currently left unabsorped in stomach.
+* StomachContents-FatDigestionRate: type is SEScalarMassPerTime, stores the current rate of fat in stomach being absorped.
+* StomachContents-Protein: type is SEScalarMass, stores the about of protein currently left unabsorped in stomach.
+* StomachContents-ProteinDigestionRate: type is SEScalarMassPerTime, stores the current rate of protein in stomach being absorped.
+* StomachContents-Sodium: type is SEScalarMass, stores the about of sodium currently left unabsorped in stomach.
+* StomachContents-Water: type is SEScalarVolume, stores the about of water currently left unabsorped in stomach.
+
+The Nervous System roughly simulate the virtual patient's brain regulating the heart rate and controling Pupillary Responses. Below are part 1 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* ChemoreceptorHeartRateScale: type is SEScalar, stores the heart rate multiplier used to scale the heart rate due to Chemoreceptors feedback.
+* ChemoreceptorHeartElastanceScale: type is SEScalar, stores the heart elastance multiplier used to scale the heart rate due to Chemoreceptors feedback.
+* BaroreceptorHeartRateScale: type is SEScalar, stores the heart rate multiplier used to scale the heart rate due to baroreceptor feedback.
+* BaroreceptorHeartElastanceScale: type is SEScalar, stores the heart elastance multiplier used to scale the heart rate due to baroreceptor feedback.
+* BaroreceptorResistanceScale: type is SEScalar, stores the cardiovascular resistance multiplier used to scale the heart rate due to baroreceptor feedback.
+* BaroreceptorComplianceScale: type is SEScalar, stores the cardiovascular compliance multiplier used to scale the heart rate due to baroreceptor feedback.
+
+The Nervous System roughly simulate the virtual patient's brain regulating the heart rate and controling Pupillary Responses. Below are part 2 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* LeftEyePupillaryResponse-ReactivityModifier: type is SEScalarNegative1To1, stores the change in left pupil reaction time in response to light. -1 complete reduction/no response, 0 is normal, and 1 is the fastest reaction time.
+* LeftEyePupillaryResponse-ShapeModifier: type is SEScalarNegative1To1, stores the percentage change in left pupil shape in response to light. Positive is vertical ovoid. Negative is horizontal ovoid.
+* LeftEyePupillaryResponse-SizeModifier: type is SEScalarNegative1To1, stores the left pupil size change in response to light. -1 is fully constricted, 0 is no change, +1 is fully dilated.
+* RightEyePupillaryResponse-ReactivityModifier: type is SEScalarNegative1To1, stores the change in right pupil reaction time in response to light.
+* RightEyePupillaryResponse-ShapeModifier: type is SEScalarNegative1To1, stores the percentage change in right pupil shape in response to light.
+* RightEyePupillaryResponse-SizeModifier: type is SEScalarNegative1To1, stores the right pupil size change in response to light.
+
+The Renal System simulates the virtual patient's kidney function of maintaining substance balance in the blood. Below are part 1 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* FiltrationFraction: type is SEScalar0To1, stores the averaged fraction of substances in blood being filtered by kidney.
+* GlomerularFiltrationRate: type is SEScalarVolumePerTime, stores the total filtration rate into the tubules.
+* LeftAfferentArterioleResistance: type is SEScalarPressureTimePerVolume, stores the resistance to flow entering the glomerular capillaries in the left Kidney.
+* LeftBowmansCapsulesHydrostaticPressure: type is SEScalarPressure, stores the pressure of fluid in the bowmans capsules in the left Kidney.
+* LeftBowmansCapsulesOsmoticPressure: type is SEScalarPressure, stores the Osmotic pressure in the bowmans capsules in the left Kidney.
+* LeftEfferentArterioleResistance: type is SEScalarPressureTimePerVolume, stores the resistance to flow entering the peritubular capillaries in the left Kidney.
+* LeftFiltrationFraction: type is SEScalar0To1, stores the fraction of substances reabsorped in the left Kidney.
+
+The Renal System simulates the virtual patient's kidney function of maintaining substance balance in the blood. Below are part 2 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* LeftGlomerularCapillariesHydrostaticPressure: type is SEScalarPressure, stores Pressure generated from fluid in the glomerular capillaries in the left Kidney.
+* LeftGlomerularCapillariesOsmoticPressure: type is SEScalarPressure, stores the Osmotic pressure in the left Kidney capillaries.
+* LeftGlomerularFiltrationCoefficient: type is SEScalarVolumePerTimePressure, stores the measure of ease of transport substances into the left Kidney tubules.
+* LeftGlomerularFiltrationRate: type is SEScalarVolumePerTime, stores the filtration rate into the left Kidney tubules.
+* LeftGlomerularFiltrationSurfaceArea: type is SEScalarArea, stores the surface area of left Kidney glomerular capillaries that is doing filtration.
+* LeftGlomerularFluidPermeability: type is SEScalarVolumePerTimePressureArea, stores the permeability coefficient of the capillary tissue in the left Kidney.
+* LeftNetFiltrationPressure: type is SEScalarPressure, stores the total pressure directed into the tubules in the left Kidney.
+* LeftNetReabsorptionPressure: type is SEScalarPressure, stores the total pressure directed into the peritubular capillaries in the left Kidney.
+
+The Renal System simulates the virtual patient's kidney function of maintaining substance balance in the blood. Below are part 3 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* LeftPeritubularCapillariesHydrostaticPressure: type is SEScalarPressure, stores the pressure of fluid in the peritubular capillaries in the left Kidney.
+* LeftPeritubularCapillariesOsmoticPressure: type is SEScalarPressure, stores the osmotic pressure in the peritubular capillaries in the left Kidney.
+* LeftReabsorptionFiltrationCoefficient: type is SEScalarVolumePerTimePressure, stores the rate of a substance is reabsorbed into the left Kidney blood stream over unit pressure.
+* LeftReabsorptionRate: type is SEScalarVolumePerTime, stores the rate at which fluid reabsorped into the peritubular capillaries in the left Kidney.
+* LeftTubularHydrostaticPressure: type is SEScalarPressure, stores the pressure of the fluid in the left Kidney tubules.
+* LeftTubularOsmoticPressure: type is SEScalarPressure, stores the osmotic pressure in the left Kidney tubules.
+
+The Renal System simulates the virtual patient's kidney function of maintaining substance balance in the blood. Below are part 4 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* LeftTubularReabsorptionFiltrationSurfaceArea: type is SEScalarArea, stores the surface area of the left Kidney tubules that is doing reabsorption.
+* LeftTubularReabsorptionFluidPermeability: type is SEScalarVolumePerTimePressureArea, stores the Permeability of the left kidney tubules tissues.
+* RenalBloodFlow: type is SEScalarVolumePerTime, stores the rate of blood entering the kidney that is not filtered into the tubules.
+* RenalPlasmaFlow: type is SEScalarVolumePerTime, stores The rate of plasma entering the kidney that is not filtered into the tubules.
+* RenalVascularResistance: type is SEScalarPressureTimePerVolume, stores the total resistance of the virtual patient's kidney vasculature.
+* RightAfferentArterioleResistance: type is SEScalarPressureTimePerVolume, stores the resistance to flow going into the arteriolein the right Kidney.
+* RightBowmansCapsulesHydrostaticPressure: type is SEScalarPressure, stores the pressure of the fluid in the bowmans capsules in the right Kidney.
+* RightBowmansCapsulesOsmoticPressure: type is SEScalarPressure, stores Pressure generated from substances in the bowmans capsules in the right Kidney.
+
+The Renal System simulates the virtual patient's kidney function of maintaining substance balance in the blood. Below are part 5 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* RightEfferentArterioleResistance: type is SEScalarPressureTimePerVolume, stores the resistance to flow outof the arteriolein in the right Kidney.
+* RightFiltrationFraction: type is SEScalar0To1, stores the ratio of reabsorption for substances in the virtual patient's right Kidney.
+* RightGlomerularCapillariesHydrostaticPressure: type is SEScalarPressure, stores the pressure of fluid in the right Kidney glomerular capillaries.
+* RightGlomerularCapillariesOsmoticPressure: type is SEScalarPressure, stores the osmotic pressure in the virtual patient's right Kidney glomerular capillaries.
+* RightGlomerularFiltrationCoefficient: type is SEScalarVolumePerTimePressure, stores the measure of ease of transport substances into the right Kidney tubules.
+* RightGlomerularFiltrationRate: type is SEScalarVolumePerTime, stores the flow rate of substances into the right Kidney tubules.
+* RightGlomerularFiltrationSurfaceArea: type is SEScalarArea, stores the surface area of right kidney glomerular capillaries that is currently filtrating.
+
+The Renal System simulates the virtual patient's kidney function of maintaining substance balance in the blood. Below are part 6 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* RightGlomerularFluidPermeability: type is SEScalarVolumePerTimePressureArea, stores the permeability coefficient of the right kidney capillary tissue .
+* RightNetFiltrationPressure: type is SEScalarPressure, stores Total pressure directed into the tubules in the right Kidney.
+* RightNetReabsorptionPressure: type is SEScalarPressure, stores Total pressure directed into the peritubular capillaries in the right Kidney.
+* RightPeritubularCapillariesHydrostaticPressure: type is SEScalarPressure, stores Pressure generated by the fluid in the peritubular capillaries in the right Kidney.
+* RightPeritubularCapillariesOsmoticPressure: type is SEScalarPressure, stores Pressure generated by the substance concentration in the peritubular capillaries in the right Kidney.
+* RightReabsorptionFiltrationCoefficient: type is SEScalarVolumePerTimePressure, stores Value which determines how much of a substance is reabsorbed into the blood stream in the right Kidney.
+
+The Renal System simulates the virtual patient's kidney function of maintaining substance balance in the blood. Below are part 7 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* RightReabsorptionRate: type is SEScalarVolumePerTime, stores the reabsorption rate of substances back into the peritubular capillaries in the right Kidney.
+* RightTubularHydrostaticPressure: type is SEScalarPressure, stores the pressure of the fluid in the virtual patient's right Kidney tubules.
+* RightTubularOsmoticPressure: type is SEScalarPressure, stores the osmotic pressure in the virtual patient's right Kidney tubules.
+* RightTubularReabsorptionFiltrationSurfaceArea: type is SEScalarArea, stores the total surface area of the virtual patient's right kidney tubules.
+* RightTubularReabsorptionFluidPermeability: type is SEScalarVolumePerTimePressureArea, stores the permeability of the right tubular tissues for reabsorption.
+* UrinationRate: type is SEScalarVolumePerTime, stores the rate that the virtual patient empties the bladder.
+
+The Renal System simulates the virtual patient's kidney function of maintaining substance balance in the blood. Below are part 8 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* UrineOsmolality: type is SEScalarOsmolality, stores the osmolar pressure contributions of the sodium, urea and glucose in the virtual patient's urine divided by the mass of the mixture.
+* UrineOsmolarity: type is SEScalarOsmolarity, stores the osmolar pressure contributions of the sodium, urea and glucose in the virtual patient's urine divided by the volume of the mixture.
+* UrineProductionRate: type is SEScalarVolumePerTime, stores the rate of urine flowing into the virtual patient's bladder.
+* UrineSpecificGravity: type is SEScalar, stores the density of the urine in the virtual patient's bladder relative to water as a ratio.
+* UrineUreaNitrogenConcentration: type is SEScalarMassPerVolume, stores the scaled concentration of Urea in the virtual patient's urine, calcuated from the concentraion of nitrogen in there.
+* UrineVolume: type is SEScalarVolume, stores the volume of urine in the virtual patient's bladder.
+
+The Respiratory System simulates the ventilation and gas exchange of the virtual patient's respiratory system. Below are part 1 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* AirwayPressure: type is SEScalarPressure, stores the current pressure applied by positive-pressure mechanical ventilation.
+* AlveolarArterialGradient: type is SEScalarPressure, stores the measure of the difference between the alveolar concentration of oxygen and the arterial concentration of oxygen to assess the integrity of the alveolar capillary unit.
+* AlveolarDeadSpace: type is SEScalarVolume, stores the volume of unperfused alveoli in the virtual patient.
+* AnatomicDeadSpace: type is SEScalarVolume, stores the total volume of the conducting airways in the virtual patient from the nose or mouth down to the level of the terminal bronchioles that does not participate in gas exchange.
+* ChestWallCompliance: type is SEScalarVolumePerPressure, stores the static relationship between the transmural pressure across the chest wall compared with the chest cavity's volume.
+
+The Respiratory System simulates the ventilation and gas exchange of the virtual patient's respiratory system. Below are part 2 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* ClinicalPhysiologicDeadSpaceTidalVolumeRatio: type is SEScalar, stores the estimated ratio of dead-space ventilation (VD) to tidal ventilation (VT) based on the Bohr-Enghoff equation.
+* ElasticWorkOfBreathing: type is SEScalarEnergy, stores the amount of breathing work that is stored as potential energy.
+* EndTidalCarbonDioxideFraction: type is SEScalar0To1, stores the fraction of gas in the mouth/nose that is carbon dioxide at the end of each respiratory cycle.
+* EndTidalCarbonDioxidePressure: type is SEScalarPressure, stores the partial pressure of carbon dioxide exhaled measured at the end of the virtual patient's exhalation.
+* EndTidalOxygenFraction: type is SEScalar0To1, stores the fraction of gas in the mouth/nose that is oxygen at the end of each respiratory cycle.
+* EndTidalOxygenPressure: type is SEScalarPressure, stores the partial pressure of oxygen exhaled measured at the end of the virtual patient's exhalation.
+
+The Respiratory System simulates the ventilation and gas exchange of the virtual patient's respiratory system. Below are part 3 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* ExpiratoryFlow: type is SEScalarVolumePerTime, stores the current airflow out of the lungs (negative value when inhaling).
+* ExpiratoryRespiratoryResistance: type is SEScalarPressureTimePerVolume, stores the total resistance to airflow through the lungs during exhalation.
+* ExpiratoryTidalVolume: type is SEScalarVolume, stores the volume of air moved into or out of the lungs during normal expiration.
+* ExtrinsicPositiveEndExpiratoryPressure: type is SEScalarPressure, stores the positive pressure intentionally applied to the airways at the end of expiration.
+* FractionOfInspiredOxygen: type is SEScalar0To1, stores the fraction of oxygen in the gas entering the virtual patient..
+* HorowitzIndex: type is SEScalarPressure, stores the ratio of partial pressure of oxygen in blood (PaO2) and the fraction of oxygen in the inhaled air (FiO2).
+* ImposedPowerOfBreathing: type is SEScalarPower, stores the externally imposed power of breathing on the virtual patient.
+
+The Respiratory System simulates the ventilation and gas exchange of the virtual patient's respiratory system. Below are part 4 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* ImposedWorkOfBreathing: type is SEScalarEnergy, stores the externally imposed work of breathing on the virtual patient.
+* InspiratoryExpiratoryRatio: type is SEScalar, stores the ratio of the length of time of inspiration to the length of time of expiration.
+* InspiratoryFlow: type is SEScalarVolumePerTime, stores the current airflow into the lungs (negative value when exhaling).
+* InspiratoryRespiratoryResistance: type is SEScalarPressureTimePerVolume, stores the total resistance to airflow through the lungs during inhalation.
+* InspiratoryTidalVolume: type is SEScalarVolume, stores the volume of air moved into or out of the lungs during normal inspiration.
+* IntrapleuralPressure: type is SEScalarPressure, stores the pressure difference across the virtual patient's whole lung.
+* IntrapulmonaryPressure: type is SEScalarPressure, stores the total respiratory recoil pressure relative to the body surface.
+* IntrinsicPositiveEndExpiratoryPressure: type is SEScalarPressure, stores the alveolar pressure at the end of expiration.
+
+The Respiratory System simulates the ventilation and gas exchange of the virtual patient's respiratory system. Below are part 5 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* LungCompliance: type is SEScalarVolumePerPressure, stores the static measure of the lung's ability to stretch and expand.
+* MaximalInspiratoryPressure: type is SEScalarPressure, stores the strength of virtual patient's inspiratory muscles.
+* MeanAirwayPressure: type is SEScalarPressure, stores the mean pressure applied during positive-pressure mechanical ventilation.
+* OxygenSaturationIndex: type is SEScalarPressure, stores the current pulse oximetry (SpO2) reading from the virtual patient.
+* OxygenationIndex: type is SEScalar, stores the severity of virtual patient's respiratory failure and the need for respiratory support.
+* PatientPowerOfBreathing: type is SEScalarPower, stores the internally imposed work of breathing from the respiratory muscles.
+* PatientWorkOfBreathing: type is SEScalarEnergy, stores the internally imposed power of breathing from the respiratory muscles.
+
+The Respiratory System simulates the ventilation and gas exchange of the virtual patient's respiratory system. Below are part 6 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* PeakInspiratoryPressure: type is SEScalarPressure, stores the highest pressure applied to the lungs (alveolar pressure) above atmospheric pressure during inhalation.
+* PhysiologicDeadSpace: type is SEScalarVolume, stores the sum of the anatomic and alveolar dead spaces in the virtual patient.
+* PhysiologicDeadSpaceTidalVolumeRatio: type is SEScalar, stores the ratio of dead-space ventilation (VD) to tidal ventilation (VT).
+* PhysiologicShuntFraction: type is SEScalar0To1, stores the fraction of cardiac output that passes through the pulmonary circulation without being oxygenated, due to perfusion of poorly ventilated alveoli.
+* RelativeTotalLungVolume: type is SEScalarVolume, stores the total volume of air within the virtual patient's lungs at any given time above the functional residual capacity.
+
+The Respiratory System simulates the ventilation and gas exchange of the virtual patient's respiratory system. Below are part 7 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* ResistiveExpiratoryWorkOfBreathing: type is SEScalarEnergy, stores the work needed to overcome the frictional resistance to gas flow due to viscosity during exhalation.
+* ResistiveInspiratoryWorkOfBreathing: type is SEScalarEnergy, stores the work needed to overcome the frictional resistance to gas flow due to viscosity during inhalation.
+* RespirationRate: type is SEScalarFrequency, stores the frequency of the virtual patient's respiratory cycle.
+* RespiratoryCompliance: type is SEScalarVolumePerPressure, stores the total static compliance of the respiratory system.
+* RespiratoryElastance: type is SEScalarPressurePerVolume, stores the inverse of respiratory static compliance.
+
+The Respiratory System simulates the ventilation and gas exchange of the virtual patient's respiratory system. Below are part 8 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* RespiratoryMuscleFatigue: type is SEScalar0To1, stores the measure of respiratory muscle weakness caused by excessive effort relative to the strength and endurance of the muscles.
+* RespiratoryMusclePressure: type is SEScalarPressure, stores the pressure of the muscles that contribute to inhalation and exhalation, by aiding in the expansion and contraction of the thoracic cavity.
+* SaturationAndFractionOfInspiredOxygenRatio: type is SEScalar, stores the noninvasive surrogate for PiO2/FiO2 ratio (horowitz index).
+* SpecificVentilation: type is SEScalar, stores the ratio of the volume of gas entering a region of the lung following an inspiration and the end-expiratory volume of that same lung region.
+* TidalVolume: type is SEScalarVolume, stores the volume of air moved into or out of the lungs during normal respiration.
+
+The Respiratory System simulates the ventilation and gas exchange of the virtual patient's respiratory system. Below are part 9 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* TotalAlveolarVentilation: type is SEScalarVolumePerTime, stores the air flow to the virtual patient's alveoli.
+* TotalDeadSpaceVentilation: type is SEScalarVolumePerTime, stores the air flow to the dead spaces in the virtual patient.
+* TotalLungVolume: type is SEScalarVolume, storesthe total volume of air within the virtual patient's lungs at any given time.
+* TotalPositiveEndExpiratoryPressure: type is SEScalarPressure, stores the overall pressure in the alveoli at the end of expiration above atmospheric pressure.
+* TotalPowerOfBreathing: type is SEScalarPower, stores the sum of the imposed and the virtual patient's power of breathing.
+* TotalPulmonaryVentilation: type is SEScalarVolumePerTime, stores the amount of air that enters the lungs as a function of time - can be used for minute ventilation.
+* TotalWorkOfBreathing: type is SEScalarEnergy, stores the sum of the imposed and patient work of breathing.
+
+The Respiratory System simulates the ventilation and gas exchange of the virtual patient's respiratory system. Below are part 10 of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* TransChestWallPressure: type is SEScalarPressure, stores the pressure difference between the pleural space and body surface.
+* TransMusclePressure: type is SEScalarPressure, stores the respiratory muscle driver pressure relative to body surface.
+* TransairwayPressure: type is SEScalarPressure, stores the pressure difference between the airway opening and alveoli.
+* TransalveolarPressure: type is SEScalarPressure, stores the pressure difference between the alveoli and pleural space.
+* TranspulmonaryPressure: type is SEScalarPressure, stores the pressure difference between the alveoli and the intrapleural space.
+* TransrespiratoryPressure: type is SEScalarPressure, stores the pressure difference between the airway opening and body surface.
+* TransthoracicPressure: type is SEScalarPressure, stores the pressure difference between the alveoli and body surface.
+* VentilationPerfusionRatio: type is SEScalar, stores the ratio of the air that reaches the alveoli (ventilation) to the blood that reaches the alveoli via the capillaries (perfusion).
+
+The Tissue System manages the data related to the fluid with in the extracellular and intracelluar space in the virtual patient, and how they carry oxygen and carbon dioxide around. Below are all of all of its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+* CarbonDioxideProductionRate: type is SEScalarVolumePerTime, stores the amount of carbon dioxide generated on the tissue level from aerobic metabolism.
+* ExtracellularFluidVolume: type is SEScalarVolume, stores the total volume of fluid outside of cells plus outside of the blood vessels.
+* ExtravascularFluidVolume: type is SEScalarVolume, stores the total fluid volume outside of the blood vessels.
+* IntracellularFluidPH: type is SEScalar, stores the acidity or alkalinity of the extravascular intercellular fluid.
+* IntracellularFluidVolume: type is SEScalarVolume, stores the volume of fluid in the cells that are outside of the blood vessels.
+* OxygenConsumptionRate: type is SEScalarVolumePerTime, stores the oxygen consumed on the tissue level from aerobic metabolism.
+* RespiratoryExchangeRatio: type is SEScalar, stores the current ratio of carbon dioxide produced by oxygen consumed over the same time by the virtual patient.
+* TotalFluidVolume: type is SEScalarVolume, stores the sum of extravascular and intravascular/blood volumes in the virtual patient.
+

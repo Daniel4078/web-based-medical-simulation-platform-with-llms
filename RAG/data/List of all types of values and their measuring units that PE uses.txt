@@ -1,0 +1,189 @@
+Enums are special classes that Pulse Physiology Engine(PE) uses as data types that collects all the possible states/value that the corresponding data/property can be, so users can only pick and use one of the states in the Enum to set the value of those properties. You can create an object of a certain state of a Enum like these exampes: "new_enum=eSide.Left"; "new_enum=eBreathState.ExpiratoryHold".
+Below is part 1 of all the Enums along with all their valid states, listed in the format of "enum_name: { valid_states1, valid_states2, ... }":
+* eSide: { NullSide, Left, Right }
+* eGate: { NullGate, Open, Closed }
+* eSwitch: { NullSwitch , Off, On }
+* eCharge: { NullCharge , Negative, Neutral, Positive }
+* eAirwayMode: {Free, AnesthesiaMachine, BagValveMask, Inhaler, MechanicalVentilation, MechanicalVentilator, NasalCannula, NonRebreatherMask, SimpleMask }
+
+Below is part 2 of all the Enums along with all their valid states, listed in the format of "enum_name: { valid_states1, valid_states2, ... }":
+* eEvent: { Antidiuresis, Bradycardia, Bradypnea, BrainOxygenDeficit, CardiacArrest, CardiogenicShock, CardiovascularCollapse, CriticalBrainOxygenDeficit, Diuresis, Fasciculation, Fatigue, FunctionalIncontinence, Hypercapnia, Hyperglycemia, Hypernatremia, Hyperthermia, Hypoglycemia, Hyponatremia, Hypothermia, Hypoxia, HypovolemicShock, IntracranialHypertension, IntracranialHypotension, IrreversibleState, Ketoacidosis, LacticAcidosis, MassiveHemothorax, MaximumPulmonaryVentilationRate, MediumHemothorax, MetabolicAcidosis, MetabolicAlkalosis, MildDehydration, MinimalHemothorax, ModerateDehydration, ModerateHyperoxemia, ModerateHypocapnia, MyocardiumOxygenDeficit, Natriuresis, NutritionDepleted, RenalHypoperfusion, RespiratoryAcidosis, RespiratoryAlkalosis, SevereDehydration, SevereHyperoxemia, SevereHypocapnia, Stabilizing, StartOfCardiacCycle, StartOfExhale, StartOfInhale, Tachycardia, Tachypnea, AnesthesiaMachineOxygenBottleOneExhausted, AnesthesiaMachineOxygenBottleTwoExhausted, AnesthesiaMachineReliefValveActive, MechanicalVentilatorReliefValveActive, SupplementalOxygenBottleExhausted, NonRebreatherMaskOxygenBagEmpty }
+* eDecimalFormat_type: {SystemFormatting, DefaultFloat, FixedMantissa, SignificantDigits }
+
+Below is part 3 of all the Enums along with all their valid states, listed in the format of "enum_name: { valid_states1, valid_states2, ... }":
+* eDataRequest_category: { Patient, Physiology, Environment, Action, GasCompartment, LiquidCompartment, ThermalCompartment, TissueCompartment, Substance, AnesthesiaMachine, BagValveMask,  ECG, ECMO, Inhaler, MechanicalVentilator }
+* eCompartment_Type: {Electrical, Gas, Liquid, Thermal, Tissue }
+* eBreathState: { NoBreath, PatientInhale, PatientPause, PatientExhale, EquipmentInhale, EquipmentPause, EquipmentExhale, ExpiratoryHold, InspiratoryHold }
+* eDefaultType: { Model, Zero }
+* eDriverWaveform: { NullDriverWaveform, Square, AscendingRamp, DescendingRamp, ExponentialGrowth, ExponentialDecay, SinusoidalRise, SinusoidalFall, SigmoidalRise, SigmoidalFall }
+* eSurroundingType: { NullSurrounding, Air, Water }
+* eMechanicalVentilator_PressureControlMode: { AssistedControl, ContinuousMandatoryVentilation }
+* eMechanicalVentilator_VolumeControlMode: { AssistedControl, ContinuousMandatoryVentilation }
+* eSex: { Male, Female }
+* eHeartRhythm: { NormalSinus, SinusBradycardia, SinusTachycardia, SinusPulselessElectricalActivity, Asystole, CoarseVentricularFibrillation, FineVentricularFibrillation, PulselessVentricularTachycardia, StableVentricularTachycardia, UnstableVentricularTachycardia }
+* eBrainInjuryType: { Diffuse, LeftFocal, RightFocal }
+
+Below is part 4 of all the Enums along with all their valid states, listed in the format of "enum_name: { valid_states1, valid_states2, ... }":
+* eHemorrhage_Type: { External, Internal }
+* eHemorrhage_Compartment: { Aorta, Brain, Muscle, LargeIntestine, LeftArm, LeftKidney, LeftLeg, Liver, RightArm, RightKidney, RightLeg, Skin, SmallIntestine, Splanchnic, Spleen, VenaCava }
+* eIntubationType: { Off, Esophageal, LeftMainstem, RightMainstem, Tracheal, Oropharyngeal,  Nasopharyngeal }
+* eSubstance_Administration: { Intravenous, Epidural, Intraosseous, Intraarterial, Intracardiac, Intracerebral, Intracerebroventricular, Intradermal, Intramuscular, Subcutaneous }
+* eSubstance_State : { NullState, Solid, Liquid, Gas, Molecular }
+* eSubstance_IonicState: { NullIonicState, Acid, Base, Neutral, WeakBase }
+* eSubstance_BindingProtein: { NullBindingProtein, AAG, Albumin, Lipoprotein }
+* eDevice: { NullDevice, NasalCannula, SimpleMask, NonRebreatherMask }
+* eLungCompartment: { LeftLung, RightLung, LeftSuperiorLobe, LeftInferiorLobe, RightSuperiorLobe, RightMiddleLobe, RightInferiorLobe }
+* eECMO_CannulationLocation: { NullCannulationLocation, InternalJugular, RightFemoralVein, LeftFemoralVein, RightSubclavianVein, LeftSubclavianVein }
+* eAppliedRespiratoryCycle: { Expiratory, Inspiratory, Instantaneous }
+
+Below is part 5 of all the Enums along with all their valid states, listed in the format of "enum_name: { valid_states1, valid_states2, ... }":
+* eElectroCardioGram_WaveformType: { Sinus, VentricularFibrillation, VentricularTachycardia }
+* eElectroCardioGram_WaveformLead: { NullLead, Lead1, Lead2, Lead3, Lead4, Lead5, Lead6, Lead7, Lead8, Lead9, Lead10, Lead11, Lead12 }
+* ePatientAssessment_Type: { ArterialBloodGasTest, CompleteBloodCount, ComprehensiveMetabolicPanel, Urinalysis }
+* eUrinalysis_PresenceIndicator: { NullPresence, Positive, Negative }
+* eUrinalysis_ClarityIndicator: { NullClarity, Translucent, SlightlyCloudy, Cloudy, Turbid }
+* eUrinalysis_UrineColor: { NullClarity, Translucent, SlightlyCloudy, Cloudy, Turbid }
+* eUrinalysis_MicroscopicObservationType: { NullObservationAmount, Few, Moderate, Many }
+
+
+The "SEScalar" class are classes of data types used by all scalar properties/data of other objects in Pulse Physiology Engine. All of them have an attribute called "_value" that stores the actual number, while some of them have a second attribute called "_units" that stores the current unit that value is using as objects of a certain subclass of the "SEScalarUnit" class.
+Here is part 1 of all the subclasses of the "SEScalar" (all data types) with their descriptions and attributes:
+* SEScalar0To1: A unitless scalar greater or equal to 0 and less than or equal to 1. It does not have a _units attribute.
+* SEScalarNegative1To1: A unitless scalar greater or equal to -1 and less than or equal to 1. It does not have a _units attribute.
+* SEScalarUnsigned: A unitless unsigned scalar greater or equal to 0. It does not have a _units attribute.
+* SEScalarAmount: A scalar for holding amount quantities. Its _units attribute must be of class "AmountUnit".
+* SEScalarAmountPerMass: A scalar for holding amount per mass quantities. Its _units attribute must be of class "AmountPerMassUnit".
+* SEScalarAmountPerTime: A scalar for holding amount per time quantities. Its _units attribute must be of class "AmountPerTimeUnit".
+* SEScalarAmountPerVolume: A scalar for holding amount per volume quantities. Its _units attribute must be of class "AmountPerVolumeUnit".
+* SEScalarArea: A scalar for holding area quantities. Its _units attribute must be of class "AreaUnit".
+
+Here is part 2 of all the subclasses of the "SEScalar" (all data types) with their descriptions and attributes:
+* SEScalarAreaPerTimePressure: A scalar for holding area per time quantities. Its _units attribute must be of class "AreaPerTimePressureUnit".
+* SEScalarElectricCapacitance: A scalar for holding electric capacitance quantities. Its _units attribute must be of class "ElectricCapacitanceUnit".
+* SEScalarElectricCharge: A scalar for holding electric charge quantities. Its _units attribute must be of class "ElectricChargeUnit".
+* SEScalarElectricCurrent: A scalar for holding electric current quantities. Its _units attribute must be of class "ElectricCurrentUnit".
+* SEScalarElectricPotential: A scalar for holding electric potential quantities. Its _units attribute must be of class "ElectricPotentialUnit"
+* SEScalarElectricInductance: A scalar for holding electric inductance quantities. Its _units attribute must be of class "ElectricInductanceUnit".
+* SEScalarElectricResistance: A scalar for holding electric resistance quantities. Its _units attribute must be of class "ElectricResistanceUnit".
+* SEScalarEnergy: A scalar for holding energy quantities. Its _units attribute must be of class "EnergyUnit".
+* SEScalarEnergyPerAmount: A scalar for holding energy per amount quantities. Its _units attribute must be of class "EnergyPerAmountUnit".
+* SEScalarEnergyPerMass: A scalar for holding energy per mass quantities. Its _units attribute must be of class "EnergyPerMassUnit".
+
+Here is part 3 of all the subclasses of the "SEScalar" (all data types) with their descriptions and attributes:
+* SEScalarEquivalentWeightPerVolume: A scalar for holding equivalent weight(mass / substance atomic weight * valence) per volume. Its _units attribute must be of class "EquivalentWeightPerVolumeUnit".
+* SEScalarForce: A scalar for holding force quantities. Its _units attribute must be of class "ForceUnit".
+* SEScalarFrequency: A scalar for holding frequency quantities. Its _units attribute must be of class "FrequencyUnit".
+* SEScalarHeatCapacitance: A scalar for holding heat capacitance quantities. Its _units attribute must be of class "HeatCapacitanceUnit".
+* SEScalarHeatCapacitancePerAmount: A scalar for holding heat capacitance per amount quantities. Its _units attribute must be of class "HeatCapacitancePerAmountUnit".
+* SEScalarHeatCapacitancePerMass: A scalar for holding heat capacitance per mass quantities. Its _units attribute must be of class "HeatCapacitancePerMassUnit".
+* SEScalarHeatConductance: A scalar for holding heat conductance quantities. Its _units attribute must be of class "HeatConductanceUnit".
+* SEScalarHeatConductancePerArea: A scalar for holding heat conductance per area quantities. Its _units attribute must be of class "HeatConductancePerAreaUnit".
+* SEScalarHeatInductance: A scalar for holding heat inductance quantities. Its _units attribute must be of class "HeatInductanceUnit".
+
+Here is part 4 of all the subclasses of the "SEScalar" (all data types) with their descriptions and attributes:
+* SEScalarHeatResistance: A scalar for holding heat resistance quantities. Its _units attribute must be of class "HeatResistanceUnit".
+* SEScalarHeatResistanceArea: A scalar for holding heat resistance area quantities. Its _units attribute must be of class "HeatResistanceAreaUnit".
+* SEScalarInversePressure: A scalar for holding inverse pressure quantities. Its _units attribute must be of class "InversePressureUnit".
+* SEScalarInverseVolume: A scalar for holding inverse volume quantities. Its _units attribute must be of class "InverseVolumeUnit".
+* SEScalarLength: A scalar for holding length quantities. Its _units attribute must be of class "LengthUnit".
+* SEScalarLengthPerTime: A scalar for holding length per time quantities. Its _units attribute must be of class "LengthPerTimeUnit".
+* SEScalarLengthPerTimePressure: A scalar for holding length per time per pressure quantities. Its _units attribute must be of class "LengthPerTimePressureUnit".
+* SEScalarMass: A scalar for holding mass quantities. Its _units attribute must be of class "MassUnit".
+* SEScalarMassPerAmount: A scalar for holding mass per amount quantities. Its _units attribute must be of class "MassPerAmountUnit".
+* SEScalarMassPerAreaTime: A scalar for holding mass per time quantities. Its _units attribute must be of class "MassPerAreaTimeUnit".
+
+Here is part 5 of all the subclasses of the "SEScalar" (all data types) with their descriptions and attributes:
+* SEScalarMassPerMass: A scalar for holding mass per mass quantities. Its _units attribute must be of class "MassPerMassUnit".
+* SEScalarMassPerTime: A scalar for holding mass per time quantities. Its _units attribute must be of class "MassPerTimeUnit".
+* SEScalarMassPerVolume: A scalar for holding mass per volume quantities. Its _units attribute must be of class "MassPerVolumeUnit".
+* SEScalarOsmolality: A scalar for holding osmolality quantities. Its _units attribute must be of class "OsmolalityUnit".
+* SEScalarOsmolarity: A scalar for holding osmolarity quantities. Its _units attribute must be of class "OsmolarityUnit".
+* SEScalarPower: A scalar for holding power quantities. Its _units attribute must be of class "PowerUnit".
+* SEScalarPowerPerAreaTemperatureToTheFourth: A scalar for holding Radiative Heat Transfer Powers such as Stefan Boltzman quantities. Its _units attribute must be of class "PowerPerAreaTemperatureToTheFourthUnit".
+* SEScalarPressure: A scalar for holding pressure quantities. Its _units attribute must be of class "PressureUnit".
+* SEScalarPressurePerVolume: A scalar for holding pressure per volume quantities. Its _units attribute must be of class "PressurePerVolumeUnit".
+* SEScalarPressureTimePerVolumeArea: A scalar for holding pressure time area per volume quantities. Its _units attribute must be of class "PressureTimePerVolumeUnit".
+
+Here is part 6 of all the subclasses of the "SEScalar" (all data types) with their descriptions and attributes:
+* SEScalarPressureTimePerArea: A scalar for holding pressure time per area quantites. Its _units attribute must be of class "PressureTimePerAreaUnit".
+* SEScalarPressureTimePerVolume: A scalar for holding pressure time per volume quantities. Its _units attribute must be of class "PressureTimePerVolumeUnit".
+* SEScalarPressureTimeSquaredPerVolume: A scalar for holding pressure time squared per volume quantities. Its _units attribute must be of class "PressureTimeSquaredPerVolumeUnit".
+* SEScalarTime: A scalar for holding time quantities. Its _units attribute must be of class "TimeUnit".
+* SEScalarTemperature: A scalar for holding temperature quantities. Its _units attribute must be of class "TemperatureUnit".
+* SEScalarVolume: A scalar for holding volume quantities. Its _units attribute must be of class "VolumeUnit".
+* SEScalarVolumePerTime: A scalar for holding volume per time quantities. Its _units attribute must be of class "VolumePerTimeUnit".
+
+Here is part 7 of all the subclasses of the "SEScalar" (all data types) with their descriptions and attributes:
+* SEScalarVolumePerPressure: A scalar for holding volume per pressure quantities. Its _units attribute must be of class "VolumePerPressureUnit".
+* SEScalarVolumePerTimeArea: A scalar for holding volume per time per area quantities. Its _units attribute must be of class "VolumePerTimeAreaUnit".
+* SEScalarVolumePerTimeMass: A scalar for holding volume per time per mass quantities. Its _units attribute must be of class "VolumePerTimeMassUnit".
+* SEScalarVolumePerTimePressure: A scalar for holding volume per time per pressure quantities. Its _units attribute must be of class "VolumePerTimePressureUnit".
+* SEScalarVolumePerTimePressureArea: A scalar for holding volume per time per pressure per are quantities. Its _units attribute must be of class "VolumePerTimePressureAreaUnit".
+* SEPupillaryResponse: A set of scalars together describing the change in pupil's response to light. It contains the following scalar properties: ReactivityModifier: type SEScalarNegative1To1, unitless; ShapeModifier: type SEScalarNegative1To1, unitless; SizeModifier: type SEScalarNegative1To1, unitless.
+
+
+The subclasses of "SEScalarUnit" are classes representing types of units that should be used for their corresponding "SEScalar" data types. You can create an object of these units like these examples: new_unit=AmountPerTimeUnit("pmol/min"); new_unit=MassPerAmountUnit("mg/mol",).
+Here is part 1 of all the subclasses of "SEScalarUnit", along with the name of all accepted actual units of that class:
+* AmountUnit: available units are "mol", "pmol".
+* AmountPerMassUnit: available units are "ct/g", "ct/ug".
+* AmountPerTimeUnit: available units are "umol/s", "mmol/min", "pmol/min", "umol/min", "mol/day".
+* AmountPerVolumeUnit: available units are "mEq/L", "mol/L", "mol/mL", "mmol/L", "mmol/mL", "pmol/L", "ct/L", "ct/uL".
+* AreaUnit: available units are "cm^2", "m^2".
+* AreaPerTimePressureUnit: available units are "m^2/s mmHg", "cm^2/s mmHg", "m^2/min mmHg", "cm^2/min mmHg".
+* ElectricCapacitanceUnit: the only available unit is "F".
+* ElectricChargeUnit: the only available unit is "C".
+* ElectricCurrentUnit: the only available unit is "A".
+* ElectricPotentialUnit: available units are "V", "mV".
+* ElectricInductanceUnit: the only available unit is "H".
+* ElectricResistanceUnit: the only available unit is "ohm".
+* EnergyUnit: available units are "J", "mJ", "kJ", "kcal".
+* EnergyPerAmountUnit: available units are "kcal/mol", "kJ/mol".
+
+Here is part 2 of all the subclasses of "SEScalarUnit", along with the name of all accepted actual units of that class:
+* EnergyPerMassUnit: available units are "J/kg", "kJ/kg", "mJ/kg", "kcal/kg".
+* EquivalentWeightPerVolumeUnit: available units are "Eq/L", "Eq/mL", "mEq/L", "mEq/mL".
+* ForceUnit: available units are "N", "lbf", "dyn".
+* FrequencyUnit: available units are "1/min", "1/s", "Hz".
+* HeatCapacitanceUnit: available units are "J/K", "kJ/K", "kcal/K", "kcal/degC".
+* HeatCapacitancePerAmountUnit: the only available unit is "J/K mol".
+* HeatCapacitancePerMassUnit: available units are "J/K kg", "kJ/K kg", "kcal/K kg", "kcal/degC kg".
+* HeatConductanceUnit: available units are "W/K", "W/degC", "kcal/K s", "kcal/degC s".
+* HeatConductancePerAreaUnit: available units are "W/m^2 K", "W/m^2 degC", "BTU/hr ft^2 degC".
+* HeatInductanceUnit: the only available unit is "K s/W".
+* HeatResistanceUnit: available units are "K/W", "degC/W", "K s/kcal", "degC s/kcal".
+* HeatResistanceAreaUnit: available units are "rsi", "clo", "rValue", "tog".
+* InversePressureUnit: available units are "1/Pa", "1/mmHg", "1/cmH2O", "1/atm".
+* InverseVolumeUnit: available units are "1/L", "1/mL".
+* LengthUnit: available units are "m", "cm", "mm", "um", "in", "ft".
+* LengthPerTimeUnit: available units are "m/s", "cm/s", "m/min", "cm/min", "ft/s", "ft/min", "km/hr".
+* LengthPerTimePressureUnit: available units are "m/s mmHg", "cm/s mmHg", "m/min mmHg", "cm/min mmHg".
+
+Here is part 3 of all the subclasses of "SEScalarUnit", along with the name of all accepted actual units of that class:
+* MassUnit: available units are "g", "ug", "mg", "kg", "lb".
+* MassPerAmountUnit: available units are "g/ct", "g/mol", "g/mmol", "g/umol", "mg/mol", "mg/mmol", "kg/mol", "ug/mmol", "ug/mol", "ug/ct", "pg/ct".
+* MassPerAreaTimeUnit: the only available unit is "g/cm^2 s".
+* MassPerMassUnit: available units are "ug/kg", "mg/g".
+* MassPerTimeUnit: available units are "g/s", "g/min", "g/day", "mg/s", "mg/min", "ug/s", "kg/s", "ug/min".
+* MassPerVolumeUnit: available units are "g/dL", "g/cm^3", "g/m^3", "ug/mL", "mg/m^3", "kg/m^3", "ug/L", "g/L", "g/mL", "mg/mL", "mg/L", "mg/dL", "kg/mL", "kg/L".
+* OsmolalityUnit: available units are "Osm/kg", "mOsm/kg".
+* OsmolarityUnit: available units are "Osm/L", "mOsm/L".
+* PowerUnit: available units are "W", "kcal/s", "kcal/hr", "kcal/day", "J/s", "BTU/hr".
+* PowerPerAreaTemperatureToTheFourthUnit: the only available unit is "W/ m^2 K^4".
+* PressureUnit: available units are "Pa", "mmHg", "cmH2O", "psi", "atm".
+* PressurePerVolumeUnit: available units are "mmHg/mL", "cmH2O/mL", "cmH2O/L".
+* PressureTimePerVolumeUnit: available units are "cmH2O s/L", "cmH2O s/mL", "mmHg s/mL", "mmHg min/mL", "mmHg min/L", "Pa s/m^3".
+* PressureTimePerAreaUnit: available units are "mmHg/mL m^2", "cmH2O/mL m^2".
+
+Here is part 4 of all the subclasses of "SEScalarUnit", along with the name of all accepted actual units of that class:
+* PressureTimePerVolumeAreaUnit: available units are "mmHg min/mL m^2", "mmHg s/mL m^2", "dyn s/cm^5 m^2".
+* PressureTimeSquaredPerVolumeUnit: available units are "mmHg s^2/mL", "mmHg s^2/L", "cmH2O s^2/mL", "cmH2O s^2/L", "Pa s^2/m^3".
+* TemperatureUnit: available units are "degF", "degC", "K", "degR".
+* TimeUnit: available units are "s", "min", "hr", "day", "yr".
+* VolumeUnit: available units are "L", "mL", "dL", "uL", "m^3".
+* VolumePerPressureUnit: available units are "L/Pa", "L/cmH2O", "mL/cmH2O", "m^3/Pa", "mL/mmHg".
+* VolumePerTimeUnit: available units are "L/s", "L/day", "mL/s", "mL/day", "L/min", "m^3/s", "mL/min", "mL/hr".
+* VolumePerTimeAreaUnit: available units are "mL/min m^2", "mL/s m^2", "L/min m^2".
+* VolumePerTimeMassUnit: available units are "L/s g", "mL/s g", "mL/min kg", "mL/s kg", "uL/min kg".
+* VolumePerTimePressureUnit: available units are "L/s mmHg", "mL/s mmHg", "L/min mmHg", "mL/min mmHg".
+* VolumePerTimePressureAreaUnit: available units are "mL/min mmHg m^2", "mL/s mmHg m^2".
+

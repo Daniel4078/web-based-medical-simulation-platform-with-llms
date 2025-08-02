@@ -1,0 +1,6 @@
+Here are all the compounds (mixtures of various substances each with their own predefined concentrations) that Pulse Physiology Engine supports simulating compounds: 
+* Blood: Normal human blood, having average compositions, do not need to consider the limitations like blood type when using.
+* Packed RCB: A blood product prepared by removing plasma from whole blood, leaving behind a concentrated volume of red blood cell, do not need to consider the limitations like blood type when using.
+* Saline: a solution of salt (sodium chloride) and pure water, can use as a carrier for other medications.
+* Sweat: common human sweat, this compound often used to model how human body lose certain substances naturally over time by sweating.
+You can introduce these compounds into the virtual patient by creating "SESubstanceCompoundInfusion" objects. 
