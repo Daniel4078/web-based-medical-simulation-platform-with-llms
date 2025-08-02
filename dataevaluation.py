@@ -1,41 +1,39 @@
 import pandas as pd
 import re
-mode = 2
+mode = 0
 sp = False
 extra = False
 target = "LLMvsPE(PE)"
+path = "LLMvsPE(LLM)"
+# if mode == 0:
+#     target += "_penumonia"
+# elif mode == 1:
+#     target += "_sepsis"
 if mode == 0:
-    target += "_penumonia"
-elif mode == 1:
-    target += "_sepsis"
-elif mode == 2:
     target += "_haemorrhage"
-elif mode == 3:
+    path += "_haemorrhage"
+elif mode == 1:
     target += "_arrhythmia"
-elif mode == 4:
+    path += "_arrhythmia"
+elif mode == 2:
     target += "_tension_pneumothorax"
+    path += "_tension_pneumothorax"
 if extra:
     target += "_int"
+    path += "_que"
 if sp:
-    target += "_dob"
+    target += "_que"
+    path += "_que"
 target += ".csv"
-
+path += ".xlsx"
 PE = pd.read_csv(target) # [Time(s),SkinTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg), events]
-
-if extra:
-    id = mode+3
-else:
-    id = mode
-if sp:
-    LLM = pd.read_excel("LLMvsPE(LLM)_dob.xlsx", dtype=str)
-else:
-    LLM = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
+LLM = pd.read_excel(path, dtype=str)
 
 combined = []
 titles = ["index","SkinTemperature(degC) PE", "SkinTemperature(degC) LLM","RespirationRate(1/min) PE", "RespirationRate(1/min) LLM","HeartRate(1/min) PE","HeartRate(1/min) LLM","OxygenSaturation PE", "OxygenSaturation LLM","MeanArterialPressure(mmHg) PE", "MeanArterialPressure(mmHg) LLM","extra notes"]
 
 def getstatedetail(reply):
-    s = re.search(r'<state>\n +<index>(\d+)<\/index>\n +<time_elapsed_since_first_state unit="Minute">([\d.]+)<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="integers from 0 to 10" notice= "0 if unconscious">([\d.]+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>', reply)
+    s = re.search(r'<state>\n +<time_elapsed_since_simulation_starts unit="Minute">([\d.]+)<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="integers from 0 to 10"(?: notice= "0 if unconscious")?>([\d.]+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>', reply)
     return s.groups() if s is not None else "state is not in correct format!"# tuple of (index, time, age, gender, ethnicity, diagnosis, symptoms, signs, treatments, tests, body_temperature,respiratory_rate,heart_rate,pain_score,level_of_alertness,blood_oxygen_saturation,mean_arterial_pressure )
 
 for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes intervals
@@ -50,8 +48,6 @@ for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes
         combined.append(temp)
         continue
     notice = ""
-    if int(details[0]) != index+1:
-        notice += "LLM got the state index wrong;"
     if mode == 3 or mode == 4:
         if float(details[1]) != index:
             notice += "LLM got the time elapsed wrong;"
@@ -97,6 +93,6 @@ if extra:
     result_path += "_int"
 
 if sp:
-    result_path += "_dob"
+    result_path += "_que"
 result_path += ".xlsx"
 results.to_excel(result_path, index=False, index_label=False)

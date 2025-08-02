@@ -1,0 +1,12 @@
+Time(s),SkinTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg),Events
+29.99999999999945,37.052268577335724,0.0,0.0,0.9378913353947247,21.43185014243634,
+60.00000000000378,37.06241521540659,0.0,0.0,0.9081947695773773,19.430417758289078,Bradypnea; BrainOxygenDeficit; CardiacArrest; CardiogenicShock; CardiovascularCollapse; CriticalBrainOxygenDeficit; MyocardiumOxygenDeficit; 
+89.99999999999923,37.07265952231495,0.0,0.0,0.8748180417031339,18.595671394895206,Bradypnea; BrainOxygenDeficit; CardiacArrest; CardiogenicShock; CardiovascularCollapse; CriticalBrainOxygenDeficit; MyocardiumOxygenDeficit; 
+119.99999999999326,37.0829483915482,0.0,0.0,0.8359417158163501,18.23625685091052,Bradypnea; BrainOxygenDeficit; CardiacArrest; CardiogenicShock; CardiovascularCollapse; CriticalBrainOxygenDeficit; MyocardiumOxygenDeficit; 
+150.00000000000293,37.09325783164593,0.0,0.0,0.8041301276713222,18.081607584252822,Bradypnea; BrainOxygenDeficit; CardiacArrest; CardiogenicShock; CardiovascularCollapse; CriticalBrainOxygenDeficit; MyocardiumOxygenDeficit; 
+180.00000000001828,37.10357683200448,0.0,0.0,0.7826061945193544,18.017200210442837,Bradypnea; BrainOxygenDeficit; CardiacArrest; CardiogenicShock; CardiovascularCollapse; CriticalBrainOxygenDeficit; MyocardiumOxygenDeficit; 
+180.00000000001828,37.10357683200448,0.0,0.0,0.7826061945193544,18.017200210442837,Bradypnea; BrainOxygenDeficit; CardiacArrest; CardiogenicShock; CardiovascularCollapse; CriticalBrainOxygenDeficit; MyocardiumOxygenDeficit; 
+210.00000000003362,37.11390025800887,0.0,0.0,0.7709269424181437,17.993351465852896,Bradypnea; BrainOxygenDeficit; CardiacArrest; CardiogenicShock; CardiovascularCollapse; CriticalBrainOxygenDeficit; MyocardiumOxygenDeficit; 
+240.00000000004897,37.12422566041232,0.0,0.0,0.7662824164856629,17.988116013169364,Bradypnea; BrainOxygenDeficit; CardiacArrest; CardiogenicShock; CardiovascularCollapse; CriticalBrainOxygenDeficit; MyocardiumOxygenDeficit; 
+240.00000000004897,37.12422566041232,0.0,0.0,0.7662824164856629,17.988116013169364,Bradypnea; BrainOxygenDeficit; CardiacArrest; CardiogenicShock; CardiovascularCollapse; CriticalBrainOxygenDeficit; MyocardiumOxygenDeficit; 
+270.0000000000444,37.13455184241536,0.0,0.0,0.7634906529990411,17.991616502566465,Bradypnea; BrainOxygenDeficit; CardiacArrest; CardiogenicShock; CardiovascularCollapse; CriticalBrainOxygenDeficit; MyocardiumOxygenDeficit; 

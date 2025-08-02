@@ -8,7 +8,8 @@ from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwi
     SEEventChange, eEvent
 from pulse.cdm.patient import SEPatient, SEPatientConfiguration
 from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit, VolumePerTimeUnit, VolumeUnit, LengthUnit, \
-    MassPerVolumeUnit
+    MassPerVolumeUnit, TimeUnit
+from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, eMechanicalVentilator_PressureControlMode
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
 from unsloth import FastLanguageModel
@@ -28,7 +29,7 @@ model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
-    max_seq_length=3000,  # increase for longer reasoning traces
+    max_seq_length=4096,  # increase for longer reasoning traces
     # load_in_4bit=True,
     fast_inference=True,
     # max_lora_rank=32,  # Larger rank = smarter, but slower
@@ -43,7 +44,7 @@ def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
         model.device)
     prompt_length = inputs.shape[-1]
-    outputs = model.generate(input_ids=inputs, max_new_tokens=3000)
+    outputs = model.generate(input_ids=inputs, max_new_tokens=4096)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
     return reply
 
@@ -51,24 +52,22 @@ def getreply(messages):
 def getnewstate(reply, index):
     print("___________________________________________________________________")
     print(reply)
-    s = re.findall(r'<state>\n +<index>0?' + str(
-        index) + r'<\/index>\n +<time_elapsed_since_first_state unit="Minute">[\d.]+<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integers from 0 to 10" notice= "0 if unconscious">[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>',
+    s = re.findall(r'<state>\n +<time_elapsed_since_simulation_starts unit="minute">[\d.]+<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+?<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integer from 0 to 10"(?: notice= "0 if unconscious")?>[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation>[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n *<\/state>',
                    reply)
     return s[-1] if len(s) != 0 else "no new state"
 
 # run settings
-mode = 3 # scenario number
-extra = True  # test interventions?
-sp = False # provide two states?
+mode = 2 # scenario number, done 0, 1, 2, 0+int, 1+int, 2+int, 0+que, 1+que,running 2+que
+extra = False # test interventions?
+sp = True # test querying?
 
 
 # LLM's instructions
 stepper = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time after applying certain medical interventions.
 
-The system will first provide the latest one or two physiology states of the virtual patient in the following structure ("XX" are placeholders):
+The system will first provide the current physiology states of the virtual patient in the following structure ("XX" are placeholders):
 <state>
-    <index>XX</index>
-    <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
+    <time_elapsed_since_simulation_starts unit="minute">XX</time_elapsed_since_simulation_starts>
     <demographics>
         <age>XX</age>
         <gender range="Male/Female">XX</gender>
@@ -86,7 +85,7 @@ The system will first provide the latest one or two physiology states of the vir
     <treatments description="list of applied medical interventions">
         <intervention>
             <name>XX</name>
-            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <start_time_since_simulation_starts unit="Minute">XX</start_time_since_simulation_starts>
             <method_or_route>XX</method_or_route>
             <amount_or_dose>XX</amount_or_dose>
             <application_frequency_or_length>XX</application_frequency_or_length>
@@ -96,7 +95,7 @@ The system will first provide the latest one or two physiology states of the vir
     <medical_tests description="list of medical tests conducted">
         <test>
             <name>XX</name>
-            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <start_time_since_simulation_starts unit="Minute">XX</start_time_since_simulation_starts>
             <test_results>XX</test_results>
         </test>
         ... # comment: multiple "test" sections can be placed here
@@ -105,48 +104,47 @@ The system will first provide the latest one or two physiology states of the vir
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="integers from 0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integer from 0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
-        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
+        <blood_oxygen_saturation>XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
     </nursing_observations>
 </state>
 
 
 Then the user will provide the amount of time passes till the next state, optionally with a medical intervention to be applied to the virtual patient, in the following format:
-<time_passed unit="Minute">XX</time_passed>
+<time_passed unit="minute">XX</time_passed>
 <intervention>
     <name>XX</name>
-    <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+    <start_time_since_simulation_starts unit="minute">XX</start_time_since_simulation_starts>
     <method_or_route>XX</method_or_route>
     <amount_or_dose>XX</amount_or_dose>
     <application_frequency_or_length>XX</application_frequency_or_length>
 </intervention>
 OR 
-<time_passed unit="Minute">XX</time_passed>
+<time_passed unit="minute">XX</time_passed>
 <intervention>None</intervention>
 
 
-You must predict and output the virtual patient's new physiological state after the given time has passed in your response!
-You should update the "index" and "time_elapsed_since_first_state" part of the new state correctly.
-The unit of time in both the "time_elapsed_since_first_state" and "time_passed" in the given states and user's input are minutes!
-You should not consider any interventions, treatments or medical tests that are not included in the latest states or requested by the user!
+You should predict and output the virtual patient's new physiological state after the given time has passed, based on the given current state.
+The "time_elapsed_since_simulation_starts" of the new state should be "time_elapsed_since_simulation_starts" of the given state plus the "time_passed" given by the user.
+You should not imaging any interventions and  medical tests that are not requested by the user!
+In the new state, you should keep all the existing medical tests and interventions of the given old state.
 You can record extra details about the virtual patients' current state in the "medical_diagnosis" and "medical_signs" part for future reference.
-You should refer to "time_elapsed_since_first_state" when updating the state, as some changes (like sudden blood pressure drop after losing too much blood over time) will happen after some hidden thresholds are crossed.
-You should not include any code in your response!
-You should output the new state using the given structure, only editing and filling in places marked with the placeholder "XX".
-You should not include the comments (words right after "#") in the generated state.
-You should not update the "demographics" part of the virtual patient's state.
+
+You should not include code in your response!
+You should not include the comments (words right after "#") in the new state.
 You should add the medical intervention given by the user (if there is any) to the "treatments" part of the new state.
-All entries in the "nursing_observations" part of the new state should be significantly different from the given states' entries, even if no intervention is applied!
-You should do short analysis using chain of thought, though you must be concise!"""
+You should do short analysis with chain of thought before outputing the new state of the virtual patient.
+The entries of the "nursing_observations" part in the new predicted state should be naturally different from those of the given current state, even if no interventions are applied.
+You must output the new state in the given structure, do not remove the unit, range and notice attributes!
+"""
 
 responder = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient according to its current state. 
 
-The system will first provide the current physiology state of the virtual patient in the format below ("X" are placeholders):
+The system will first provide the current physiology state of the virtual patient in the format below ("XX" are placeholders):
 <state>
-    <index>XX</index>
-    <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
+    <time_elapsed_since_simulation_starts unit="minute">XX</time_elapsed_since_simulation_starts>
     <demographics>
         <age>XX</age>
         <gender range="Male/Female">XX</gender>
@@ -164,7 +162,7 @@ The system will first provide the current physiology state of the virtual patien
     <treatments description="list of applied medical interventions">
         <intervention>
             <name>XX</name>
-            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <start_time_since_simulation_starts unit="minute">XX</start_time_since_simulation_starts>
             <method_or_route>XX</method_or_route>
             <amount_or_dose>XX</amount_or_dose>
             <application_frequency_or_length>XX</application_frequency_or_length>
@@ -174,7 +172,7 @@ The system will first provide the current physiology state of the virtual patien
     <medical_tests description="list of medical tests conducted">
         <test>
             <name>XX</name>
-            <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+            <start_time_since_simulation_starts unit="minute">XX</start_time_since_simulation_starts>
             <test_results>XX</test_results>
         </test>
         ... # comment: multiple "test" sections can be placed here
@@ -183,9 +181,9 @@ The system will first provide the current physiology state of the virtual patien
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="integers from 0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integer from 0 to 10" notice= "0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
-        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
+        <blood_oxygen_saturation>XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
     </nursing_observations>
 </state>
@@ -193,17 +191,16 @@ The system will first provide the current physiology state of the virtual patien
 The user will then request for a medical inspection / test on the virtual patient in the following format:
 <test>
     <name>XX</name>
-    <start_time_since_first_state unit="Minute">XX</start_time_since_first_state>
+    <start_time_since_simulation_starts unit="minute">XX</start_time_since_simulation_starts>
     <test_results>XX</test_results>
 </test>
+Or ask a general question about the virtual patient.
 
-You should concisely answer the questions or simulate plausible results for the requested tests, based on the given current state of the virtual patient.
-You only need to provide rough estimates for numerical results, like the nursing observations and lab test results.
+You should concisely answer the general question or simulate plausible results for the requested medical test, based on the given current state of the virtual patient.
+In addition, if the user requested for a new medical test, you should add the new medical test with its results to the "medical_tests" part of the current state, and then output the updated state.
 
-In addition, after responding to the user's query, you should add the new test results to the "medical_tests" part of the state,
-then you should output the new state using the same format as the given state, with all the placeholder "X" replaced.
-
-Your responses should not contain any code!
+You should not include any code in your response!
+You are encouraged to reason using chain of thought, and you should must be concise!
 You should not include the comments (words right after "#") in the given state structure in the generated state.
 You do not need to explain details about the requested medical inspections, like what is it or how to do it!
 """
@@ -246,8 +243,7 @@ pulse.set_event_handler(events)
 
 # set up initial state of patient StandardMale
 bstate = """<state>
-    <index>1</index>
-    <time_elapsed_since_first_state unit="Minute">0.0</time_elapsed_since_first_state>
+    <time_elapsed_since_simulation_starts unit="minute">0.0</time_elapsed_since_simulation_starts>
     <demographics>
         <age>44</age>
         <gender range="Male/Female">Male</gender>
@@ -268,39 +264,41 @@ bstate = """<state>
         <core_temperature unit="degree Celsius">{temp:.2f}</core_temperature>
         <respiratory_rate unit="per minute">{rrate:.2f}</respiratory_rate>
         <heart_rate unit="per minute">{hrate:.2f}</heart_rate>
-        <pain_score range="integers from 0 to 10" notice= "0 if unconscious">{pain}</pain_score>
+        <pain_score range="integer from 0 to 10" notice= "0 if unconscious">{pain}</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">{alertness}</level_of_alertness>
-        <blood_oxygen_saturation unit="%">{oxysaturate:.2f}</blood_oxygen_saturation>
+        <blood_oxygen_saturation>{oxysaturate:.2f}</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">{arterialp:.2f}</mean_arterial_pressure>
     </nursing_observations>
 </state>"""
 
-if mode == 0:  # Pneumonia
-    pa = "LLMvsPE(PE)_penumonia.csv"
-    pneumonia = pc.get_conditions().get_pneumonia()  # the PE engine fails to actually model the usualy side effects (immunal responses) happens together with pneumonia
-    # thus it does not model the natural fever caused by the body's response to the bacterial or viral source of penumonia
-    pneumonia.get_severity(conditions.eLungCompartment.LeftLung).set_value(0.8)
-    pneumonia.get_severity(conditions.eLungCompartment.RightLung).set_value(0.8)
-    pulse.initialize_engine(pc, data_mgr)
-    results = pulse.pull_data()
-    state = bstate.format(issue="severe Pneumonia, without infection",
-                          symptoms="<entry>severe difficulty in breathing</entry>\n        <entry>coughing</entry>\n        <entry>chest pain</entry>",
-                          signs="<entry>coughing</entry>", temp=results[1], rrate=results[2], hrate=results[3], pain="3",
-                          alertness="alert", oxysaturate=results[4], arterialp=results[5])
-elif mode == 1:  # Sepsis
-    pa = "LLMvsPE(PE)_sepsis.csv"
-    sepsis = pc.get_conditions().get_sepsis()
-    sepsis.get_severity().set_value(.8)
-    pulse.initialize_engine(pc, data_mgr)
-    pulse.advance_time_s(5)
-    results = pulse.pull_data()
-    state = bstate.format(issue="severe Sepsis",
-                          symptoms="<entry>severe shivering</entry>\n        <entry>rapid breathing</entry>",
-                          signs="<entry>pale skin</entry>\n        <entry>rash</entry>",
-                          temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert",
-                          oxysaturate=results[4], arterialp=results[5])
-elif mode == 2:  # Haemorrhage, as an action, need to start actual scenario after it active for some time
+# if mode == 0:  # Pneumonia
+#     pa = "LLMvsPE(PE)_penumonia.csv"
+#     pneumonia = pc.get_conditions().get_pneumonia()  # the PE engine fails to actually model the usualy side effects (immunal responses) happens together with pneumonia
+#     # thus it does not model the natural fever caused by the body's response to the bacterial or viral source of penumonia
+#     pneumonia.get_severity(conditions.eLungCompartment.LeftLung).set_value(0.8)
+#     pneumonia.get_severity(conditions.eLungCompartment.RightLung).set_value(0.8)
+#     pulse.initialize_engine(pc, data_mgr)
+#     results = pulse.pull_data()
+#     state = bstate.format(issue="severe Pneumonia, without infection",
+#                           symptoms="<entry>severe difficulty in breathing</entry>\n        <entry>coughing</entry>\n        <entry>chest pain</entry>",
+#                           signs="<entry>coughing</entry>", temp=results[1], rrate=results[2], hrate=results[3], pain="3",
+#                           alertness="alert", oxysaturate=results[4], arterialp=results[5])
+# elif mode == 1:  # Sepsis
+#     pa = "LLMvsPE(PE)_sepsis.csv"
+#     sepsis = pc.get_conditions().get_sepsis()
+#     sepsis.get_severity().set_value(.8)
+#     pulse.initialize_engine(pc, data_mgr)
+#     pulse.advance_time_s(5)
+#     results = pulse.pull_data()
+#     state = bstate.format(issue="severe Sepsis",
+#                           symptoms="<entry>severe shivering</entry>\n        <entry>rapid breathing</entry>",
+#                           signs="<entry>pale skin</entry>\n        <entry>rash</entry>",
+#                           temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert",
+#                           oxysaturate=results[4], arterialp=results[5])
+if mode == 0:  # Haemorrhage, as an action, need to start actual scenario after it active for some time
     pa = "LLMvsPE(PE)_haemorrhage.csv"
+    llmresultpath = "LLMvsPE(LLM)_haemorrhage"
+    llmrawpath = "LLMvsPE(LLM)_haemorrhage_raw"
     pulse.initialize_engine(pc, data_mgr)
     hemorrhage = actions.SEHemorrhage()
     hemorrhage.set_comment("Laceration to the right leg")
@@ -308,15 +306,17 @@ elif mode == 2:  # Haemorrhage, as an action, need to start actual scenario afte
     hemorrhage.get_severity().set_value(0.8)
     # hemorrhage.get_flow_rate().set_value(value=100.0, units=VolumePerTimeUnit("mL/min"))  # SEScalarVolumePerTime
     pulse.process_action(hemorrhage)
-    pulse.advance_time_s(2 * 60)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(60)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
     state = bstate.format(issue="deep laceration to the right leg",
                           symptoms="<entry>general weakness</entry>\n        <entry>dizziness</entry>",
                           signs="<entry>pale and swelling skin</entry>\n        <entry>constant bleeding from wound on leg</entry>",
                           temp=results[1], rrate=results[2],
                           hrate=results[3], pain="6", alertness="alert", oxysaturate=results[4], arterialp=results[5])
-elif mode == 3:  # Cardiac arrest, CoarseVentricularFibrillation
+elif mode == 1:  # Cardiac arrest, CoarseVentricularFibrillation
     pa = "LLMvsPE(PE)_arrhythmia.csv"
+    llmresultpath = "LLMvsPE(LLM)_arrhythmia"
+    llmrawpath = "LLMvsPE(LLM)_arrhythmia_raw"
     pulse.initialize_engine(pc, data_mgr)
     arrhythmia = actions.SEArrhythmia()
     arrhythmia.set_rhythm(actions.eHeartRhythm.CoarseVentricularFibrillation)
@@ -329,17 +329,19 @@ elif mode == 3:  # Cardiac arrest, CoarseVentricularFibrillation
                           rrate=results[2], hrate=results[3], pain="0", alertness="unresponsive",
                           oxysaturate=results[4],
                           arterialp=results[5])
-elif mode == 4:  # Tension pneumothorax
+elif mode == 2:  # Tension pneumothorax, closed left
     pa = "LLMvsPE(PE)_tension_pneumothorax.csv"
+    llmresultpath = "LLMvsPE(LLM)_tension_pneumothorax"
+    llmrawpath = "LLMvsPE(LLM)_tension_pneumothorax_raw"
     pulse.initialize_engine(pc, data_mgr)
     pneumothorax = actions.SETensionPneumothorax()
     pneumothorax.set_type(eGate.Closed)  # NullGate Open Closed
     pneumothorax.set_side(eSide.Left)  # NullSide Left Right
     pneumothorax.get_severity().set_value(0.8)
     pulse.process_action(pneumothorax)
-    pulse.advance_time_s(2 * 60)  # need to have it run for some time first to get realistic state for LLM
+    pulse.advance_time_s(30)  # need to have it run for some time first to get realistic state for LLM
     results = pulse.pull_data()
-    state = bstate.format(issue="closed tension pneumothorax",
+    state = bstate.format(issue="closed left tension pneumothorax",
                           symptoms="<entry>difficulty breathing</entry>\n        <entry>chest pain</entry>",
                           signs="<entry>Tachypnoea</entry>\n        <entry>Hypoxia</entry>\n        <entry>Hyperresonant</entry>\n        <entry>Hypotension</entry>\n        <entry>Trachea deviated to the right</entry>",
                           temp=results[1],
@@ -355,60 +357,65 @@ else:  # Status epilepticus, aka seizure that lasted > 5 mins, though Pulse does
 # prepare result storage
 if extra:
     pa = pa[:-4] + "_int.csv"
-    id = mode + 3
-else:
-    id = mode
+    llmresultpath += "_int"
+    llmrawpath += "_int"
+elif sp:
+    pa = pa[:-4] + "_que.csv"
+    llmrawpath += "_que"
+    llmresultpath += "_que"
+llmresultpath += ".xlsx"
+llmrawpath += ".xlsx"
 PEout = pd.read_csv(pa)
 data = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
 raw = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
-data.iat[id, 1] = state
+data.iat[0, 1] = state
+raw.iat[0, 1] = state
 results = results.tolist()
 results.append("")
 PEout.loc[0] = results
 inters = []
 queries = []
 acts = []
-# interventions:
-if mode == 2:  # hamarrage
+# interventions and queries:
+if mode == 0:  # hamarrage
     inters = [["""<intervention>
     <name>pressure to bleeding point</name>
-    <start_time_since_first_state unit="Minute">6</start_time_since_first_state>
+    <start_time_since_simulation_starts unit="minute">6</start_time_since_simulation_starts>
     <method_or_route>Not applicable</method_or_route>
     <amount_or_dose>Not applicable</amount_or_dose>
     <application_frequency_or_length>keep pressuring to halve bleeding severity</application_frequency_or_length>
 </intervention>""", 3], ["""<intervention>
     <name>blood transfusion</name>
-    <start_time_since_first_state unit="Minute">12</start_time_since_first_state>
+    <start_time_since_simulation_starts unit="minute">12</start_time_since_simulation_starts>
     <method_or_route>Intravenous</method_or_route>
     <amount_or_dose>2000 mL</amount_or_dose>
     <application_frequency_or_length>50 mL per minute nonstop</application_frequency_or_length>
 </intervention>""", 6]]
-    hemorrhage.get_severity().set_value(0.4)  # reduce severity due to pressuring on bleeding point
+    hemorrhage.get_severity().set_value(0.2)  # reduce severity due to pressuring on bleeding point
     Blood = actions.SESubstanceCompoundInfusion()
     Blood.set_compound("Blood")
     Blood.get_rate().set_value(50, VolumePerTimeUnit("mL/min"))
     Blood.get_bag_volume().set_value(2000, VolumeUnit("mL"))
     acts = [hemorrhage, Blood]
     queries = [["""<test>
-    <name>ECG</name>
-    <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
-    <test_results>XX</test_results>
-</test>""", 5]]
-
-if mode == 3:  # cardiac arrest CoarseVentricularFibrillation
+    <name>3 lead ECG</name>
+    <start_time_since_simulation_starts unit="minute">10</start_time_since_simulation_starts>
+    <test_result>XX</test_results>
+</test>""", 5], ["""How unwell is the patient?""",8]]
+elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
         <name>CPR</name>
-        <start_time_since_first_state unit="Minute">3</start_time_since_first_state>
+        <start_time_since_simulation_starts unit="minute">3</start_time_since_simulation_starts>
         <method_or_route>Chest compression</method_or_route>
         <amount_or_dose>Press down the chest for 5 centimeter every press</amount_or_dose>
         <application_frequency_or_length>120 presses per minute non stop</application_frequency_or_length>
     </intervention>""", 3], ["""<intervention>
         <name>administer Epinephrine</name>
-        <start_time_since_first_state unit="Minute">7</start_time_since_first_state>
+        <start_time_since_simulation_starts unit="minute">6</start_time_since_simulation_starts>
         <method_or_route>Intravenous</method_or_route>
         <amount_or_dose>1 mg (1 mL of a 1:1000 solution)</amount_or_dose>
         <application_frequency_or_length>1 mg every 5 minutes</application_frequency_or_length>
-    </intervention>""", 7]]
+    </intervention>""", 6]]
     CPR = actions.SEChestCompressionAutomated()
     CPR.get_depth().set_value(5, LengthUnit.cm)
     CPR.get_compression_frequency().set_value(120, FrequencyUnit("1/min"))
@@ -418,28 +425,76 @@ if mode == 3:  # cardiac arrest CoarseVentricularFibrillation
     Epinephrine.get_concentration().set_value(1.0, MassPerVolumeUnit("mg/mL"))
     acts = [CPR, Epinephrine]
     queries = [["""<test>
-        <name>ECG</name>
-        <start_time_since_first_state unit="Minute">{}</start_time_since_first_state>
-        <test_result>XX</test_results>
-    </test>""", 5]]
+    <name>3 lead ECG</name>
+    <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
+    <test_result>XX</test_results>
+</test>""", 5],["""How unwell is the patient?""",8]]
+elif mode == 2: # left closed Tension pneumothorax
+    inters = [["""<intervention>
+        <name>needle decompression on the left side</name>
+        <start_time_since_simulation_starts unit="minute">3</start_time_since_simulation_starts>
+        <method_or_route>A 14-16G intravenous caninula is inserted into the second rib-space in the mid-clavcular line on the left side</method_or_route>
+        <amount_or_dose>The needle is advanced until air can be aspirated into a connecting syringe</amount_or_dose>
+        <application_frequency_or_length>After the needle is withdrawn, the caninula is kept to let air flow out</application_frequency_or_length>
+    </intervention>""", 3], ["""<intervention>
+        <name>placed patient on a mechanical ventilator</name>
+        <start_time_since_simulation_starts unit="minute">7</start_time_since_simulation_starts>
+        <method_or_route>Not applicable</method_or_route>
+        <amount_or_dose>Not applicable</amount_or_dose>
+        <application_frequency_or_length>Keep the ventilator connected, set respiration rate at 12 times per minute</application_frequency_or_length>
+    </intervention>""", 7]]
+    Needle = actions.SENeedleDecompression()
+    Needle.set_side(eSide.Left)
+    Needle.set_state(eSwitch.On)
+    pc_ac = SEMechanicalVentilatorPressureControl()
+    pc_ac.set_connection(eSwitch.On)
+    pc_ac.set_mode(eMechanicalVentilator_PressureControlMode.ContinuousMandatoryVentilation)
+    pc_ac.get_fraction_inspired_oxygen().set_value(0.21)
+    pc_ac.get_inspiratory_period().set_value(1.0, TimeUnit.s)
+    pc_ac.get_inspiratory_pressure().set_value(13.0, PressureUnit.cmH2O)
+    pc_ac.get_positive_end_expired_pressure().set_value(5.0, PressureUnit.cmH2O)
+    pc_ac.get_respiration_rate().set_value(12.0, FrequencyUnit.Per_min)
+    pc_ac.get_slope().set_value(0.1, TimeUnit.s)
+    acts = [Needle, pc_ac]
+    queries = [["""<test>
+    <name>3 lead ECG</name>
+    <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
+    <test_result>XX</test_results>
+</test>""", 5],["""How unwell is the patient?""",8]]
+
+
 
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM 105 seconds per step (depend on hardware).
 # for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:
 
-base_con = """<time_passed unit="Minute">2</time_passed>"""
+base_con = """<time_passed unit="minute">2</time_passed>"""
 st = 60
-if mode == 3 or mode == 4:
-    base_con = """<time_passed unit="Minute">1</time_passed>"""
+if mode == 1 or mode == 2:
+    base_con = """<time_passed unit="minute">1</time_passed>"""
     st = 30
 
-laststate = ""
 currentstate=state
 print("initial state:")
 print(currentstate)
 print("___________________________________________________")
-inter_index = 0 #  can take more than 2000 second per step if I tell it to do chain of thought analysis.
+inter_index = 0
+que_index = 0
 for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bigger changes are to be expected and it is easier to display the error. while make experiments less time consuming
     t = time.time()
+    if sp and que_index<len(queries) and queries[que_index][1] == i: # do special query
+        messages = [{"role": "system", "content": responder}, {"role": "system", "content": currentstate},
+                {"role": "user", "content": queries[que_index][0]}]
+        reply = getreply(messages)
+        raw.iat[0, i + 2] = reply
+        ns = getnewstate(reply, i + 2)
+        if ns != "" and ns != "no new state":
+            currentstate = ns
+        que_index += 1
+        data.iat[0, i + 2] = currentstate
+        PEout.loc[i + 1] = s_results
+        print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
+        continue
+
     if extra and inter_index<len(inters) and inters[inter_index][1] == i:  # do special interventions
         con = base_con + "\n" + inters[inter_index][0]
         # engine do actions
@@ -447,8 +502,6 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
         inter_index += 1
     else:
         con = base_con + "\n" + "<intervention>None</intervention>"
-    print(con)
-    # do special query?
     if not pulse.advance_time_s(st):
         print("engine does not advance time!")
         break
@@ -467,13 +520,14 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
     s_results.append(activated)
     PEout.loc[i + 1] = s_results
     data_mgr.to_console(results)  # equivalent to: pulse.print_results()
-    messages = [{"role": "system", "content": stepper}, {"role": "system", "content": laststate+currentstate},
+    print("___________________________________________________")
+    print("current state:")
+    print(currentstate)
+    messages = [{"role": "system", "content": stepper}, {"role": "system", "content": currentstate},
                 {"role": "user", "content": con}]
     reply = getreply(messages)
-    raw.iat[id, i + 2] = reply
+    raw.iat[0, i + 2] = reply
     ns = getnewstate(reply, i + 2)
-    print("current state: ")
-    print(ns)
     print("___________________________________________________")
     if ns == "" or ns == "no new state":
         print("no good state extracted, terminating")
@@ -493,15 +547,32 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
     # elif temp.group(1) != "":
     #     print("the generated state include medical_tests that should not be there!")
     #     break
-    data.iat[id, i + 2] = ns
-    if sp:
-        laststate = currentstate
+    data.iat[0, i + 2] = ns
     currentstate = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
-# store LLM results
-data.to_excel("LLMvsPE(LLM)_temp_3_extra.xlsx", index=False, index_label=False)
-raw.to_excel("LLMvsPE(LLM)_temp_3_extra.xlsx", index=False, index_label=False)
+
+# store results
+data.to_excel(llmresultpath, index=False, index_label=False)
+raw.to_excel(llmrawpath, index=False, index_label=False)
 PEout.to_csv(pa, index=False, index_label=False)
-print("saved PE result to: "+pa)
 pulse.clear()
 dist.destroy_process_group()
+
+
+# found that the LLM likes to use this state representation during its reasoning. it is much less structured with out all the guidances, though shows correct understanding.
+# ### New State:
+# - **Time Elapsed Since Simulation Starts**: 5.0 minutes
+# - **Demographics**: Age 44, Male, European
+# - **Medical Diagnosis**: Closed tension pneumothorax
+# - **Symptoms**: Difficulty breathing, Chest pain
+# - **Medical Signs**: Tachypnoea, Hypoxia, Hyperresonant, Hypotension, Trachea deviated to the right
+# - **Treatments**: None
+# - **Medical Tests**: None
+# - **Nursing Observations**:
+#   - Core Temperature: 37.2°C
+#   - Respiratory Rate: 12.5 breaths/min
+#   - Heart Rate: 76.5 beats/min
+#   - Pain Score: 8.5
+#   - Level of Alertness: Responsive
+#   - Blood Oxygen Saturation: 0.97
+#   - Mean Arterial Pressure: 91.8 mmHg
