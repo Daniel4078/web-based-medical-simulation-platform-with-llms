@@ -115,14 +115,14 @@ The Drugs system simulates the transport and effects of drugs in the cardiovascu
 
 The Endocrine System simulates releasing hormones in response to stimuli and model the response of the sympathetic nervous system, help maintain homeostasis and regulate body functions like metabolism and behavior. It only has 1 property that can be used as the PROPERTY when requesting data with "SEDataRequest", which is given here with the corresponding datatype (determines the valid UNIT to use in "SEDataRequest"): * InsulinSynthesisRate: type is SEScalarAmountPerTime, stores the virtual patient's insulin production rate.
 
-The Energy System simulates heat transfer, nutrition, and exercise physiology in the virtual patient's body. Below is part 1 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+The Energy System simulates heat transfer, nutrition, and exercise physiology in the virtual patient's body. Here is part 1 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
 * AchievedExerciseLevel: type is SEScalar0To1, stores the fraction of how much of the requested exercise the virtual patient is able to achieve. 1.0 means the the virtual patient is performing at the requested level. Nan means the virtual patient is not exercising.
 * CoreTemperature: type is SEScalarTemperature, stores the virtual patient's internal body temperature.
 * CreatinineProductionRate: type is SEScalarAmountPerTime, stores the generation rate of creatinine in the muscle tissue per.
 * ExerciseMeanArterialPressureDelta: type is SEScalarPressure, stores the pressure delta that occurs during exercise. Used to modify the baroreceptor set-point.
 * FatigueLevel: type is SEScalar0To1, stores the exhaustion level of the body, also means the inability to perform physical exercise.
 
-The Energy System simulates heat transfer, nutrition, and exercise physiology in the virtual patient's body. Below is part 2 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
+The Energy System simulates heat transfer, nutrition, and exercise physiology in the virtual patient's body. Here is part 2 of all its properties (can be used as the PROPERTY when requesting data with "SEDataRequest") with corresponding datatypes (determines the valid UNIT to use in "SEDataRequest"):
 * KetoneProductionRate: type is SEScalarAmountPerTime, stores the molar amount of ketones generated in the liver.
 * LactateProductionRate: type is SEScalarAmountPerTime, stores the molar amount of lactate generated on the tissue level from anaerobic metabolism.
 * SkinTemperature: type is SEScalarTemperature, stores the virtual patient's skin surface temperature.

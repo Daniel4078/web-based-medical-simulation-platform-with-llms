@@ -9,11 +9,15 @@ import pulse.cdm.patient as patient
 import pulse.cdm.scalars as scalars
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
-from langchain import PromptTemplate
-from langchain_community.llms import LlamaCpp
+from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, eMechanicalVentilator_PressureControlMode
+from langchain_core.prompts import PromptTemplate
 from langchain.chains import create_retrieval_chain
 from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import RunnablePassthrough
+from langchain_community.document_transformers import LongContextReorder
 from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_huggingface.llms import HuggingFacePipeline
 from qdrant_client import QdrantClient
 from langchain_qdrant import QdrantVectorStore, RetrievalMode
 import json
@@ -25,7 +29,7 @@ import time
 import re
 import pandas as pd
 from transformers.utils import logging
-from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, eMechanicalVentilator_PressureControlMode
+from transformers import pipeline
 
 # set up the agent and RAG
 logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
@@ -39,49 +43,104 @@ model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
 DATA_DIR = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/RAG/data/"
 VECTOR_DB_path = "/vol/bitbucket/jw2824/individual/vector_db"
 VECTOR_DB_NAME = "vector_db"
-PROMPT_INT = """Use the following pieces of information to answer the user's question.
-If you don't know the answer, just say that you don't know, don't try to make up an answer.
+PROMPT_INT = """The Pulse Physiology Engine is simulating a virtual patient, and the user gave the details of a medical intervention to be applied on the virtual patient.
+Figure out if the medical intervention can be simulated on the Pulse Physiology Engine by creating an object of a subclass under "SEAction" class, 
+using the following pieces of retrieved context information extracted from the Pulse Physiology Engine's instruction manual:
+<context>
+{context}
+</context>
 
-Context: {context}
-Question: {question}
-
-Only return the helpful answer. Answer must be detailed and well explained.
-Helpful answer:
+Figure out if the following medical intervention can be simulated on the Pulse Physiology Engine by creating an object of a subclass under "SEAction" class. 
+<inspection_name>
+{input}
+</inspection_name>
+If that is true, you should also output the "SEAction" object's subclass name that should be used.
+Your answer must be detailed and well explained. If you don't know the answer, just say that you don't know, don't make up an answer.
+Answer:
 """
-PROMPT_INS = """Use the following pieces of information to answer the user's question.
-If you don't know the answer, just say that you don't know, don't try to make up an answer.
+PROMPT_INS = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
+Figure out if the medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object, 
+using the following pieces of retrieved context information extracted from the Pulse Physiology Engine's instruction manual:
+<context>
+{context}
+</context>
 
-Context: {context}
-Question: {question}
+Figure out if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object. 
+<inspection_name>
+{input}
+</inspection_name>
+If that is true, you should also output the category of the "SEDataRequest" object that should be used.
+Your answer must be detailed and well explained. If you don't know the answer, just say that you don't know, don't make up an answer.
+Answer:
+"""
+PROMPT_QUE = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a general question about the virtual patient's current status.
+Figure out if the user's question can be answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data, 
+using the following pieces of retrieved context information extracted from the Pulse Physiology Engine's instruction manual:
+<context>
+{context}
+</context>
 
-Only return the helpful answer. Answer must be detailed and well explained.
-Helpful answer:
+Figure out if the following user's question can be answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data, 
+<question>
+{input}
+</question>
+If that is true, you should also output the category of the "SEDataRequest" object that should be used.
+Your answer must be detailed and well explained. If you don't know the answer, just say that you don't know, don't make up an answer.
+Answer:
 """
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
     max_seq_length=4096,  # increase for longer reasoning traces
     fast_inference=True,
-    gpu_memory_utilization=1,  # Reduce if out of memory
+    gpu_memory_utilization=0.7,  # Reduce if out of memory
     local_files_only=True,
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
 FastLanguageModel.for_inference(model)
-
-RAG = LlamaCpp(
-    model_path=RAG_model,
-    temperature=0.3,
-    max_tokens=2048,
-    top_p=1
-)
+pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2048, device_map="auto")
+RAG = HuggingFacePipeline(pipeline=pipe)
 client = QdrantClient(path=VECTOR_DB_path)
-int_prompt = PromptTemplate(template=PROMPT_INT, input_variables=['context', 'question']) # need templets for grabbing intervention and inspection and questions
-ins_prompt = PromptTemplate(template=PROMPT_INS, input_variables=['context', 'question'])
-que_prompt = PromptTemplate(template=PROMPT_INS, input_variables=['context', 'question'])
+int_prompt = PromptTemplate(template=PROMPT_INT, input_variables=['context', 'input']) # need templets for grabbing intervention and inspection and questions
+ins_prompt = PromptTemplate(template=PROMPT_INS, input_variables=['context', 'input'])
+que_prompt = PromptTemplate(template=PROMPT_QUE, input_variables=['context', 'input'])
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
 Embeder = HuggingFaceEmbeddings(model_name=RAG_embed, model_kwargs=model_kwargs)
 db = QdrantVectorStore(client=client, embeddings=Embeder, collection_name=VECTOR_DB_NAME, retrieval_mode=RetrievalMode.DENSE)
-retriever = db.as_retriever(search_kwargs={"k":5})
+retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 3, "fetch_k": 10}, )
+# the retrival chains
+# reordering = LongContextReorder()
+# def format_docs(docs):
+#     return "\n\n".join(doc.page_content for doc in docs)
+# def extract_in(query): # the helper functions do not need this, this is to tell the retriver to use the input part of the invoke query to get context
+#     return str(query['input'])
+# qa_int = (
+#     {
+#         "context": extract_in | retriever | reordering.transform_documents | format_docs,
+#         "input": RunnablePassthrough(),
+#     }
+#     | int_prompt
+#     | RAG
+#     | StrOutputParser()
+# )
+# qa_ins = (
+#     {
+#         "context": extract_in | retriever | reordering.transform_documents | format_docs,
+#         "input": RunnablePassthrough(),
+#     }
+#     | ins_prompt
+#     | RAG
+#     | StrOutputParser()
+# )
+# qa_que = (
+#     {
+#         "context": extract_in | retriever | reordering.transform_documents | format_docs,
+#         "input": RunnablePassthrough(),
+#     }
+#     | que_prompt
+#     | RAG
+#     | StrOutputParser()
+# )
 int_chain = create_stuff_documents_chain(RAG, int_prompt)
 int_qa = create_retrieval_chain(retriever, int_chain)
 ins_chain = create_stuff_documents_chain(RAG, ins_prompt)
@@ -103,9 +162,9 @@ def get_command(query):
 def get_request(query):
     # use different prompt templet for general question and medical inspection
     if query[:6] == "<test>":
-        response = ins_qa.invoke({"question": query})
+        response = ins_qa.invoke({"input": query})
     else:
-        response = que_qa.invoke({"question": query})
+        response = que_qa.invoke({"input": query})
     # ask RAG is this something the engine can monitor
     use_engine = False
     # response = ins_qa.invoke({"question": query})

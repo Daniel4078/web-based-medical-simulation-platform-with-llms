@@ -5,21 +5,21 @@ from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_qdrant import QdrantVectorStore, RetrievalMode
 import settings
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
-# embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=model_kwargs, show_progress=True)
-# print(embeddings)
+embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=model_kwargs, show_progress=True)
+print(embeddings)
 
 # try load the datatype document for the basic test
-loader = DirectoryLoader(settings.DATA_DIR, glob="List of all types of values and their measuring units that PE uses.docx", show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
+# loader = DirectoryLoader(settings.DATA_DIR, glob="List of all types of values and their measuring units that PE uses.txt", show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
 # then harder test
-# loader = DirectoryLoader(settings.DATA_DIR, glob="List of all actions that PE can apply on the virtual patient, the environment and the equipments.docx", show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
+# loader = DirectoryLoader(settings.DATA_DIR, glob="List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt", show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
 # then all for the rest of the tests
-# loader = DirectoryLoader(settings.DATA_DIR, show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
+loader = DirectoryLoader(settings.DATA_DIR, glob="*.txt", show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
 
 documents = loader.load()
 
 # check loaded document
 print("numer of document loaded: "+str(len(documents)))
-print("example: "+documents[0].page_content[:200])
+# print("example: "+documents[0].page_content[:200])
 
 
 # this chunking tech is good for generic pure texts in paragraphs and sentences as it splits by ["\n\n", "\n", " ", ""]
@@ -35,13 +35,13 @@ text_splitter = RecursiveCharacterTextSplitter(chunk_size=1500, chunk_overlap=0)
 docs = text_splitter.split_documents(documents)
 # check result of this basic chunking method for tables
 print("number of chunks: " + str(len(docs)))
-print("example: "+docs[2])
+# print("example: ")
+# print(docs[2].page_content)
 
-# qdrant = QdrantVectorStore.from_documents(
-#     docs,
-#     embeddings,
-#     path=settings.VECTOR_DB_path,
-#     collection_name=settings.VECTOR_DB_NAME
-# )
-#
-# print("Local Vector DB Successfully Created! at "+str(settings.VECTOR_DB_path))
+qdrant = QdrantVectorStore.from_documents(
+    docs,
+    embeddings,
+    path=settings.VECTOR_DB_path,
+    collection_name=settings.VECTOR_DB_NAME
+)
+print("Local Vector DB Successfully Created! at "+str(settings.VECTOR_DB_path))

@@ -143,7 +143,7 @@ Both "LeftTubeThoracostomy" and "RightTubeThoracostomy" actions are objects of c
 * _admin_route (not requestable): type is eSubstance_Administration, sets the method the substance is given to the virtual patient.
 * _substance (not requestable): the name of the substance to be administered.
 
-while "SubstanceInfusion" is the kind of action that continuously inject a certain diluted substance into the virtual patient's blood, thus do not target any specific compartment. Here are all of its properties with the corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
+"SubstanceInfusion" is the kind of action that continuously inject a certain diluted substance into the virtual patient's blood, thus do not target any specific compartment. Here are all of its properties with the corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
 * "Rate": type is SEScalarVolumePerTime, sets the flow rate of the infusion into the body. 
 * "Concentration": type is SEScalarMassPerVolume, sets the concentration of the substance in the infusion to administer.
 * "Volume": type is SEScalarVolume, sets the total amount of substance to infuse.
@@ -154,7 +154,7 @@ while "SubstanceInfusion" is the kind of action that continuously inject a certa
 * "BagVolume": type is SEScalarVolume, sets the amount of the compound in the bag to be infused.
 * _compound (not requestable): the name of the compound to be infused.
 
-"ChangeEnvironmentalConditions" is the kind of action that directly changes the configuration of the environment around the virtual patient. Here is part 1 of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest": 
+"ChangeEnvironmentalConditions" is the kind of action that directly changes the configuration of the environment around the virtual patient. Here is part 1 of its properties with corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest": 
 * "AirDensity": type is SEScalarMassPerVolume, sets local ambient density of the surrounding atmosphere.
 * "AirVelocity": type is SEScalarLengthPerTime, sets velocity of the surrounding air relative to the patient.
 * "AmbientTemperature": type is SEScalarTemperature, sets local ambient temperature of the surrounding air / (fluid if submerged).
@@ -164,14 +164,14 @@ while "SubstanceInfusion" is the kind of action that continuously inject a certa
 * "MeanRadiantTemperature": type is SEScalarTemperature, sets the uniform temperature of an imaginary enclosure in which the radiant heat transfer from the patient's body is equal to the radiant heat transfer in the actual non-uniform enclosure.
 * "MechanicalDeadSpace": type is SEScalarVolume, sets volume of breathing gas that functions as an external extension of the physiological dead space, such as with a face mask or diving helmet.
 
-Here is part 2 of "ChangeEnvironmentalConditions" action's properties with their corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
+"ChangeEnvironmentalConditions" is the kind of action that directly changes the configuration of the environment around the virtual patient. Here is part 2 of its properties with corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
 * "RelativeHumidity": type is SEScalar0To1, sets local ambient ratio of the partial pressure of water vapor to the equilibrium vapor pressure of water at the same temperature.
 * "RespirationAmbientTemperature": type is SEScalarTemperature, sets local ambient temperature of the surrounding air that is inhaled.
 * get_environmental_conditions._surrounding_type (not requestable): type is eSurroundingType, sets whether the virtual patient is submerged.
 * get_environmental_conditions._ambient_gasses (not requestable): a list containing objects of class SESubstanceFraction, stores all the gas substances in the environment.
 * get_environmental_conditions._ambient_aerosols (not requestable): a list containing objects of class SESubstanceConcentration, stores all the aerosol substances in the environment.
 
-"ThermalApplication" is the kind of action that introduce a new heating or cooling source, or something of fixed temperature near the virtual patient. Here is part 1 of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest".
+"ThermalApplication" is the kind of action that introduce a new heating or cooling source, or something of fixed temperature near the virtual patient. Here is part 1 of its properties with corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest".
 * "ActiveHeating-Power": type is SEScalarPower, sets the heat source's power.
 * "ActiveHeating-SurfaceArea": type is SEScalarArea, sets the surface area of the virtual patient that is affected by the heat source.
 * "ActiveHeating-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the heat source.
@@ -179,10 +179,10 @@ Here is part 2 of "ChangeEnvironmentalConditions" action's properties with their
 * "ActiveCooling-SurfaceArea": type is SEScalarArea, sets the surface area of the virtual patient that is affected by the heat sink.
 * "ActiveCooling-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the heat sink.
 
-Here is part 2 of "ThermalApplication" action's properties with their corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
-* "AppliedTemperature-Temperature": type is SEScalarTemperature, sets the fixed temperature of an object held on the patient.
-* "AppliedTemperature-SurfaceArea": type is SEScalarArea, sets the surface area of the virtual patient that is affected by the fixed temperature source.
-* "AppliedTemperature-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the fixed temperature source.
+"ThermalApplication" is the kind of action that introduce a new heating or cooling source, or something of fixed temperature near the virtual patient. Here is part 2 of its properties with corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
+* "AppliedTemperature-Temperature": type is SEScalarTemperature, sets the constant temperature of an object being put near the patient.
+* "AppliedTemperature-SurfaceArea": type is SEScalarArea, sets the surface area of the virtual patient that is affected by the object with constant temperature.
+* "AppliedTemperature-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the object with constant temperature.
 * get_applied_temperature._state (not requestable): type is eSwitch, stores if the heating or cooling source is on or not.
 
 "BagValveMaskAutomated" is the kind of action that will attach a continuously working Bag Valve Mask to the virtual patient. Here are all of its properties that can be set, along with their corresponding datatypes. All of these properties can be used as the PROPERTY when requesting data about the action with "SEDataRequest".

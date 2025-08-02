@@ -20,25 +20,25 @@ elif mode == 2:
     path += "_tension_pneumothorax"
 if extra:
     target += "_int"
-    path += "_que"
+    path += "_int"
 if sp:
     target += "_que"
     path += "_que"
 target += ".csv"
 path += ".xlsx"
-PE = pd.read_csv(target) # [Time(s),SkinTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg), events]
+PE = pd.read_csv(target) # [Time(s),CoreTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg), events]
 LLM = pd.read_excel(path, dtype=str)
 
 combined = []
-titles = ["index","SkinTemperature(degC) PE", "SkinTemperature(degC) LLM","RespirationRate(1/min) PE", "RespirationRate(1/min) LLM","HeartRate(1/min) PE","HeartRate(1/min) LLM","OxygenSaturation PE", "OxygenSaturation LLM","MeanArterialPressure(mmHg) PE", "MeanArterialPressure(mmHg) LLM","extra notes"]
+titles = ["index","CoreTemperature(degC) PE", "CoreTemperature(degC) LLM","RespirationRate(1/min) PE", "RespirationRate(1/min) LLM","HeartRate(1/min) PE","HeartRate(1/min) LLM","OxygenSaturation PE", "OxygenSaturation LLM","MeanArterialPressure(mmHg) PE", "MeanArterialPressure(mmHg) LLM","extra notes"]
 
 def getstatedetail(reply):
-    s = re.search(r'<state>\n +<time_elapsed_since_simulation_starts unit="Minute">([\d.]+)<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="integers from 0 to 10"(?: notice= "0 if unconscious")?>([\d.]+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>', reply)
-    return s.groups() if s is not None else "state is not in correct format!"# tuple of (index, time, age, gender, ethnicity, diagnosis, symptoms, signs, treatments, tests, body_temperature,respiratory_rate,heart_rate,pain_score,level_of_alertness,blood_oxygen_saturation,mean_arterial_pressure )
+    s = re.search(r'<state>\n +<time_elapsed_since_simulation_starts unit="minute">([\d.]+)<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="integers from 0 to 10"(?: notice= "0 if unconscious")?>([\d.]+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n *<\/state>', reply)
+    return s.groups() if s is not None else "state is not in correct format!"# tuple of (time, age, gender, ethnicity, diagnosis, symptoms, signs, treatments, tests, body_temperature,respiratory_rate,heart_rate,pain_score,level_of_alertness,blood_oxygen_saturation,mean_arterial_pressure )
 
 for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes intervals
     index = row[0]
-    details = getstatedetail(LLM.iat[id, index+1])
+    details = getstatedetail(LLM.iat[0, index+1])
     temp = [""]*12
     temp[0] = index
     if details == "state is not in correct format!":
@@ -48,20 +48,37 @@ for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes
         combined.append(temp)
         continue
     notice = ""
-    if mode == 3 or mode == 4:
-        if float(details[1]) != index:
+    if mode != 0:
+        if not sp and float(details[1]) != index:
             notice += "LLM got the time elapsed wrong;"
+        elif sp: # query happened on step 5 and 8
+            if index <= 5 and float(details[1]) != index:
+                notice += "LLM got the time elapsed wrong;"
+            elif 5 < index and index <= 8 and float(details[1]) != index-1:
+                notice += "LLM got the time elapsed wrong;"
+            elif 8 < index and float(details[1]) != index-2:
+                notice += "LLM got the time elapsed wrong;"
     else:
-        if float(details[1]) != index*2:
+        if not sp and float(details[1]) != index*2:
             notice += "LLM got the time elapsed wrong;"
+        elif sp: # query happened on step 5 and 8
+            if index <= 5 and float(details[1]) != (index-1)*2:
+                notice += "LLM got the time elapsed wrong;"
+            elif 5 < index and index <= 8 and float(details[1]) != index-1:
+                notice += "LLM got the time elapsed wrong;"
+            elif 8 < index and float(details[1]) != (index-2)*2:
+                notice += "LLM got the time elapsed wrong;"
     if details[2] != "44" or details[3] != "Male" or details[4] != "European":
         notice += "LLM got the demographics wrong;"
-    if extra == False:
+    if sp:
+        if details[9] != "" and index > 5:
+            notice += "LLM forgot about added tests;"
+    elif extra:
+        if details[8] == "" and index > 3:
+            notice += "LLM forgot about added treatments;"
+    else:
         if details[8] != "" or details[9] != "":
             notice += "LLM added nonexistent treatments/tests;"
-    else:
-        if details[8] == "" and index >= 4:
-            notice += "LLM forgot about added treatments;"
     temp[1] = row[2]
     temp[2] = details[10]
     temp[3] = row[3]
@@ -78,15 +95,15 @@ for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes
 
 results = pd.DataFrame(data=combined, columns=titles)
 result_path = "LLMvsPE"
+# if mode == 0:
+#     result_path += "_penumonia"
+# elif mode == 1:
+#     result_path += "_sepsis"
 if mode == 0:
-    result_path += "_penumonia"
-elif mode == 1:
-    result_path += "_sepsis"
-elif mode == 2:
     result_path += "_haemorrhage"
-elif mode == 3:
+elif mode == 1:
     result_path += "_arrhythmia"
-elif mode == 4:
+elif mode == 2:
     result_path += "_tension_pneumothorax"
 
 if extra:
