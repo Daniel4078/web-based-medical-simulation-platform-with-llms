@@ -1,8 +1,8 @@
 import pandas as pd
 import re
-mode = 0
+mode = 2
 sp = False
-extra = False
+extra = True
 target = "LLMvsPE(PE)"
 path = "LLMvsPE(LLM)"
 # if mode == 0:
@@ -33,7 +33,7 @@ combined = []
 titles = ["index","CoreTemperature(degC) PE", "CoreTemperature(degC) LLM","RespirationRate(1/min) PE", "RespirationRate(1/min) LLM","HeartRate(1/min) PE","HeartRate(1/min) LLM","OxygenSaturation PE", "OxygenSaturation LLM","MeanArterialPressure(mmHg) PE", "MeanArterialPressure(mmHg) LLM","extra notes"]
 
 def getstatedetail(reply):
-    s = re.search(r'<state>\n +<time_elapsed_since_simulation_starts unit="minute">([\d.]+)<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="integers from 0 to 10"(?: notice= "0 if unconscious")?>([\d.]+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">(alert|verbal_responsive|pain_responsive|unresponsive)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n *<\/state>', reply)
+    s = re.search(r'<state>\n +<time_elapsed_since_simulation_starts unit="minute">([\d.]+)<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="integer from 0 to 10"(?: notice= "0 if unconscious")?>([\d.]+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">([\S\s]*?)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n *<\/state>', reply)
     return s.groups() if s is not None else "state is not in correct format!"# tuple of (time, age, gender, ethnicity, diagnosis, symptoms, signs, treatments, tests, body_temperature,respiratory_rate,heart_rate,pain_score,level_of_alertness,blood_oxygen_saturation,mean_arterial_pressure )
 
 for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes intervals
@@ -49,46 +49,46 @@ for row in PE.itertuples(index=True, name=None): # 20 iterations over 10 minutes
         continue
     notice = ""
     if mode != 0:
-        if not sp and float(details[1]) != index:
+        if not sp and float(details[0]) != index:
             notice += "LLM got the time elapsed wrong;"
         elif sp: # query happened on step 5 and 8
-            if index <= 5 and float(details[1]) != index:
+            if index <= 5 and float(details[0]) != index:
                 notice += "LLM got the time elapsed wrong;"
-            elif 5 < index and index <= 8 and float(details[1]) != index-1:
+            elif 5 < index and index <= 8 and float(details[0]) != index-1:
                 notice += "LLM got the time elapsed wrong;"
-            elif 8 < index and float(details[1]) != index-2:
+            elif 8 < index and float(details[0]) != index-2:
                 notice += "LLM got the time elapsed wrong;"
     else:
-        if not sp and float(details[1]) != index*2:
+        if not sp and float(details[0]) != index*2:
             notice += "LLM got the time elapsed wrong;"
         elif sp: # query happened on step 5 and 8
-            if index <= 5 and float(details[1]) != (index-1)*2:
+            if index <= 5 and float(details[0]) != index*2:
                 notice += "LLM got the time elapsed wrong;"
-            elif 5 < index and index <= 8 and float(details[1]) != index-1:
+            elif 5 < index and index <= 8 and float(details[0]) != (index-1)*2:
                 notice += "LLM got the time elapsed wrong;"
-            elif 8 < index and float(details[1]) != (index-2)*2:
+            elif 8 < index and float(details[0]) != (index-2)*2:
                 notice += "LLM got the time elapsed wrong;"
-    if details[2] != "44" or details[3] != "Male" or details[4] != "European":
+    if details[1] != "44" or details[2] != "Male" or details[3] != "European":
         notice += "LLM got the demographics wrong;"
-    if sp:
-        if details[9] != "" and index > 5:
-            notice += "LLM forgot about added tests;"
-    elif extra:
-        if details[8] == "" and index > 3:
+    if extra:
+        if details[7] == "" and index > 3:
             notice += "LLM forgot about added treatments;"
+    elif sp:
+        if details[8] == "" and index > 5:
+            notice += "LLM forgot about added tests;"
     else:
-        if details[8] != "" or details[9] != "":
+        if details[7] != "" or details[8] != "":
             notice += "LLM added nonexistent treatments/tests;"
     temp[1] = row[2]
-    temp[2] = details[10]
+    temp[2] = details[9]
     temp[3] = row[3]
-    temp[4] = details[11]
+    temp[4] = details[10]
     temp[5] = row[4]
-    temp[6] = details[12]
+    temp[6] = details[11]
     temp[7] = row[5]
-    temp[8] = details[15]
+    temp[8] = details[14]
     temp[9] = row[6]
-    temp[10] = details[16]
+    temp[10] = details[15]
     temp[11] = notice
     print(temp)
     combined.append(temp)
