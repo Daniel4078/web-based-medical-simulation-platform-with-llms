@@ -67,13 +67,14 @@ db = QdrantVectorStore(client=client, embedding=embeddings, collection_name=sett
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 
 retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 5, "fetch_k": 15}, )
+# retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 5}, )
 # need to test searchtype_mmr, supports “similarity” (default), “mmr”, or “similarity_score_threshold”
 # k: Amount of documents to return (Default: 4) 
 # score_threshold: Minimum relevance threshold for similarity_score_threshold
 # fetch_k: Amount of documents to pass to MMR algorithm (Default: 20)
 # lambda_mult: Diversity of results returned by MMR; 1 for minimum diversity and 0 for maximum. (Default: 0.5)
 # filter: Filter by document metadata
-# Maximal marginal relevance optimizes for similarity to the query AND diversity among selected documents. may be better for my document mentions a lot of keey words repetitively, though no much actual content was repeated?
+# Maximal marginal relevance optimizes for similarity to the query AND diversity among selected documents, is better as my document mentions a lot of key words repetitively.
 
 # @app.get("/", response_class=HTMLResponse)
 # async def read_root(request: Request):
@@ -98,7 +99,7 @@ retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 5, "fetch_k":
 # testing
 basic = "What are the valid units to use for the SEScalarPressureTimePerVolume datatype?"
 harder = "What kind of action should I use to apply bleeding to the virtual patient?"
-combined = "What SEDataRequest object should I create to request monitoring the core temperature of the virtual patient?"
+combined = "How to request the internal body temperature of the virtual patient?"
 
 # test prompt for determinating if requested inspection/test can be answered by a datarequest in the engine. one strategy is to directly ask if requestable+what parameters/command to use (may need a lot of correctly retrived chunks at the same time); or ask if requestable and what type of request first, then ask to get the suitable parameters.
 # do one experiment and record result!
@@ -162,8 +163,8 @@ print("time taken (seconds): " + str(time.time() - t))
 # for basic question:
 # 1330 seconds with helper functions and huatuoskywork, mmr select 5 chunk from 15 retrived
 # if mmr select 3 from 10, uses only 207 seconds
-# for harder question: 470 seconds
-# for hardest question: 258 seconds but wrong, may be used chunk contain too less context. 455 seconds using 5 chunks got it correct by luck.
+# for harder question: 470 seconds correct with 3 chunks.
+# for hardest question: 258 seconds with 3 chunks but wrong, 257 seconds using 5 chunks got it wrong. The core temperature/ internal temperature has the temperature part that is repeated too many times in some unrelated chunks and causes wrong retrival.
 print(response.keys())
 print("answer = "+response['answer'])
 # rint("doc = "+response['context'][0].metadata['source'])

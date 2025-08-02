@@ -107,7 +107,7 @@ que_prompt = PromptTemplate(template=PROMPT_QUE, input_variables=['context', 'in
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
 Embeder = HuggingFaceEmbeddings(model_name=RAG_embed, model_kwargs=model_kwargs)
 db = QdrantVectorStore(client=client, embeddings=Embeder, collection_name=VECTOR_DB_NAME, retrieval_mode=RetrievalMode.DENSE)
-retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 3, "fetch_k": 10}, )
+retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 5, "fetch_k": 15}, )
 # the retrival chains
 # reordering = LongContextReorder()
 # def format_docs(docs):
