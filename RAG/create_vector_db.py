@@ -1,31 +1,31 @@
 import os
-from langchain_community.embeddings import SentenceTransformerEmbeddings # deprecation warning!
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.document_loaders import UnstructuredFileLoader, DirectoryLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_community.vectorstores import Qdrant # deprecation warning!
 from langchain_qdrant import QdrantVectorStore, RetrievalMode
 import settings
-RAG_embed = "/vol/bitbucket/jw2824/individual/PubMedBERT_Embed"
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
-embeddings = HuggingFaceEmbeddings(model_name=RAG_embed, model_kwargs=model_kwargs, show_progress=True)
-
+# embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=model_kwargs, show_progress=True)
 # print(embeddings)
 
-# try directly load one docxs with tables.
-loader = DirectoryLoader(settings.DATA_DIR, glob="List of all actions that PE can apply on the virtual patient, the environment and the equipments.docx", show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
+# try load the datatype document for the basic test
+loader = DirectoryLoader(settings.DATA_DIR, glob="List of all types of values and their measuring units that PE uses.docx", show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
+# then harder test
+# loader = DirectoryLoader(settings.DATA_DIR, glob="List of all actions that PE can apply on the virtual patient, the environment and the equipments.docx", show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
+# then all for the rest of the tests
+# loader = DirectoryLoader(settings.DATA_DIR, show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
 
 documents = loader.load()
 
 # check loaded document
-# print(len(documents))
-# print(documents[0].page_content[:700])
+print("numer of document loaded: "+str(len(documents)))
+print("example: "+documents[0].page_content[:200])
 
 
 # this chunking tech is good for generic pure texts in paragraphs and sentences as it splits by ["\n\n", "\n", " ", ""]
 # to keep natural paragraphs and lines together. though it will fall with tables.
-text_splitter = RecursiveCharacterTextSplitter(chunk_size=1400, chunk_overlap=100) 
-# the chunk size has to be at least 1400 characters to host some large lists.
+text_splitter = RecursiveCharacterTextSplitter(chunk_size=1500, chunk_overlap=0) 
+
 # the bert model seems to only allow max input token length of 512, which is about 2048 character?
 
 # the unstructued loader accept docx files, though I can convert my documents into Markdown txt files for preserving tables?
@@ -34,8 +34,8 @@ text_splitter = RecursiveCharacterTextSplitter(chunk_size=1400, chunk_overlap=10
 
 docs = text_splitter.split_documents(documents)
 # check result of this basic chunking method for tables
-print(len(docs))
-print(docs[5])
+print("number of chunks: " + str(len(docs)))
+print("example: "+docs[2])
 
 # qdrant = QdrantVectorStore.from_documents(
 #     docs,
