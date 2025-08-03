@@ -59,13 +59,8 @@ print("LLM Initialized....")
 
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
 embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=model_kwargs, show_progress=True)
-
 client = QdrantClient(path=settings.VECTOR_DB_path)
-
 db = QdrantVectorStore(client=client, embedding=embeddings, collection_name=settings.VECTOR_DB_NAME, retrieval_mode=RetrievalMode.DENSE) # experiment with the DENSE, the more complex Sparse and hybrid, needs
-
-prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
-
 retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 5, "fetch_k": 15}, )
 # retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 5}, )
 # need to test searchtype_mmr, supports “similarity” (default), “mmr”, or “similarity_score_threshold”
@@ -104,34 +99,30 @@ combined = "How to request the internal body temperature of the virtual patient?
 # test prompt for determinating if requested inspection/test can be answered by a datarequest in the engine. one strategy is to directly ask if requestable+what parameters/command to use (may need a lot of correctly retrived chunks at the same time); or ask if requestable and what type of request first, then ask to get the suitable parameters.
 # do one experiment and record result!
 prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
-Figure out if the medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object, 
-using the following pieces of retrieved context information extracted from the Pulse Physiology Engine's instruction manual:
+Use the following pieces of retrieved context information extracted from the Pulse Physiology Engine's instruction manual:
 <context>
 {context}
 </context>
 
-Figure out if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object. 
+Figure out if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object:
 <inspection_name>
 {input}
 </inspection_name>
-If that is true, you should also output the category of the "SEDataRequest" object that should be used.
+If that is true, you should also output the eDataRequest_category of the "SEDataRequest" object that should be used.
 Your answer must be detailed and well explained. If you don't know the answer, just say that you don't know, don't make up an answer.
-Answer:
 """
 prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a general question about the virtual patient's current status.
-Figure out if the user's question can be answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data, 
-using the following pieces of retrieved context information extracted from the Pulse Physiology Engine's instruction manual:
+Use the following pieces of retrieved context information extracted from the Pulse Physiology Engine's instruction manual:
 <context>
 {context}
 </context>
 
-Figure out if the following user's question can be answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data, 
+Figure out if the following user's question can be answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data: 
 <question>
 {input}
 </question>
-If that is true, you should also output the category of the "SEDataRequest" object that should be used.
+If that is true, you should also output the eDataRequest_category of the "SEDataRequest" object that should be used.
 Your answer must be detailed and well explained. If you don't know the answer, just say that you don't know, don't make up an answer.
-Answer:
 """
 # the retrival chain
 if False:
@@ -150,18 +141,20 @@ if False:
     )
 
 # use helper functions
+# prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
+prompt = PromptTemplate.from_template(prompt_tempt_que)
 combine_docs_chain = create_stuff_documents_chain(llm, prompt)
 qa = create_retrieval_chain(retriever, combine_docs_chain)
 
 print("retrival start")
 t = time.time()
-response = qa.invoke({"input": combined})
+response = qa.invoke({"input": "What is the current blood pressure of the virtual patient?"})
 # chain_type_kwargs = {"prompt": prompt}
 # qa = RetrievalQA.from_chain_type(llm=llm, chain_type="stuff", retriever=retriever, return_source_documents=True, chain_type_kwargs=chain_type_kwargs, verbose=True)
 # response = qa(basic)
 print("time taken (seconds): " + str(time.time() - t))
 # for basic question:
-# 1330 seconds with helper functions and huatuoskywork, mmr select 5 chunk from 15 retrived
+# 1330 seconds with helper functions and huatuoskywork (may be due to lack of cache?), mmr select 5 chunk from 15 retrived
 # if mmr select 3 from 10, uses only 207 seconds
 # for harder question: 470 seconds correct with 3 chunks.
 # for hardest question: 258 seconds with 3 chunks but wrong, 257 seconds using 5 chunks got it wrong. The core temperature/ internal temperature has the temperature part that is repeated too many times in some unrelated chunks and causes wrong retrival.
