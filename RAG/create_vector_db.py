@@ -13,7 +13,7 @@ print(embeddings)
 # then harder test
 # loader = DirectoryLoader(settings.DATA_DIR, glob="List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt", show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
 # then all for the rest of the tests
-loader = DirectoryLoader(settings.DATA_DIR, glob="*.txt", show_progress=True, loader_cls=UnstructuredFileLoader, use_multithreading=True)
+loader = DirectoryLoader(settings.DATA_DIR, glob="*.txt", show_progress=True, loader_cls=UnstructuredFileLoader)
 
 documents = loader.load()
 
@@ -26,7 +26,7 @@ print("numer of document loaded: "+str(len(documents)))
 # to keep natural paragraphs and lines together. though it will fall with tables.
 text_splitter = RecursiveCharacterTextSplitter(chunk_size=1500, chunk_overlap=0) 
 
-# the bert model seems to only allow max input token length of 512, which is about 2048 character?
+# the bert model seems to only allow max input token length of 512, which is about 2500 character?
 
 # the unstructued loader accept docx files, though I can convert my documents into Markdown txt files for preserving tables?
 # while PDFs are also doable, it may needs advanced chunking due to the long tables with AI support from pinecone and openai to work

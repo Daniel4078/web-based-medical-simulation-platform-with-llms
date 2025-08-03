@@ -47,7 +47,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     # load_in_4bit=True,
     fast_inference=True,
     # max_lora_rank=32,  # Larger rank = smarter, but slower
-    gpu_memory_utilization=0.7,  # Reduce if out of memory
+    gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
@@ -61,7 +61,7 @@ model_kwargs = {'device': 'cuda', 'local_files_only': True}
 embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=model_kwargs, show_progress=True)
 client = QdrantClient(path=settings.VECTOR_DB_path)
 db = QdrantVectorStore(client=client, embedding=embeddings, collection_name=settings.VECTOR_DB_NAME, retrieval_mode=RetrievalMode.DENSE) # experiment with the DENSE, the more complex Sparse and hybrid, needs
-retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 5, "fetch_k": 15}, )
+retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 3, "fetch_k": 15}, )
 # retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 5}, )
 # need to test searchtype_mmr, supports “similarity” (default), “mmr”, or “similarity_score_threshold”
 # k: Amount of documents to return (Default: 4) 
