@@ -99,31 +99,15 @@ combined = "How to request the internal body temperature of the virtual patient?
 # test prompt for determinating if requested inspection/test can be answered by a datarequest in the engine. one strategy is to directly ask if requestable+what parameters/command to use (may need a lot of correctly retrived chunks at the same time); or ask if requestable and what type of request first, then ask to get the suitable parameters.
 # do one experiment and record result!
 prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
-Use the following pieces of retrieved context information extracted from the Pulse Physiology Engine's instruction manual:
-<context>
-{context}
-</context>
-
 Figure out if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object:
-<inspection_name>
-{input}
-</inspection_name>
-If that is true, you should also output the eDataRequest_category of the "SEDataRequest" object that should be used.
-Your answer must be detailed and well explained. If you don't know the answer, just say that you don't know, don't make up an answer.
-"""
-prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a general question about the virtual patient's current status.
-Use the following pieces of retrieved context information extracted from the Pulse Physiology Engine's instruction manual:
-<context>
-{context}
-</context>
+Inspection: {input}
+If that is true, you should also output the eDataRequest_category of the "SEDataRequest" object that should be used."""
+prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a question about the virtual patient's current status.
+Figure out if the following user's query can be exactly answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data: 
+User's question: {input}
+If that is true, you should also output the eDataRequest_category of the "SEDataRequest" object that should be used."""
 
-Figure out if the following user's question can be answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data: 
-<question>
-{input}
-</question>
-If that is true, you should also output the eDataRequest_category of the "SEDataRequest" object that should be used.
-Your answer must be detailed and well explained. If you don't know the answer, just say that you don't know, don't make up an answer.
-"""
+# need to let the retriver see the whole prompt as that also provides context that help find the right 
 # the retrival chain
 if False:
     reordering = LongContextReorder()
@@ -141,14 +125,14 @@ if False:
     )
 
 # use helper functions
-# prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
-prompt = PromptTemplate.from_template(prompt_tempt_que)
+prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 combine_docs_chain = create_stuff_documents_chain(llm, prompt)
 qa = create_retrieval_chain(retriever, combine_docs_chain)
 
 print("retrival start")
 t = time.time()
-response = qa.invoke({"input": "What is the current blood pressure of the virtual patient?"})
+
+response = qa.invoke({"input": prompt_tempt_que.format(input = "What is the current skin temperature of the virtual patient?")})
 # chain_type_kwargs = {"prompt": prompt}
 # qa = RetrievalQA.from_chain_type(llm=llm, chain_type="stuff", retriever=retriever, return_source_documents=True, chain_type_kwargs=chain_type_kwargs, verbose=True)
 # response = qa(basic)
