@@ -3,6 +3,8 @@ VECTOR_DB_NAME = "vector_db"
 DATA_DIR = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/RAG/data/"
 EMBEDDINGS = "/vol/bitbucket/jw2824/individual/PubMedBERT_Embed"
 LLM_PATH = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
+model_kwargs = {'device': 'cuda', 'local_files_only': True, 'similarity_fn_name': 'cosine'}
+encode_kwargs = {'normalize_embeddings': False, }
 PROMPT_TEMPLATE = """<|begin_of_text|><|start_header_id|>system<|end_header_id|>Given the following pieces of context information:
 <context>
 {context}

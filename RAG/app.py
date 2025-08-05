@@ -56,13 +56,15 @@ pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tok
 llm = HuggingFacePipeline(pipeline=pipe)
 
 print("LLM Initialized....")
-
-model_kwargs = {'device': 'cuda', 'local_files_only': True}
-embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=model_kwargs, show_progress=True)
+print("load embedder")
+embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=settings.model_kwargs, encode_kwargs=settings.encode_kwargs, show_progress=True)
+print(embeddings)
 client = QdrantClient(path=settings.VECTOR_DB_path)
 db = QdrantVectorStore(client=client, embedding=embeddings, collection_name=settings.VECTOR_DB_NAME, retrieval_mode=RetrievalMode.DENSE) # experiment with the DENSE, the more complex Sparse and hybrid, needs
-retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 3, "fetch_k": 15}, )
-# retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 5}, )
+# retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 10, "fetch_k": 30}, )
+retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, ) 
+# somehow the smallest chunk (or fusing similiar ones together) still does not help retrive the exact keyword matching, testing what the similiarity score is and maybe change embedder
+
 # need to test searchtype_mmr, supports “similarity” (default), “mmr”, or “similarity_score_threshold”
 # k: Amount of documents to return (Default: 4) 
 # score_threshold: Minimum relevance threshold for similarity_score_threshold
@@ -92,9 +94,9 @@ retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 3, "fetch_k":
 # function in its own scope and thread after user inputs to output suggested
 
 # testing
-basic = "What are the valid units to use for the SEScalarPressureTimePerVolume datatype?"
-harder = "What kind of action should I use to apply bleeding to the virtual patient?"
-combined = "How to request the internal body temperature of the virtual patient?"
+basic = "User's Question: What are the valid units to use for the SEScalarPressureTimePerVolume datatype?"
+harder = "User's Question: What kind of action should I use to apply bleeding to the virtual patient?"
+combined = "User's Question: How to request the internal body temperature of the virtual patient?"
 
 # test prompt for determinating if requested inspection/test can be answered by a datarequest in the engine. one strategy is to directly ask if requestable+what parameters/command to use (may need a lot of correctly retrived chunks at the same time); or ask if requestable and what type of request first, then ask to get the suitable parameters.
 # do one experiment and record result!
@@ -132,10 +134,10 @@ qa = create_retrieval_chain(retriever, combine_docs_chain)
 print("retrival start")
 t = time.time()
 
-response = qa.invoke({"input": prompt_tempt_que.format(input = "What is the current skin temperature of the virtual patient?")})
+# response = qa.invoke({"input": prompt_tempt_que.format(input = "What is the current skin temperature of the virtual patient?")})
 # chain_type_kwargs = {"prompt": prompt}
 # qa = RetrievalQA.from_chain_type(llm=llm, chain_type="stuff", retriever=retriever, return_source_documents=True, chain_type_kwargs=chain_type_kwargs, verbose=True)
-# response = qa(basic)
+response = qa.invoke({"input": basic})
 print("time taken (seconds): " + str(time.time() - t))
 # for basic question:
 # 1330 seconds with helper functions and huatuoskywork (may be due to lack of cache?), mmr select 5 chunk from 15 retrived
