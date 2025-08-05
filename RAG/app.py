@@ -26,7 +26,7 @@ os.environ['FASTEMBED_CACHE_PATH'] = '/vol/bitbucket/jw2824/cache'
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=settings.LLM_PATH,
-    max_seq_length=4096,  # increase for longer reasoning traces
+    max_seq_length=3000,  # increase for longer reasoning traces
     # load_in_4bit=True,
     fast_inference=True,
     # max_lora_rank=32,  # Larger rank = smarter, but slower
@@ -35,7 +35,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
 FastLanguageModel.for_inference(model)
-pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2048, device_map="auto")
+pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=1024, device_map="auto") # we are not looking for long answers
 llm = HuggingFacePipeline(pipeline=pipe)
 
 print("LLM Initialized....")
@@ -49,14 +49,15 @@ db = QdrantVectorStore(
     collection_name=settings.VECTOR_DB_NAME,
     embedding=embeddings,
     sparse_embedding=sparse,
-    retrieval_mode=RetrievalMode.SPARSE,
+    retrieval_mode=RetrievalMode.HYBRID, # set hybird mode here maybe provide score fusion as a retriver, but not know what score fusion is used.
     vector_name='PubMedBERT_Embed',
     sparse_vector_name='BM25',
 )
 # retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 10, "fetch_k": 30}, )
-retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, ) 
-# somehow the smallest chunk (or fusing similiar ones together) still does not help retrive the exact keyword matching, testing what the similiarity score is and maybe change embedder
+retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 5}, ) 
+# search_kwargs={'filter': {'source':'/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/RAG/data/List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt'}}
 
+# somehow the smallest chunk (or fusing similiar ones together) still does not help retrive the exact keyword matching, testing what the similiarity score is and change embedder (done, to BM25 and is better)
 # need to test searchtype_mmr, supports “similarity” (default), “mmr”, or “similarity_score_threshold”
 # k: Amount of documents to return (Default: 4) 
 # score_threshold: Minimum relevance threshold for similarity_score_threshold
@@ -173,10 +174,8 @@ qa = create_retrieval_chain(retriever, combine_docs_chain)
 print("retrival start")
 t = time.time()
 
-# response = qa.invoke({"input": prompt_tempt_que.format(input = "What is the current skin temperature of the virtual patient?")})
-# chain_type_kwargs = {"prompt": prompt}
-# qa = RetrievalQA.from_chain_type(llm=llm, chain_type="stuff", retriever=retriever, return_source_documents=True, chain_type_kwargs=chain_type_kwargs, verbose=True)
-response = qa.invoke({"input": basic})
+response = qa.invoke({"input": prompt_tempt_que.format(input = "What is the current skin temperature of the virtual patient?")})
+# response = qa.invoke({"input": combined})
 print("time taken (seconds): " + str(time.time() - t))
 # for basic question:
 # 1330 seconds with helper functions and huatuoskywork (may be due to lack of cache?), mmr select 5 chunk from 15 retrived

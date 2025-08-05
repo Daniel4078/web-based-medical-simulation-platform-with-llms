@@ -1,4 +1,4 @@
-The Pulse Physiology Engine (PE) supports hooking up the virtual patient with the following three types of medical equipment: Bag Valve Mask; Extracorporeal Membrane Oxygenation; and Mechanical Ventilator. The user can setup and attach the equipment to the virtual patient by creating actions related to the equipment and set the corresponding parameter. 
+The Pulse Physiology Engine (PE) supports hooking up the virtual patient with the following three types of medical equipment: Bag Valve Mask; Extracorporeal Membrane Oxygenation (ECMO); and Mechanical Ventilator. The user can setup and attach the equipment to the virtual patient by creating actions related to the equipment and set the corresponding parameter with commands like this: equipment.get<property with scalar datatype>.set_value(<scalar value>,<corresponding scalar unit>) and equipment.set<property with enum data dtype>(<corresponding enum state>).
 
 Here is an example codes for using the Bag Valve Mask:
 cfg = SEBagValveMaskConfiguration()
@@ -22,115 +22,39 @@ ventilation.get_pressure().set_value(.2, PressureUnit.psi)
 ventilation.set_state(eSwitch.On)
 pulse.process_action(ventilation)
 
-Here is an example of creating custom ventilator mode for a mechanical ventilator:
-mechanical_ventilator_cfg = SEMechanicalVentilatorConfiguration()
-mechanical_ventilator = mechanical_ventilator_cfg.get_settings()
-respiration_rate_per_min = 20.0
-ie_ratio = 0.5
-total_period_s = 60.0 / respiration_rate_per_min
-inspiratory_period_s = ie_ratio * total_period_s / (1 + ie_ratio)
-expiratory_period_s = total_period_s - inspiratory_period_s
-mechanical_ventilator.set_connection(eSwitch.On)
-mechanical_ventilator.set_inspiration_waveform(eDriverWaveform.Square)
-mechanical_ventilator.set_expiration_waveform(eDriverWaveform.Square)
-mechanical_ventilator.get_peak_inspiratory_pressure().set_value(21.0, PressureUnit.cmH2O)
-mechanical_ventilator.get_positive_end_expired_pressure().set_value(10.0, PressureUnit.cmH2O)
-mechanical_ventilator.get_fraction_inspired_gas("Oxygen").get_fraction_amount().set_value(0.5)
-mechanical_ventilator.get_inspiration_machine_trigger_time().set_value(expiratory_period_s, TimeUnit.s)
-mechanical_ventilator.get_expiration_cycle_time().set_value(inspiratory_period_s, TimeUnit.s)
-pulse.process_action(mechanical_ventilator_cfg)
+_state is a property of the "SEMechanicalVentilation" class, it is not requestable. Its datatype is eSwitch. It stores if the Mechanical Ventilation equipment is connected to the virtual patient.
 
+_pressure is a property of the "SEMechanicalVentilation" class, it is not requestable. Its datatype is SEScalarPressure. It stores the air pressure Mechanical Ventilation equipment provides to help the virtual patient breath.
 
-Here is a list of all the attributes of the "SEBagValveMask" class (a subclass of the "SEEquipment" class), which represents a Bag Valve Mask equipment:
-* _connection: type is eSwitch, stores if the equipment is connected to the patient.
-* _bag_resistance: type is SEScalarPressureTimePerVolume, stores the mask bag's resistance.
-* _connection_volume: type is SEScalarVolume, stores the dead space volume of the mask's connection to the patient.
-* _filter_resistance: type is SEScalarPressureTimePerVolume, stores the mask filter's resistance.
-* _filter_volume: type is SEScalarVolume, stores the dead space volume of the mask's filter.
-* _seal_resistance: type is SEScalarPressureTimePerVolume, stores the mask seal's resistance.
-* _valve_positive_end_expired_pressure: type is ScalarPressure, stores the maximum extrinsic pressure above atmosphere on the mask's valve at the end of exhalation. 
-* _valve_resistance: type is SEScalarPressureTimePerVolume, stores the mask valve's resistance. 
-* _valve_volume: type is SEScalarVolume, stores the dead space volume of the mask's valve. 
-* _fraction_inspired_gasses: a list of objects of type SESubstanceFraction, stores the ratios of each gas substances in the gas mixture supplied by the mask. 
-* _concentration_inspired_aerosol: type List of objects of SESubstanceConcentration, stores the concentrations of all aerosolized substances in the gas mixture supplied by the mask.
+_flow is a property of the "SEMechanicalVentilation" class, it is not requestable. Its datatype is SEScalarVolumePerTime. It stores the air flow rate Mechanical Ventilation equipment provides to help the virtual patient breath.
 
-Here is a list of all the attributes of the "SEECMOSettings" class (a subclass of the "SEEquipment" class), which represents an ECMO equipment:
-* _inflow_location: type is eECMOCannulationLocation, stores where the ECMO insert tube that drains blood.
-* _outflow_location: type is eECMOCannulationLocation, stores where the ECMO insert tube that returns blood.
-* _oxygenator_volume: type is SEScalarVolume, stores the volume of the ECMO's oxygenator including the volume in the device and tubing.
-* _transfusion_flow: type is SEScalarVolumePerTime, stores the total compliance of the entire mechanical ventilator circuit of ECMO.
-* _substance_compound: stores the name of the compound that is added to the ECMO's oxygenator, you only need to set this parameter or the next one.
-* _substance_concentrations: a list of objects of class SESubstanceConcentration, stores the substance concentrations in the ECMO's oxygenator, you only need to set this parameter or the one before.
+_connection is a property of the "SEBagValveMask" class, it is not requestable. Its datatype is eSwitch. It stores if the Bag Valve Mask equipment is connected to the virtual patient.
 
-Here is part 1 of all the attributes/properties of the "SEMechanicalVentilatorSettings" class (a subclass of the "SEEquipment" class) that be used as the PROPERTY when requesting data with "SEDataRequest" (except ExpirationWaveform and Connection), along with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and definitions.
-* Connection: type is eSwitch, stores if the equipment is connected to the patient, not available for monitoring.
-* ConnectionVolume: type is SEScalarVolume, stores the dead space volume of the connection (i.e., mask/tube).
-* Compliance: type is SEScalarVolumePerPressure, stores the total compliance of the entire mechanical ventilator circuit.
-* ExpirationLimbVolume: type is SEScalarVolume, stores the dead space volume of the expiratory limb.
-* ExpirationTubeResistance: type is SEScalarPressureTimePerVolume, stores the total resistance of expiratory limb tubing.
-* ExpirationValveResistance: type is SEScalarPressureTimePerVolume,stores  the total resistance of expiratory valves.
-* ExpirationValveVolume: type is SEScalarVolume, stores the dead space volume of the expiratory valve.
-* ExpirationWaveform: type is eDriverWaveform, stores the type of expiration pressure wave form the driver aims for, not available for monitoring.
-* ExpirationWaveformPeriod: type is SEScalarTime, stores the time for the expiration wave form to reach minimum value.
+_bag_resistance is a property of the "SEBagValveMask" class, it can be requested by setting property="BagResistance". Its datatype is SEScalarPressureTimePerVolume. It stores the Bag Valve Mask's bag resistance.
 
-Here is part 2 of all the attributes/properties of the "SEMechanicalVentilatorSettings" class (a subclass of the "SEEquipment" class) that be used as the PROPERTY when requesting data with "SEDataRequest" (except InspirationWaveform), along with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and definitions.
-* InspirationPauseTime: type is SEScalarTime, stores the time of plateau (when driver pressure is constant) between inspiration and expiration.
-* InspirationMachineTriggerTime: type is SEScalarTime, stores the total length of expiration phase passed to trigger inspiration phase.
-* InspirationLimbVolume: type is SEScalarVolume, stores the dead space volume of the inspiratory limb.
-* InspirationTubeResistance: type is SEScalarPressureTimePerVolume, stores the total resistance of inspiratory limb tubing.
-* InspirationValveResistance: type is SEScalarPressureTimePerVolume, stores the total resistance of inspiratory valves.
-* InspirationValveVolume: type is SEScalarVolume, stores the dead space volume of the inspiratory valve.
-* InspirationWaveform: type is eDriverWaveform, stores the type of inspiration pressure wave form the driver aims for, not available to be monitored.
-* InspirationWaveformPeriod: type is SEScalarTime, stores the time for the inspiration waveform to reach maximum value.
+_connection_volume is a property of the "SEBagValveMask" class, it can be requested by setting property="FilterResistance".. Its datatype is SEScalarVolume. It stores the dead space volume of the Bag Valve Mask's connection to the virtual patient.
 
-Here is part 3 of all the attributes/properties of the "SEMechanicalVentilatorSettings" class (a subclass of the "SEEquipment" class) that be used as the PROPERTY when requesting data with "SEDataRequest", along with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and definitions.
-* DriverDampingParameter: type is SEScalarFrequency, stores the fractional change parameter to prevent abrupt changes to the driver.
-* ReliefValveThreshold: type is SEScalarPressure, stores the pressure at which the relief valve opens.
-* YPieceVolume: type is SEScalarVolume, stores the dead space volume of the Mechanical Ventilator's y-piece.
-* FractionInspiredGasses: a list of objects of SESubstanceFraction, stores the ratios of each gas substance in the gas mixture in the Mechanical Ventilator. 
-* ConcentrationInspiredAerosol: a list of objects of SESubstanceConcentration, stores the concentrations of added aerosolized substances in the Mechanical Ventilator.
-Also, only one of the following Expiratory Baseline attributes should be set for the "SEMechanicalVentilatorSettings" objects:
-* PositiveEndExpiredPressure: type is SEScalarPressure, stores the baseline extrinsic pressure above atmosphere that should be reached at the end of exhalation.
-* FunctionalResidualCapacity: type is SEScalarPressure, stores the baseline total lung volume that should be reached at the end of exhalation.
+_filter_resistance is a property of the "SEBagValveMask" class, it can be requested by setting property="SealResistance". Its datatype is SEScalarPressureTimePerVolume. It stores the Bag Valve Mask filter's resistance.
 
-Here is part 4 of all the attributes/properties of the "SEMechanicalVentilatorSettings" class (a subclass of the "SEEquipment" class) that be used as the PROPERTY when requesting data with "SEDataRequest", along with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and definitions.
-Only one of the following Expiration Cycle attributes should be set for the "SEMechanicalVentilatorSettings" objects.
-* ExpirationCycleFlow: type is SEScalarVolumePerTime, stores  the target ventilator sensor flow value needed to reach to trigger expiration phase.
-* ExpirationCyclePressure: type is SEScalarPressure, stores the target ventilator sensor pressure value needed to reach to trigger expiration phase.
-* ExpirationCycleTime: type is SEScalarTime, stores the total length of inspiration phase that need to pass to trigger expiration phase.
-* ExpirationCycleVolume: type is SEScalarVolume, stores the amount of ventilator sensor volume change (i.e., tidal volume) neede to trigger expiration phase.
-* ExpirationCycleRespiratoryModel: type is eSwitch, stores whether the expiration phase will be triggered by respiratory model event, default is off.
+_filter_volume is a property of the "SEBagValveMask" class, it can be requested by setting property="FilterVolume". Its datatype is SEScalarVolume. It stores the dead space volume of the Bag Valve Mask's filter.
 
-Here is part 5 of all the attributes/properties of the "SEMechanicalVentilatorSettings" class (a subclass of the "SEEquipment" class) that be used as the PROPERTY when requesting data with "SEDataRequest", along with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and definitions.
-Only one of the following Inspiration Limit parameters should be set for the "SEMechanicalVentilatorSettings" objects.
-* InspirationLimitFlow: type is SEScalarVolumePerTime, stores the maximum/limit of ventilator sensor flow that will stop inspiration.
-* InspirationLimitPressure: type is SEScalarPressure, stores the maximum/limit of ventilator sensor pressure that will stop inspiration.
-* InspirationLimitVolume: type is SEScalarVolume, stores the maximum/limit of total lung volume that will stop inspiration.
-Also, only one of the following Inspiratory Target parameter should be set for the "SEMechanicalVentilatorSettings" objects.
-* PeakInspiratoryPressure: type is SEScalarVolumePerTimeData, stores the target air flow amout to reach at end of inhalation.
-* InspirationTargetFlow: type is SEScalarPressure, stores the target extrinsic pressure above atmosphere to reach at the end of inhalation.
+_seal_resistance is a property of the "SEBagValveMask" class, it can be requested by setting property="ConnectionVolume". Its datatype is SEScalarPressureTimePerVolume. It stores the Bag Valve Mask's seal resistance.
 
-Here is part 6 of all the attributes/properties of the "SEMechanicalVentilatorSettings" class (a subclass of the "SEEquipment" class) that be used as the PROPERTY when requesting data with "SEDataRequest" (except InspirationPatientTriggerRespiratoryModel), along with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and definitions.
-Only one of the following Inspiration Patient Trigger parameter should be set for the "SEMechanicalVentilatorSettings" objects.
-* InspirationPatientTriggerFlow: type is SEScalarVolumePerTime, stores the amount of ventilator sensor volume change needed to trigger inspiration phase.
-* InspirationPatientTriggerPressure: type is SEScalarPressure, stores the ventilator sensor pressure need to reach to trigger inspiration phase.
-* InspirationPatientTriggerRespiratoryModel: type is eSwitch, stores whether to trigger inspiration phase from respiratory model event, default is off, not available to be monitored.
+_valve_positive_end_expired_pressure is a property of the "SEBagValveMask" class, it can be requested by setting property="ValveVolume". Its datatype is ScalarPressure. It stores the maximum extrinsic pressure above atmosphere on the Bag Valve Mask's valve at the end of virtual patient's exhalation. 
 
+_valve_resistance is a property of the "SEBagValveMask" class, it can be requested by setting property="ValvePositiveEndExpiratoryPressure". Its datatype is SEScalarPressureTimePerVolume. It stores the Bag Valve Mask valve's resistance. 
 
-Here are all the properties of Bag Valve Mask that can be used as the PROPERTY when requesting data with "SEDataRequest", along with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and definitions:
-* BreathState: type is eBreathState, stores the current breathing state the virtual patient is in.
-* Connection: type is eSwitch, stores If the equipment is connected to the virtual patient or not.
-* BagResistance: type is SEScalarPressureTimePerVolume, stores the bag's resistance to air flow.
-* FilterResistance: type is SEScalarPressureTimePerVolume, stores the filter's resistance to air flow.
-* SealResistance: type is SEScalarPressureTimePerVolume, stores the seal's resistance to air flow.
-* FilterVolume: type is SEScalarVolume, stores The dead space volume of the filter.
-* ConnectionVolume: type is SEScalarVolume, stores the total dead space volume of the connection parts with the patient like mask and tube.
-* ValveVolume: type is SEScalarVolume, stores the dead space volume of the valve.
-* ValvePositiveEndExpiratoryPressure: type is SEScalarPressure, stores the maximum extrinsic pressure above atmosphere at the end of exhalation.
-* ValveResistance: type is SEScalarPressureTimePerVolume, stores the valve's resistance to air flow.
+_valve_volume is a property of the "SEBagValveMask" class, it can be requested by setting property="ValveResistance". Its datatype is SEScalarVolume. It stores the dead space volume of the Bag Valve Mask's valve. 
 
-Here are all the properties of ECMO that can be used as the PROPERTY when requesting data with "SEDataRequest", along with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and definitions:
-* OxygenatorVolume: type is SEScalarVolume, stores the volume of the oxygenator plus the volume in the device and tubing.
-* TransfusionFlow: type is SEScalarVolumePerTime, stores the total compliance of the entire mechanical ventilator circuit.
+_fraction_inspired_gasses is a property of the "SEBagValveMask" class, it is not requestable. It is a list of objects of type SESubstanceFraction. It stores the ratios of each gas substances in the gas mixture supplied by the Bag Valve Mask.
+_concentration_inspired_aerosol is a property of the "SEBagValveMask" class, it is not requestable. It is a list of objects of SESubstanceConcentration. It stores the concentrations of all aerosolized substances in the gas mixture supplied by the Bag Valve Mask.
 
-Here are all the properties of ECG that can be used as the PROPERTY when requesting data with "SEDataRequest", along with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and definitions: Lead1ElectricPotential; Lead2ElectricPotential; Lead3ElectricPotential; Lead4ElectricPotential; Lead5ElectricPotential; Lead6ElectricPotential; Lead7ElectricPotential; Lead8ElectricPotential; Lead9ElectricPotential; Lead10ElectricPotential; Lead11ElectricPotential; Lead12ElectricPotential. All of these properties are of the same datatype SEScalarElectricPotential, and they each stores the electric potential signal deceived from each one of the twelve lead of the ECG equipment
+_inflow_location is a property of the "SEECMO" class, it is not requestable. Its datatype is eECMOCannulationLocation. It stores where on the virtual patient the ECMO inserts tube that drains blood.
+_outflow_location is a property of the "SEECMO" class, it is not requestable. Its datatype is eECMOCannulationLocation. It stores where on the virtual patient the ECMO inserts tube that returns blood.
+
+_oxygenator_volume is a property of the "SEECMO" class, it can be requested by setting property="OxygenatorVolume". Its datatype is SEScalarVolume. It stores the volume of the ECMO's oxygenator including the volume in the device and tubing.
+
+_transfusion_flow is a property of the "SEECMO" class, it can be requested by setting property="TransfusionFlow". Its datatype is SEScalarVolumePerTime. It stores the total compliance of the entire mechanical ventilator circuit of the ECMO.
+
+_substance_compound is a property of the "SEECMO" class, it is not requestable. It stores the name of the compound that is added to the ECMO's oxygenator, you only need to set this parameter or the next one.
+_substance_concentrations is a property of the "SEECMO" class, it is not requestable. It is a list of objects of class SESubstanceConcentration, stores the substance concentrations in the ECMO's oxygenator, you only need to set this parameter or the one before.

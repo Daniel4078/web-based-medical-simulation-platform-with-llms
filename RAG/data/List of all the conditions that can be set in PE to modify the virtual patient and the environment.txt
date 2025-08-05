@@ -1,39 +1,55 @@
-Users can get and apply Conditions (objects of various subclasses under the "SEPatientCondition" class) to both the virtual patient and the surrounding environment to tell the Pulse Physiology Engine to apply certain static modifications to the internal model before the simulation starts, which simulate the effect of those specified conditions in real life. The various parameters of the applied conditions can be edited during simulations.
-You can get a condition to the virtual patient in this way: "condition = pc.get_conditions().get_XXX()". Where XXX is the name of a condition given in the list below
-Then you can get and edit the parameters of that condition to define the scope/severities of the condition and thus apply/activate it. Here is an example of getting and applying severe Sepsis to the virtual patient: "sepsis = pc.get_conditions().get_sepsis(); sepsis.get_severity.set_value(0.8)" or "sepsis = pc.get_conditions().get_sepsis(); sepsis._severity=SEScalar0To1(); sepsis._severity._value=0.8"
+Users can apply Conditions (objects of various subclasses under the "SEPatientCondition" class) on the virtual patient to command the Pulse Physiology Engine to simulate the applied Conditions' effect in real life. Conditions that Pulse Physiology Engine supports can be acquired in this way: "target_condition = pc.get_conditions().get_XXX()", where XXX is the name of the target condition. The attributes of that acquried Condition can be edited like this example of getting and applying severe Sepsis to the virtual patient: "sepsis = pc.get_conditions().get_sepsis(); sepsis.get_severity.set_value(0.8)" or "sepsis = pc.get_conditions().get_sepsis(); sepsis._severity=SEScalar0To1(); sepsis._severity._value=0.8". 
 
-Here is part 1 of all the conditions that can be applied to the virtual patient, including what they represent and their corresponding attributes:
-* acute_respiratory_distress_syndrome: A type of respiratory by rapid onset of widespread inflammation in the lungs. It has attribute "_severities": a dictionary mapping compartments of type eLungCompartment to severities of type SEScalar0To1, representing impairment severities for each of the lung compartments.
-* chronic_anemia: A condition of reduced red blood cells, reduces the amount of hemoglobin in the blood. It has attribute "_reduction_factor": type SEScalar0To1, which is the fraction to reduce the amount of hemoglobin by.
-* chronic_obstructive_pulmonary_disease: Chronic Obstructive Pulmonary Disease is an obstructive lung disease characterized by chronically reduced airflow into the lungs. It has attribute "_bronchitis_severity": type is SEScalar0To1, representing scale of effect. It also has attribute "_emphysema_severities": a dictionary mapping compartments of type eLungCompartment to severities of type SEScalar0To1, representing impairment severities for each of the lung compartments.
-* chronic_pericardial_effusion: Pericardial effusion is an abnormal accumulation of fluid in the pericardial cavity. It has attribute "_accumulated_volume": type is SEScalarVolume, represent the amount of fluid in the pericardial cavity.
+acute_respiratory_distress_syndrome is a Condition that can be applied on the virtual patient. It simulates a respiratory distress caused by rapid onset of widespread inflammation in the lungs. It has attribute "_severities": a dictionary mapping compartments of type eLungCompartment to severities of type SEScalar0To1, representing impairment severities for each of the lung compartments.
 
-Here is part 2 of all the conditions that can be applied to the virtual patient, including what they represent and their corresponding attributes:
-* chronic_renal_stenosis: Narrowing of the renal artery.It has attribute "_right_kidney_severity": type is SEScalar0To1, representing scale of affect. It also has attribute "_left_kidney_severity": type is SEScalar0To1, stores the scale of affect.
-* chronic_ventricular_systolic_dysfunction: Impairment of the ventricular contraction. It does not have any attribute.
-* SEDehydration: Simulate a lack of total body water. This model is nearly isotonic as if fluid was lost through excessive sweating. It has attribute "_severity": type is SEScalar0To1, stores the scale of affect.
-* SEImpairedAlveolarExchange: A generic way to specify the effectiveness of alveolar exchange by setting 1 of the 3 attributes it has: "_impaired_surface_area": type is SEScalarArea, stores the surface Area of the impaired alveoli; "_impaired_fraction": type is SEScalar0To1, representing fraction of surface area impaired on alveoli; "_severity": type is SEScalar0To1, stores the scale of affect.
+chronic_anemia is a Condition that can be applied on the virtual patient. It simulates a lack of red blood cells (and so hemoglobin) in the virtual patient's blood. It has attribute "_reduction_factor": type SEScalar0To1, which is the fraction to reduce the amount of hemoglobin by.
 
-Here is part 3 of all the conditions that can be applied to the virtual patient, including what they represent and their corresponding attributes:
-* SEPneumonia: A form of pneumonia that affects one or more lobes of the lungs. As fluid fills portions of the lung it becomes more difficult to breath and the gas diffusion surface area in the alveoli is reduced. It has attribute "_severities": a dictionary mapping compartments of type eLungCompartment to severities of type SEScalar0To1, stores the impairment severities for each of the lung compartments.
-* SEPulmonaryFibrosis: A restrictive lung disease that causes increase in the connective tissue of the lung. It has attribute "_severity": type is SEScalar0To1, stores the scale of effect.
-* SEPulmonaryShunt: A condition that the alveoli of the lungs are perfused with blood as normal, but ventilation (the supply of air) fails to supply the perfused region. It has attribute "_severity": type is SEScalar0To1, stores the scale of effect.
-* SESepsis: A condition caused by the body's over response to an infection. It has attribute "_severity": type is SEScalar0To1, stores the scale of effect.
+chronic_obstructive_pulmonary_disease is a Condition that can be applied on the virtual patient. It simulates a obstructive lung disease characterized by chronically reduced airflow into the virtual patient's lungs. It has attribute "_bronchitis_severity": type is SEScalar0To1, which stores the condition's scale of effect. It also has attribute "_emphysema_severities": a dictionary mapping compartments of type eLungCompartment to severities of type SEScalar0To1, representing impairment severities for each of the lung compartments.
 
-The user confiure conditions on the environment by getting the "SEEnvironmentalConditions" object for the current simulation like: "env=pc.get_conditions().get_initial_environmental_conditions()", and then modify the conditions by setting the properties of "SEEnvironmentalConditions", which are listed below:
-* _surrounding_type: type is eSurroundingType, stores if the environment condition is filled with air, or the patient is submerged in water.
-* _air_density: type is SEScalarMassPerVolume, stores the local ambient density of the surrounding atmosphere.
-* _air_velocity: type is SEScalarLengthPerTime, stores the velocity of the surrounding air relative to the patient.
-* _ambient_temperature: type is SEScalarTemperature, stores the local ambient temperature of the environment.
-* _atmospheric_pressure: type is SEScalarPressure, stores the local ambient pressure of the surrounding atmosphere.
-* _clothing_resistance: type is SEScalarHeatResistanceArea, stores the average thermal resistance of patient's clothing.
-* _emissivity: type is SEScalar0To1, stores the efficiency of the patient's surface to emit thermal energy.
-* _mean_radiant_temperature: type is SEScalarTemperature, stores the uniform temperature of an imaginary enclosure in which the patient's body would produce same radiant heat transfer as in the actual non-uniform enclosure.
-* _mechanical_dead_space: type is SEScalarVolume, stores the volumn of external extension of physiological dead space, such as a face mask or diving helmet.
-* _relative_humidity: type is SEScalar0To1, stores the local ambient ratio of the partial pressure of water vapor to the equilibrium vapor pressure of water at the same temperature.
-* _respiration_ambient_temperature: type is SEScalarTemperature, stores the local ambient temperature of the surrounding air that is inhaled.
-* _ambient_gasses: a list containing objects of SESubstanceFraction, stores gas substances in the mixture.
-* _ambient_aerosols: a list containing objects of SESubstanceConcentration, stores aerosol substances in the mixture.
+chronic_pericardial_effusion is a Condition that can be applied on the virtual patient. It simulates an abnormal accumulation of fluid in the virtual patient's pericardial cavity. It has attribute "_accumulated_volume": type is SEScalarVolume, represent the amount of fluid in the pericardial cavity.
+
+chronic_renal_stenosis is a Condition that can be applied on the virtual patient. It simulates the narrowing of the virtual patient's renal artery. It has attribute "_right_kidney_severity": type is SEScalar0To1, which stores the condition's scale of effect. It also has attribute "_left_kidney_severity": type is SEScalar0To1, which stores the condition's scale of effect.
+
+chronic_ventricular_systolic_dysfunction is a Condition that can be applied on the virtual patient. It simulates an impairment of the virtual patient's ventricular contraction. It does not have any attribute.
+
+dehydration is a Condition that can be applied on the virtual patient. Simulate a lack of total body water. This model is nearly isotonic as if fluid was lost through excessive sweating. It has attribute "_severity": type is SEScalar0To1, which stores the condition's scale of effect.
+
+impaired_alveolar_exchange is a Condition that can be applied on the virtual patient. It simulates a reduction in the virtual patient's alveolar exchange effectiveness. The reduction level can be customized by setting 1 of the 3 attributes it has: 1. "_impaired_surface_area": type is SEScalarArea, stores the surface Area of the impaired alveoli; 2. "_impaired_fraction": type is SEScalar0To1, representing fraction of surface area impaired on alveoli; 3. "_severity": type is SEScalar0To1, which stores the condition's scale of effect.
+
+pneumonia is a Condition that can be applied on the virtual patient. It simulates a form of pneumonia that affects one or more lobes of the virtual patient's lungs. It has attribute "_severities": a dictionary mapping compartments of type eLungCompartment to severities of type SEScalar0To1, stores the impairment severities for each of the lung compartments.
+
+pulmonary_fibrosis is a Condition that can be applied on the virtual patient. It simulates a restrictive lung disease that causes increase in the connective tissue of the virtual patient's lung. It has attribute "_severity": type is SEScalar0To1, which stores the condition's scale of effect.
+
+pulmonary_shunt is a Condition that can be applied on the virtual patient. It simulates the situation that the alveoli of the lungs are perfused with blood as normal, but ventilation (the supply of air) fails to supply the perfused region. It has attribute "_severity": type is SEScalar0To1, which stores the condition's scale of effect.
+
+sepsis is a Condition that can be applied on the virtual patient. It simulates the virtual patient body's over response to infection. It has attribute "_severity": type is SEScalar0To1, which stores the condition's scale of effect.
+
+The user can configure and apply conditions on the environment around the virtual patient by first acquiring the "SEEnvironmentalConditions" object like this: "env=pc.get_conditions().get_initial_environmental_conditions()", and then editing the "SEEnvironmentalConditions" object's properties that describes the current state of the environment the virtual patient is in.
+
+_surrounding_type is a property of "SEEnvironmentalConditions", it is not requestable. Its datatype is eSurroundingType. It stores if the environment condition is filled with air, or the virtual patient is submerged in water.
+
+_air_density is a property of "SEEnvironmentalConditions", it can be requested by setting property="AirDensity". Its datatype is SEScalarMassPerVolume. It stores the local ambient density of the virtual patient's surrounding atmosphere.
+
+_air_velocity is a property of "SEEnvironmentalConditions", it can be requested by setting property="AirVelocity". Its datatype is SEScalarLengthPerTime. It stores the velocity of the surrounding air relative to the virtual patient.
+
+_ambient_temperature is a property of "SEEnvironmentalConditions", it can be requested by setting property="AmbientTemperature". Its datatype is SEScalarTemperature. It stores the local ambient temperature of the virtual patient's surrounding environment.
+
+_atmospheric_pressure is a property of "SEEnvironmentalConditions", it can be requested by setting property="AtmosphericPressure". Its datatype is SEScalarPressure. It stores the local ambient pressure of the virtual patient's surrounding atmosphere.
+
+_clothing_resistance is a property of "SEEnvironmentalConditions", it can be requested by setting property="ClothingResistance". Its datatype is SEScalarHeatResistanceArea. It stores the average thermal resistance of virtual patient's clothing.
+
+_emissivity is a property of "SEEnvironmentalConditions", it can be requested by setting property="Emissivity". Its datatype is SEScalar0To1. It stores the efficiency of the virtual patient's surface to emit thermal energy.
+
+_mean_radiant_temperature is a property of "SEEnvironmentalConditions", it can be requested by setting property="MeanRadiantTemperature". Its datatype is SEScalarTemperature. It stores the uniform temperature of an imaginary enclosure in which the virtual patient's body would produce same radiant heat transfer as in the actual non-uniform enclosure.
+
+_mechanical_dead_space is a property of "SEEnvironmentalConditions", it can be requested by setting property="MechanicalDeadSpace". Its datatype is SEScalarVolume, stores the volumn of external extension of physiological dead space, such as a face mask or diving helmet.
+
+_relative_humidity is a property of "SEEnvironmentalConditions", it can be requested by setting property="RelativeHumidity". Its datatype is SEScalar0To1, stores the local ambient ratio of the partial pressure of water vapor to the equilibrium vapor pressure of water at the same temperature.
+
+_respiration_ambient_temperature is a property of "SEEnvironmentalConditions", it can be requested by setting property="RespirationAmbientTemperature". Its datatype is SEScalarTemperature, stores the local ambient temperature of the surrounding air that is inhaled by the virtual patient.
+
+_ambient_gasses is a property of "SEEnvironmentalConditions", it is not requestable. It is a list containing objects of SESubstanceFraction, that stores the gas substances in the gas mixture of the environment's atmosphere.
+_ambient_aerosols is a property of "SEEnvironmentalConditions", it is not requestable. It is a list containing objects of SESubstanceConcentration, stores aerosol substances in the gas mixture of the environment's atmosphere.
 
 Here are examples of applying various conditions to the current simulated environment: 
 env = pc.get_conditions().get_initial_environmental_conditions()

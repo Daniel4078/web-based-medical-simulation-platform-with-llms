@@ -1,10 +1,14 @@
 The Pulse Physiology Engine allows users to apply a wide range of actions to the virtual patient, to the environment surrounding the virtual patient, and to the equipment used on the virtual patient. Their effects are controlled by various properties that depends on each specific actions. Here is a list of all the actions supported by the Pulse Physiology Engine, note that the actual class name to use when creating an action is to add 'SE' before the action name, like action"AcuteStress"'s class name is SEAcuteStress.
 
-* Here are all the actions that are applied on the whole virtual patient (child classes of SEPatientAction) without a specified compartment and do not involve substances: "AcuteRespiratoryDistressSyndromeExacerbation", "AcuteStress", "AirwayObstruction", "Arrhythmia", "AsthmaAttack", "BrainInjury", "Bronchoconstriction", "ChestCompressionAutomated", "ChestCompressionInstantaneous", "ChestOcclusiveDressing", "ChronicObstructivePulmonaryDiseaseExacerbation", "ConsciousRespiration", "ForcedExhale", "ForcedInhale", "ForcedPause", "ConsumeNutrients", "Dyspnea", "Exercise", "LeftHemothorax" & "RightHemothorax" (these share the same class name SEHemothorax), "ImpairedAlveolarExchangeExacerbation", "Intubation", "MechanicalVentilation", "NeedleDecompression", "PericardialEffusion", "PneumoniaExacerbation", "PulmonaryShuntExacerbation", "RespiratoryFatigue", "SupplementalOxygen", "LeftClosedTensionPneumothorax" & "LeftOpenTensionPneumothorax" & "RightClosedTensionPneumothorax" & "RightOpenTensionPneumothorax" (these share the same class name SETensionPneumothorax), "LeftTubeThoracostomy" & "RightTubeThoracostomy" (these share the same class name SETubeThoracostomy), "Urinate".
-* "Hemorrhage" is a special kind of action that that is applied on a specific compartment in the virtual patient, which do not involve substances.
-* "SubstanceBolus", "SubstanceInfusion", "SubstanceCompoundInfusion" are actions that introduce certain substances into the virtual patient without targeting a specific compartment.
-* "ChangeEnvironmentalConditions", "ThermalApplication" are actions that are applied on the environment, they do not target a specific compartment and do not involve substances.
-* Here are all the actions that are applied on a piece of equipment, they do not target a specific compartment and do not directly involve substances: "BagValveMaskAutomated", "BagValveMaskSqueeze", "ECMOConfiguration", "MechanicalVentilatorLeak", "MechanicalVentilatorPressureControl", "MechanicalVentilatorVolumeControl".
+Here are all the actions that are applied on the whole virtual patient (child classes of SEPatientAction) without a specified compartment and do not involve substances: "AcuteRespiratoryDistressSyndromeExacerbation", "AcuteStress", "AirwayObstruction", "Arrhythmia", "AsthmaAttack", "BrainInjury", "Bronchoconstriction", "ChestCompressionAutomated", "ChestCompressionInstantaneous", "ChestOcclusiveDressing", "ChronicObstructivePulmonaryDiseaseExacerbation", "ConsciousRespiration", "ForcedExhale", "ForcedInhale", "ForcedPause", "ConsumeNutrients", "Dyspnea", "Exercise", "LeftHemothorax" & "RightHemothorax" (these share the same class name SEHemothorax), "ImpairedAlveolarExchangeExacerbation", "Intubation", "MechanicalVentilation", "NeedleDecompression", "PericardialEffusion", "PneumoniaExacerbation", "PulmonaryShuntExacerbation", "RespiratoryFatigue", "SupplementalOxygen", "LeftClosedTensionPneumothorax" & "LeftOpenTensionPneumothorax" & "RightClosedTensionPneumothorax" & "RightOpenTensionPneumothorax" (these share the same class name SETensionPneumothorax), "LeftTubeThoracostomy" & "RightTubeThoracostomy" (these share the same class name SETubeThoracostomy), "Urinate".
+
+"Hemorrhage" is a special kind of action that that is applied on a specific compartment in the virtual patient, which do not involve substances.
+
+"SubstanceBolus", "SubstanceInfusion", "SubstanceCompoundInfusion" are actions that introduce certain substances into the virtual patient without targeting a specific compartment.
+
+"ChangeEnvironmentalConditions", "ThermalApplication" are actions that are applied on the environment, they do not target a specific compartment and do not involve substances.
+
+Here are all the actions that are applied on a piece of equipment, they do not target a specific compartment and do not directly involve substances: "BagValveMaskAutomated", "BagValveMaskSqueeze", "ECMOConfiguration", "MechanicalVentilatorLeak", "MechanicalVentilatorPressureControl", "MechanicalVentilatorVolumeControl".
 
 Here are all the properties of the "AcuteRespiratoryDistressSyndromeExacerbation" action that can be set, along with their corresponding datatypes. 
 * _severities (not requestable): a dictionary mapping objects of class eLungCompartment to objects of class SEScalar0To1, stores the respiratory distress's severity for each of the virtual patient's long's compartments.
@@ -154,32 +158,13 @@ Both "LeftTubeThoracostomy" and "RightTubeThoracostomy" actions are objects of c
 * "BagVolume": type is SEScalarVolume, sets the amount of the compound in the bag to be infused.
 * _compound (not requestable): the name of the compound to be infused.
 
-"ChangeEnvironmentalConditions" is the kind of action that directly changes the configuration of the environment around the virtual patient. Here is part 1 of its properties with corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest": 
-* "AirDensity": type is SEScalarMassPerVolume, sets local ambient density of the surrounding atmosphere.
-* "AirVelocity": type is SEScalarLengthPerTime, sets velocity of the surrounding air relative to the patient.
-* "AmbientTemperature": type is SEScalarTemperature, sets local ambient temperature of the surrounding air / (fluid if submerged).
-* "AtmosphericPressure: type is SEScalarPressure, sets local ambient pressure of the surrounding atmosphere.
-* "ClothingResistance": type is SEScalarHeatResistanceArea, sets average thermal resistance of all patient clothing.
-* "Emissivity": type is SEScalar0To1, sets efficiency of the patient's surface to emit thermal energy.
-* "MeanRadiantTemperature": type is SEScalarTemperature, sets the uniform temperature of an imaginary enclosure in which the radiant heat transfer from the patient's body is equal to the radiant heat transfer in the actual non-uniform enclosure.
-* "MechanicalDeadSpace": type is SEScalarVolume, sets volume of breathing gas that functions as an external extension of the physiological dead space, such as with a face mask or diving helmet.
-
-"ChangeEnvironmentalConditions" is the kind of action that directly changes the configuration of the environment around the virtual patient. Here is part 2 of its properties with corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
-* "RelativeHumidity": type is SEScalar0To1, sets local ambient ratio of the partial pressure of water vapor to the equilibrium vapor pressure of water at the same temperature.
-* "RespirationAmbientTemperature": type is SEScalarTemperature, sets local ambient temperature of the surrounding air that is inhaled.
-* get_environmental_conditions._surrounding_type (not requestable): type is eSurroundingType, sets whether the virtual patient is submerged.
-* get_environmental_conditions._ambient_gasses (not requestable): a list containing objects of class SESubstanceFraction, stores all the gas substances in the environment.
-* get_environmental_conditions._ambient_aerosols (not requestable): a list containing objects of class SESubstanceConcentration, stores all the aerosol substances in the environment.
-
-"ThermalApplication" is the kind of action that introduce a new heating or cooling source, or something of fixed temperature near the virtual patient. Here is part 1 of its properties with corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest".
+"ThermalApplication" is the kind of action that introduce a new heating or cooling source, or something of fixed temperature near the virtual patient. Here are all of its properties with corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
 * "ActiveHeating-Power": type is SEScalarPower, sets the heat source's power.
 * "ActiveHeating-SurfaceArea": type is SEScalarArea, sets the surface area of the virtual patient that is affected by the heat source.
 * "ActiveHeating-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the heat source.
 * "ActiveCooling-Power": type is SEScalarPower, sets the heat sink's power.
 * "ActiveCooling-SurfaceArea": type is SEScalarArea, sets the surface area of the virtual patient that is affected by the heat sink.
-* "ActiveCooling-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the heat sink.
-
-"ThermalApplication" is the kind of action that introduce a new heating or cooling source, or something of fixed temperature near the virtual patient. Here is part 2 of its properties with corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
+* "ActiveCooling-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the heat sink.: 
 * "AppliedTemperature-Temperature": type is SEScalarTemperature, sets the constant temperature of an object being put near the patient.
 * "AppliedTemperature-SurfaceArea": type is SEScalarArea, sets the surface area of the virtual patient that is affected by the object with constant temperature.
 * "AppliedTemperature-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the object with constant temperature.
@@ -208,29 +193,25 @@ Both "LeftTubeThoracostomy" and "RightTubeThoracostomy" actions are objects of c
 "MechanicalVentilatorLeak" is the kind of action that triggers a leak in a Mechanical Ventilator equipment attached to the virtual patient. Here is all of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest":
 * "Severity": type is SEScalar0To1, stores the severity level of the leak in the Mechanical Ventilator. 0 means no leak.
 
-"MechanicalVentilatorPressureControl" is the kind of action that attach a Mechanical Ventilator equipment in the pressure control mode to the virtual patient. Here is part 1 of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable:
+"MechanicalVentilatorPressureControl" is the kind of action that attach a Mechanical Ventilator equipment in the pressure control mode to the virtual patient. Here are all of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable:
 * _mode (not requestable): type is eMechanicalVentilator_PressureControlMode, sets if the Mechanical Ventilator control the pressure by assist the virtual patient to breath on their own pace (AssistedControl), or by forcing a continuous breathing (ContinuousMandatoryVentilation).
 * "FractionInspiredOxygen": type is SEScalar0To1, sets the fraction of oxygen in the gas mixture provided by the Mechanical Ventilator.
 * "InspirationPatientTriggerFlow": type is SEScalarVolumePerTime, an optional property that sets the gas flow rate detected by Ventilator's sensor to trigger start of inspiration phase.
 * "InspirationPatientTriggerPressure": type is SEScalarPressure, an optional property that sets the gas pressure detected by Ventilator's sensor to trigger start of inspiration phase.
 * _inspiration_waveform (not requestable): type is eDriverWaveform, optional property that sets the pattern of gas pressure provided by the ventilator's driver during the inspiration phase.
-
-"MechanicalVentilatorPressureControl" is the kind of action that attach a Mechanical Ventilator equipment in the pressure control mode to the virtual patient. Here is part 2 of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable:
 * "InspiratoryPeriod": type is SEScalarTime, an optional property that sets the length of the inspiratory phase in one cycle of the Ventilator.
 * "InspiratoryPressure": type is SEScalarPressure, opertional property that sets the constant gas pressure provided by the ventilator's driver during the inspiration phase.
 * "PositiveEndExpiratoryPressure": type is SEScalarPressure, sets the positive gas pressure provided by ventilator's driver during the exhale phase.
 * "RespirationRate": type is SEScalarFrequency, sets the minimum respiration frequency that the ventilator will try to reach.
 * "Slope": type is SEScalarTime, an optional property that sets the time for the Mechanical Ventilator to reach PIP.
 
-"MechanicalVentilatorVolumeControl" is the kind of action that attach a Mechanical Ventilator equipment in the volume control mode to the virtual patient. Here is part 1 of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable:
+"MechanicalVentilatorVolumeControl" is the kind of action that attach a Mechanical Ventilator equipment in the volume control mode to the virtual patient. Here are all of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable:
 * _mode (not requestable): type is eMechanicalVentilator_VolumeControlMode, sets if the Mechanical Ventilator control the volumn by assist the virtual patient to breath on their own pace (AssistedControl), or by forcing a continuous breathing (ContinuousMandatoryVentilation).
 * "Flow": type is SEScalarVolumePerTime, sets the flow rate of gas drived by the Mechanical Ventilator.
 * "FractionInspiredOxygen": type is SEScalar0To1, sets the fraction of oxygen in the gas mixture provided by the Mechanical Ventilator.
 * "InspirationPatientTriggerFlow": type is SEScalarVolumePerTime, an optional property that sets the gas flow rate detected by Ventilator's sensor to trigger start of inspiration phase.
 * "InspirationPatientTriggerPressure": type is SEScalarPressure, an optional property that sets the gas pressure detected by Ventilator's sensor to trigger start of inspiration phase.
 * _inspiration_waveform (not requestable): type is eDriverWaveform, sets the pattern of gas pressure provided by the ventilator's driver during the inspiration phase.
-
-"MechanicalVentilatorVolumeControl" is the kind of action that attach a Mechanical Ventilator equipment in the volume control mode to the virtual patient. Here is part 2 of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable:
 * "InspiratoryPeriod": type is SEScalarTime, an optional property that sets the length of the inspiratory phase in one cycle of the Ventilator.
 * "PositiveEndExpiratoryPressure": type is SEScalarPressure, sets the positive gas pressure provided by ventilator's driver during the exhale phase.
 * "RespirationRate": type is SEScalarFrequency, sets the minimum respiration frequency that the ventilator will try to reach.
