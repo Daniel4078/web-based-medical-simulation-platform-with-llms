@@ -1,8 +1,5 @@
-# from langchain import PromptTemplate # deprecated
 from langchain_core.prompts import PromptTemplate
-# from langchain_community.llms import LlamaCpp
 from unsloth import FastLanguageModel
-from langchain.chains import RetrievalQA # deprecated
 from langchain.chains import create_retrieval_chain
 from langchain.chains.combine_documents import create_stuff_documents_chain
 from langchain_core.output_parsers import StrOutputParser
@@ -10,13 +7,9 @@ from langchain_core.runnables import RunnablePassthrough
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_huggingface.llms import HuggingFacePipeline
 from langchain_community.document_transformers import LongContextReorder
-# from fastapi import FastAPI, Request, Form, Response
-# from fastapi.responses import HTMLResponse
-# from fastapi.templating import Jinja2Templates
-# from fastapi.staticfiles import StaticFiles
-# from fastapi.encoders import jsonable_encoder
-from qdrant_client import QdrantClient
-from langchain_qdrant import QdrantVectorStore, RetrievalMode
+import numpy as np
+from qdrant_client import QdrantClient, models
+from langchain_qdrant import QdrantVectorStore, RetrievalMode, FastEmbedSparse
 import settings
 import json
 import os
@@ -28,18 +21,8 @@ from transformers import pipeline
 os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
-# app = FastAPI()
+os.environ['FASTEMBED_CACHE_PATH'] = '/vol/bitbucket/jw2824/cache'
 
-# templates = Jinja2Templates(directory="templates")
-# app.mount("/static", StaticFiles(directory="static"), name="static"
-
-# llm = LlamaCpp(
-#     model_path=settings.LLM_PATH,
-#     n_gpu_layers=-1,
-#     temperature=0.3,
-#     max_tokens=2048,
-#     top_p=1
-# )
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=settings.LLM_PATH,
@@ -56,11 +39,20 @@ pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tok
 llm = HuggingFacePipeline(pipeline=pipe)
 
 print("LLM Initialized....")
-print("load embedder")
+print("load embedders")
 embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=settings.model_kwargs, encode_kwargs=settings.encode_kwargs, show_progress=True)
-print(embeddings)
+sparse = FastEmbedSparse(providers=["CUDAExecutionProvider"], cuda = True)
+print("done")
 client = QdrantClient(path=settings.VECTOR_DB_path)
-db = QdrantVectorStore(client=client, embedding=embeddings, collection_name=settings.VECTOR_DB_NAME, retrieval_mode=RetrievalMode.DENSE) # experiment with the DENSE, the more complex Sparse and hybrid, needs
+db = QdrantVectorStore(
+    client=client,
+    collection_name=settings.VECTOR_DB_NAME,
+    embedding=embeddings,
+    sparse_embedding=sparse,
+    retrieval_mode=RetrievalMode.SPARSE,
+    vector_name='PubMedBERT_Embed',
+    sparse_vector_name='BM25',
+)
 # retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 10, "fetch_k": 30}, )
 retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, ) 
 # somehow the smallest chunk (or fusing similiar ones together) still does not help retrive the exact keyword matching, testing what the similiarity score is and maybe change embedder
@@ -73,25 +65,72 @@ retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
 # filter: Filter by document metadata
 # Maximal marginal relevance optimizes for similarity to the query AND diversity among selected documents, is better as my document mentions a lot of key words repetitively.
 
-# @app.get("/", response_class=HTMLResponse)
-# async def read_root(request: Request):
-#     return templates.TemplateResponse("index.html", {"request": request})
+# customize retriver function for hybrid search
+# query_text = " revent 80 cfm"
+# search_results = search(query_text)
+def search (client: QdrantClient, collection_name: str, query_text: str, alpha=60, default_rank=1000):
+    """
+    Optimized Reciprocal Rank Fusion (RRF) using NumPy for large rank lists.
+    :param rank_lists: A list of rank lists. Each rank list should be a list of (item, rank) tuples.
+    :param alpha: The parameter alpha used in the RRF formula. Default is 60.
+    :param default_rank: The default rank assigned to items not present in a rank list. Default is 1000.
+    :return: Sorted list of items based on their RRF scores.
+    """
+    # # Compute sparse and dense vectors
+    query_sparse_vectors = sparse.embed([query_text])
+    query_dense_vector = embeddings.embed_documents([query_text])
 
-# @app.post("/get_response")
-# async def get_response(query: str = Form(...)):
-#     chain_type_kwargs = {"prompt": prompt}
-#     qa = RetrievalQA.from_chain_type(llm=llm, chain_type="stuff", retriever=retriever, return_source_documents=True, chain_type_kwargs=chain_type_kwargs, verbose=True)
-#     response = qa(query)
-#     print(response)
-#     answer = response['result']
-#     source_document = response['source_documents'][0].page_content
-#     doc = response['source_documents'][0].metadata['source']
-#     response_data = jsonable_encoder(json.dumps({"answer": answer, "source_document": source_document, "doc": doc}))
-#     res = Response(response_data)
-#     return res
+    search_results = client.search_batch(
+        collection_name=collection_name,
+        requests=[
+            models.SearchRequest(
+                vector=models.NamedVector(
+                    name="PubMedBERT_Embed",
+                    vector=query_dense_vector[0].tolist(),
+                ),
+                limit=10,
+            ),
+            models.SearchRequest(
+                vector=models.NamedSparseVector(
+                    name="BM25",
+                    vector=models.SparseVector(
+                        indices=query_sparse_vectors[0].indices.tolist(),
+                        values=query_sparse_vectors[0].values.tolist(),
+                    ),
+                ),
+                limit=10,
+            ),
+        ],
+    )
 
-# put these set up code at the start of the hybrid agent code, so the main loop of hybrid agent can directly call the get response
-# function in its own scope and thread after user inputs to output suggested
+    rank_lists = [(point.id, rank + 1) for rank, point in enumerate(search_results)]
+    # Consolidate all unique items from all rank lists
+    all_items = set(item for rank_list in rank_lists for item, _ in rank_list)
+
+    # Create a mapping of items to indices
+    item_to_index = {item: idx for idx, item in enumerate(all_items)}
+
+    # Initialize a matrix to hold the ranks, filled with the default rank
+    rank_matrix = np.full((len(all_items), len(rank_lists)), default_rank)
+
+    # Fill in the actual ranks from the rank lists
+    for list_idx, rank_list in enumerate(rank_lists):
+        for item, rank in rank_list:
+            rank_matrix[item_to_index[item], list_idx] = rank
+
+    # Calculate RRF scores using NumPy operations
+    rrf_scores = np.sum(1.0 / (alpha + rank_matrix), axis=1)
+
+    # Sort items based on RRF scores
+    sorted_indices = np.argsort(-rrf_scores)  # Negative for descending order
+
+    # Retrieve sorted items
+    sorted_items = [(list(item_to_index.keys())[idx], rrf_scores[idx]) for idx in sorted_indices]
+
+    return client.retrieve(
+        collection_name=collection_name, ids=[item[0] for item in sorted_items]
+    )
+
 
 # testing
 basic = "User's Question: What are the valid units to use for the SEScalarPressureTimePerVolume datatype?"
