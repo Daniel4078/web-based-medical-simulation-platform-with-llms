@@ -1,11 +1,12 @@
-The Pulse Physiology Engine (PE) supports hooking up the virtual patient with the following three types of medical equipment: Bag Valve Mask; Extracorporeal Membrane Oxygenation (ECMO); and Mechanical Ventilator. The user can setup and attach the equipment to the virtual patient by creating actions related to the equipment and set the corresponding parameter with commands like this: equipment.get<property with scalar datatype>.set_value(<scalar value>,<corresponding scalar unit>) and equipment.set<property with enum data dtype>(<corresponding enum state>).
+The Pulse Physiology Engine (PE) allow the user to simulate connecting the virtual patient with the following three types of medical equipment: Bag Valve Mask (use action of class SEBagValveMask); Extracorporeal Membrane Oxygenation (use action of class SEECMO); and Mechanical Ventilator (use action of class SEMechanicalVentilation).
+The user can set up and attach the equipment to the virtual patient by creating action object of the equipment's corresponding class and set its properties with commands like this: equipment.get<property with scalar datatype>.set_value(<scalar value>,<corresponding scalar unit>) and equipment.set<property with enum data dtype>(<corresponding enum state>).
 
-Here is an example codes for using the Bag Valve Mask:
+Here is an example code for setting up the Bag Valve Mask equipment on the virtual patient:
 cfg = SEBagValveMaskConfiguration()
 cfg.get_configuration().set_connection(eSwitch.On)
 pulse.process_action(cfg)
 
-Here is an example codes for using the Extracorporeal Membrane Oxygenation (ECMO):
+Here is an example code for setting up the Extracorporeal Membrane Oxygenation (ECMO) equipment on the virtual patient:
 cfg = SEECMOConfiguration()
 settings = cfg.get_settings()
 settings.set_inflow_location(eECMO_CannulationLocation.InternalJugular)
@@ -15,7 +16,7 @@ settings.get_transfusion_flow().set_value(5, VolumePerTimeUnit.mL_Per_s)
 settings.set_substance_compound("Saline")
 pulse.process_action(cfg)
 
-Here is an example codes for using the mechanical ventilator:
+Here is an example code for setting up the mechanical ventilator equipment on the virtual patient:
 ventilation = SEMechanicalVentilation()
 ventilation.get_flow().set_value(50, VolumePerTimeUnit.mL_Per_s)
 ventilation.get_pressure().set_value(.2, PressureUnit.psi)

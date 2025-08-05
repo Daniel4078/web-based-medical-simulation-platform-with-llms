@@ -9,7 +9,8 @@ import pulse.cdm.patient as patient
 import pulse.cdm.scalars as scalars
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
-from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, eMechanicalVentilator_PressureControlMode
+from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, \
+    eMechanicalVentilator_PressureControlMode
 from langchain_core.prompts import PromptTemplate
 from langchain.chains import create_retrieval_chain
 from langchain.chains.combine_documents import create_stuff_documents_chain
@@ -38,22 +39,35 @@ os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
 os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
 os.environ["SENTENCE_TRANSFORMERS_HOME"] = '/vol/bitbucket/jw2824/cache'
-RAG_embed = "/vol/bitbucket/jw2824/individual/PubMedBERT_Embed"
-model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
-prompt_tempt_int = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
-Figure out if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object:
-Inspection: {input}
-If that is true, you should also output the eDataRequest_category of the "SEDataRequest" object that should be used."""
+os.environ['FASTEMBED_CACHE_PATH'] = '/vol/bitbucket/jw2824/cache'
+
+prompt_tempt_int = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply the following medical intervention on the virtual patient:
+{intervention}
+Figure out if the given intervention can be simulated by the Pulse Physiology Engine by creating and applying an action object of a certain subclass under SEAction.
+If an action can be used to simulate the given intervention, you should output the SEAction subclass of the action like these two example: <action_name>Hemorrhage</action_name>; <action_name>TensionPneumothorax</action_name>
+then list all of its properties that should be set in this format:<properties>[property1, property2, ...]</properties>"""
+intervention_template = """<intervention>
+    <name>{name}</name>
+    <method_or_route>{method}</method_or_route>
+    <amount_or_dose>{dose}</amount_or_dose>
+    <application_frequency_or_length>{frequency}</application_frequency_or_length>
+</intervention>"""
+prompt_tempt_condition = """"""
+
 prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
 Figure out if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object:
-Inspection: {input}
+Inspection: {inspection}
 If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should output <use_engine>False</use_engine>.
 Otherwise, you should output <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used."""
 prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a question about the virtual patient's current status.
 Figure out if the following user's query can be exactly answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data: 
-User's question: {input}
+User's question: {query}
 If the Pulse Physiology Engine does not provide any property that exactly answers the the user's query, you should output <use_engine>False</use_engine>.
-Otherwise, you should output <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used."""
+Otherwise, you should first output <use_engine>True</use_engine>, and then output eDataRequest_category of the "SEDataRequest" object that should be used,
+like this: <category>eDataRequest_category.ThermalCompartment</category>"""
+prompt_tempt_request_param = """The Pulse Physiology Engine is simulating a virtual patient, and the user wants to create a "SEDataRequest" of this category: {category}
+"""
+
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
@@ -64,43 +78,48 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
 FastLanguageModel.for_inference(model)
-pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2048, device_map="auto")
+pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=1024, device_map="auto")
 RAG = HuggingFacePipeline(pipeline=pipe)
 client = QdrantClient(path=settings.VECTOR_DB_path)
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
 Embeder = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=model_kwargs)
-db = QdrantVectorStore(client=client, embeddings=Embeder, collection_name=settings.VECTOR_DB_NAME, retrieval_mode=RetrievalMode.DENSE)
+db = QdrantVectorStore(client=client, embeddings=Embeder, collection_name=settings.VECTOR_DB_NAME,
+                       retrieval_mode=RetrievalMode.DENSE)
 retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 5, "fetch_k": 15}, )
 # the retrival chains
 combine_docs_chain = create_stuff_documents_chain(RAG, prompt)
 qa = create_retrieval_chain(retriever, combine_docs_chain)
+
+
 def get_command(query):
-    # need to ask RAG is this intervention/action directly modeled by the engine as new action, condition or equipments, and what command to use if true
-    # if false, ask any medical AI about the actual effect of the intervention on the virtual patient's existing conditions, thus get the code to edit the conditions
-    # if no sensible way to model the intervention in the engine is found. need to ask user to retry
-    # response = int_qa.invoke({"question": query})
-    # need to parse response
-    # answer = response['result']
-    # source_document = response['source_documents'][0].page_content
-    # doc = response['source_documents'][0].metadata['source']
-    # ?user validate the command or ask for retry?
-    return 
+    # ask RAG is this intervention/action directly modelable by the engine as new action, and what command to use if true.
+    response = qa.invoke({"input": prompt_tempt_int.format(instruction=query)})
+    # if false, ask any medical AI about the actual effect of the intervention on the virtual patient's existing conditions
+    # if possible, get the code to edit the conditions
+    response = qa.invoke({"input": prompt_tempt_condition.format(instruction=query)})
+    # else, as no sensible way to model the intervention in the engine is found. need to ask user to retry
+    return
+
 
 def get_request(query):
     # use different prompt templet for general question and medical inspection
+    # need special case for ECG as the engine's own ecg data request is not useful, should rely on current event to extract currentheart pattern
     if query[:6] == "<test>":
-        response = qa.invoke({"input": prompt_tempt_ins.format(input = query)})
+        response = qa.invoke({"input": prompt_tempt_ins.format(inspection=query)})
     else:
-        response = qa.invoke({"input": prompt_tempt_que.format(input = query)})
+        response = qa.invoke({"input": prompt_tempt_que.format(query=query)})
     # ask RAG is this something the engine can monitor
     use_engine = False
     # then ask RAG what data request object/parameters is needed to monitor it.
     # else let the LLM guess the result.
     # parse response
-    parameters = {'category': None, 'action': None, 'compartment': None, 'substance': None, 'property':None, 'unit': None}
+    parameters = {'category': None, 'action': None, 'compartment': None, 'substance': None, 'property': None,
+                  'unit': None}
     # ?user validate the command or ask for repeat?
     return (use_engine, parameters)
+
+# prompt for interpreting results from the engine and output as nursing observations
 
 def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
@@ -109,6 +128,7 @@ def getreply(messages):
     outputs = model.generate(input_ids=inputs, max_new_tokens=4096)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
     return reply
+
 
 # set up engine
 pulse = PulseEngine(data_root_dir="/vol/bitbucket/jw2824/Pulse/builds/install/bin")
@@ -126,6 +146,7 @@ data_request_mgr = [
 data_mgr = engine.SEDataRequestManager(data_request_mgr)
 data_mgr.set_samples_per_second(0.1)
 
+
 # capture events happened, prepare to further provide info than pure requested data
 class MyEventHandler(engine.IEventHandler):
     __slots__ = ["current"]
@@ -137,6 +158,7 @@ class MyEventHandler(engine.IEventHandler):
     def handle_event(self, change: engine.SEEventChange):
         self.current[change.event.value] = [change.event, change.active, change.sim_time]
 
+
 events = MyEventHandler()
 pulse.set_event_handler(events)
 pulse.initialize_engine(pc, data_mgr)
@@ -147,10 +169,10 @@ engine_out = pd.read_excel(path_eng, dtype=str)
 LLM_out = pd.read_excel(path_llm, dtype=str)
 # set up the three times three scenarios
 pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/StandardMale.json")
-mode = 0 # which base case to do
-inter = False # add interventions?
-ins = False # add inspections?
-if mode == 0: # Haemorrhage, deep laceration to the right leg
+mode = 0  # which base case to do
+inter = False  # add interventions?
+ins = False  # add inspections?
+if mode == 0:  # Haemorrhage, deep laceration to the right leg
     path_eng += "_haemorrhage"
     path_llm += "_haemorrhage"
     hemorrhage = actions.SEHemorrhage()
@@ -159,14 +181,14 @@ if mode == 0: # Haemorrhage, deep laceration to the right leg
     # hemorrhage.get_flow_rate().set_value(value=100.0, units=VolumePerTimeUnit("mL/min")) # constant flow rate not realistic over long time
     pulse.process_action(hemorrhage)
     pulse.advance_time_s(60)
-elif mode == 1: # Cardiac arrest, CoarseVentricularFibrillation
+elif mode == 1:  # Cardiac arrest, CoarseVentricularFibrillation
     path_eng += "_arrhythmia"
     path_llm += "_arrhythmia"
     arrhythmia = actions.SEArrhythmia()
     arrhythmia.set_rhythm(actions.eHeartRhythm.CoarseVentricularFibrillation)
     pulse.process_action(arrhythmia)
     pulse.advance_time_s(30)
-elif mode == 2: # closed left tension pneumothorax
+elif mode == 2:  # closed left tension pneumothorax
     path_eng += "_pneumothorax"
     path_llm += "_pneumothorax"
     pneumothorax = actions.SETensionPneumothorax()
@@ -203,7 +225,7 @@ if mode == 0:  # hamarrage
     <name>3 lead ECG</name>
     <start_time_since_simulation_starts unit="minute">10</start_time_since_simulation_starts>
     <test_result>XX</test_results>
-</test>""", 5], ["""How unwell is the patient?""",8]]
+</test>""", 5], ["""How unwell is the patient?""", 8]]
 elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
         <name>CPR</name>
@@ -230,8 +252,8 @@ elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     <name>3 lead ECG</name>
     <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
     <test_result>XX</test_results>
-</test>""", 5],["""How unwell is the patient?""",8]]
-elif mode == 2: # left closed Tension pneumothorax
+</test>""", 5], ["""How unwell is the patient?""", 8]]
+elif mode == 2:  # left closed Tension pneumothorax
     inters = [["""<intervention>
         <name>needle decompression on the left side</name>
         <start_time_since_simulation_starts unit="minute">3</start_time_since_simulation_starts>
@@ -262,12 +284,12 @@ elif mode == 2: # left closed Tension pneumothorax
     <name>3 lead ECG</name>
     <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
     <test_result>XX</test_results>
-</test>""", 5],["""How unwell is the patient?""",8]]
+</test>""", 5], ["""How unwell is the patient?""", 8]]
 # base input
 if mode == 0:
     base_query = """<time_passed unit="minute">2</time_passed>"""
     st = 60
-else: 
+else:
     base_query = """<time_passed unit="minute">1</time_passed>"""
     st = 30
 # the main loop starts, 10 steps
@@ -282,16 +304,16 @@ path_llm += ".xlsx"
 engine_out = pd.read_excel(path_eng, dtype=str)
 LLM_out = pd.read_excel(path_llm, dtype=str)
 index = 0
-que_index=0
-inter_index=0
+que_index = 0
+inter_index = 0
 while index < 10:
     t = time.time()
     # user input intervention or inspection, prefixed for testing
-    if ins and que_index<len(queries) and queries[que_index][1] == index: # do special query
+    if ins and que_index < len(queries) and queries[que_index][1] == index:  # do special query
         que_index += 1
         query = queries[que_index][0]
         step = False
-    elif inter and inter_index<len(inters) and inters[inter_index][1] == index:  # do special interventions
+    elif inter and inter_index < len(inters) and inters[inter_index][1] == index:  # do special interventions
         inter_index += 1
         query = inters[inter_index][0]
         step = True
@@ -299,7 +321,7 @@ while index < 10:
         query = "<intervention>None</intervention>"
         step = True
     # RAG parse and output command (parameters?) for PE
-    if step: # need to increment time while interpretate interventions
+    if step:  # need to increment time while interpretate interventions
         # some interventions can only be simulated by directly changing existing actions and conditions
         # some interventions involves adding or editing equipments
         # some interventions involves doing a certain action or multiple?
@@ -310,8 +332,8 @@ while index < 10:
             print("engine does not advance time!")
             break
         # pull new engine data and let LLM return full nursing observation
-        
-    else: # just add new inspection and pull new data
+
+    else:  # just add new inspection and pull new data
         modelable, parameter_dict = get_request(query)
         if modelable:
             engine_state = pulse.serialize_to_string(engine.eSerializationFormat.JSON)
@@ -319,11 +341,12 @@ while index < 10:
             new_ins = engine.SEDataRequest(**parameter_dict)
             requests.append(new_ins)
             data_request_mgr.set_data_requests(requests)
-            pulse.serialize_from_string(engine_state, data_request_mgr, engine.eSerializationFormat.JSON)# reconfigure engine
+            pulse.serialize_from_string(engine_state, data_request_mgr,
+                                        engine.eSerializationFormat.JSON)  # reconfigure engine
             results = pulse.pull_data()
-
-# parse data requested and event happened from PE and feed to agent
-# agent update state accordingly and output to user
+            # agent interpretate and output inspection results
+        else: # admit that the engine can not model the inspection/query
+            response = getreply() # agent guess a plausable result for the inspection/query
     index += 1
     print("time taken to go through " + str(index) + " interval (seconds): " + str(time.time() - t))
 

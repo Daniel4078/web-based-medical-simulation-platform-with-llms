@@ -158,13 +158,13 @@ Both "LeftTubeThoracostomy" and "RightTubeThoracostomy" actions are objects of c
 * "BagVolume": type is SEScalarVolume, sets the amount of the compound in the bag to be infused.
 * _compound (not requestable): the name of the compound to be infused.
 
-"ThermalApplication" is the kind of action that introduce a new heating or cooling source, or something of fixed temperature near the virtual patient. Here are all of its properties with corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
+"ThermalApplication" is the kind of action that introduce a new heating or cooling source, or something of fixed temperature near the virtual patient. Here are all of its properties with corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except the not requestable ones:
 * "ActiveHeating-Power": type is SEScalarPower, sets the heat source's power.
 * "ActiveHeating-SurfaceArea": type is SEScalarArea, sets the surface area of the virtual patient that is affected by the heat source.
 * "ActiveHeating-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the heat source.
 * "ActiveCooling-Power": type is SEScalarPower, sets the heat sink's power.
 * "ActiveCooling-SurfaceArea": type is SEScalarArea, sets the surface area of the virtual patient that is affected by the heat sink.
-* "ActiveCooling-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the heat sink.: 
+* "ActiveCooling-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the heat sink.
 * "AppliedTemperature-Temperature": type is SEScalarTemperature, sets the constant temperature of an object being put near the patient.
 * "AppliedTemperature-SurfaceArea": type is SEScalarArea, sets the surface area of the virtual patient that is affected by the object with constant temperature.
 * "AppliedTemperature-SurfaceAreaFraction": type is SEScalar0To1, sets the fraction of the virtual patient's surface area that is affected by the object with constant temperature.

@@ -11,8 +11,9 @@ import settings
 os.environ['FASTEMBED_CACHE_PATH'] = '/vol/bitbucket/jw2824/cache'
 
 print("load embedders")
-embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=settings.model_kwargs, encode_kwargs=settings.encode_kwargs, show_progress=True)
-sparse = FastEmbedSparse(providers=["CUDAExecutionProvider"], cuda = True)
+embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=settings.model_kwargs,
+                                   encode_kwargs=settings.encode_kwargs, show_progress=True)
+sparse = FastEmbedSparse(providers=["CUDAExecutionProvider"], cuda=True)
 print("done")
 # try load the datatype document for the basic test
 # loader = DirectoryLoader(settings.DATA_DIR, glob="List of all types of values and their measuring units that PE uses.txt", show_progress=True, loader_cls=UnstructuredFileLoader)
@@ -24,16 +25,16 @@ loader = DirectoryLoader(settings.DATA_DIR, glob="*.txt", show_progress=True, lo
 documents = loader.load()
 
 # check loaded document
-print("numer of document loaded: "+str(len(documents)))
+print("numer of document loaded: " + str(len(documents)))
 # print("example: "+documents[0].page_content[:200])
 
 
 # this chunking tech is good for generic pure texts in paragraphs and sentences as it splits by ["\n\n", "\n", " ", ""]
 # to keep natural paragraphs and lines together. though it will fall with tables.
 # text_splitter = RecursiveCharacterTextSplitter(separator="\n\n", chunk_size=1500, chunk_overlap=0) # sets the maximum expected chunk length
-text_splitter = CharacterTextSplitter( # this would allow me to do manual dynamic chunk size
+text_splitter = CharacterTextSplitter(  # this would allow me to do manual dynamic chunk size
     separator="\n\n",
-    chunk_size=10, # this is the minimum expected chunk length instead
+    chunk_size=10,  # this is the minimum expected chunk length instead
     chunk_overlap=0,
     length_function=len,
     is_separator_regex=False,
@@ -86,4 +87,4 @@ qdrant.add_documents(documents=docs, ids=ids)
 #     path=settings.VECTOR_DB_path,
 #     collection_name=settings.VECTOR_DB_NAME
 # )
-print("Local Vector DB Successfully Created! at "+str(settings.VECTOR_DB_path))
+print("Local Vector DB Successfully Created! at " + str(settings.VECTOR_DB_path))
