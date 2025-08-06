@@ -1,4 +1,17 @@
-Here are all the Tissue compartments that are used by the Pulse Physiology Engine (PE): BoneTissue; BrainTissue; FatTissue; GutTissue; LeftKidneyTissue; LeftLungTissue; LiverTissue; MuscleTissue; MyocardiumTissue; RightKidneyTissue; RightLungTissue; SkinTissue; SpleenTissue. All these compartments can be filled in as the COMPARTMENT when requesting data from the Pulse Physiology Engine with "SEDataRequest".
+Here are all the Tissue compartments that are used by the Pulse Physiology Engine (PE):
+BoneTissue;
+BrainTissue;
+FatTissue;
+GutTissue;
+LeftKidneyTissue;
+LeftLungTissue;
+LiverTissue;
+MuscleTissue;
+MyocardiumTissue;
+RightKidneyTissue;
+RightLungTissue;
+SkinTissue;
+SpleenTissue.
 
 All the tissue compartments shared the same set of properties (can be used as the PROPERTY when requesting data with "SEDataRequest"), which are listed below with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") :
 * AcidicPhospohlipidConcentration: datatype is SEScalarMassPerMass.

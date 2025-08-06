@@ -2,6 +2,9 @@ from langchain_core.prompts import PromptTemplate
 from unsloth import FastLanguageModel
 from langchain.chains import create_retrieval_chain
 from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_core.callbacks import CallbackManagerForRetrieverRun
+from langchain_core.documents import Document
+from langchain_core.retrievers import BaseRetriever
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -13,6 +16,7 @@ from langchain_qdrant import QdrantVectorStore, RetrievalMode, FastEmbedSparse
 import settings
 import json
 import os
+from typing import List
 import time
 import torch
 import torch.distributed as dist
@@ -51,13 +55,14 @@ db = QdrantVectorStore(
     collection_name=settings.VECTOR_DB_NAME,
     embedding=embeddings,
     sparse_embedding=sparse,
-    retrieval_mode=RetrievalMode.HYBRID,
+    retrieval_mode=RetrievalMode.SPARSE, # found that hybrid mode seems to prioritize large chunks that can be not relevent
     # set hybrid mode here maybe provide score fusion as a retriever, but not know what score fusion is used.
+    # the sparse mode is reliably getting the correct properties, actions and stuff, good for the small query steps
     vector_name='PubMedBERT_Embed',
     sparse_vector_name='BM25',
 )
 # retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 10, "fetch_k": 30}, )
-retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 5}, )
+retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
 
 
 # search_kwargs={'filter': {'source':'/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/RAG/data/List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt'}}
@@ -71,72 +76,45 @@ retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 5}, )
 # filter: Filter by document metadata
 # Maximal marginal relevance optimizes for similarity to the query AND diversity among selected documents, is better as my document mentions a lot of key words repetitively.
 
-# customize retriver function for hybrid search
-# query_text = " revent 80 cfm"
-# search_results = RRF_search(client, settings.VECTOR_DB_NAME, query_text)
-def RRF_search(client, collection_name, query_text, alpha=60, default_rank=1000):
-    """
-    Optimized Reciprocal Rank Fusion (RRF) using NumPy for large rank lists.
-    :param rank_lists: A list of rank lists. Each rank list should be a list of (item, rank) tuples.
-    :param alpha: The parameter alpha used in the RRF formula. Default is 60.
-    :param default_rank: The default rank assigned to items not present in a rank list. Default is 1000.
-    :return: Sorted list of items based on their RRF scores.
-    """
-    # # Compute sparse and dense vectors
-    query_sparse_vectors = sparse.embed([query_text])
-    query_dense_vector = embeddings.embed_documents([query_text])
-
-    search_results = client.search_batch(
-        collection_name=collection_name,
-        requests=[
-            models.SearchRequest(
-                vector=models.NamedVector(
-                    name="PubMedBERT_Embed",
-                    vector=query_dense_vector[0].tolist(),
-                ),
-                limit=10,
+# customize retriver for hybrid search
+class RRF_search(BaseRetriever):
+    fetch_k: int
+    k: int
+    c: QdrantClient
+    def _get_relevant_documents(
+        self, query, run_manager: CallbackManagerForRetrieverRun, collection_name=settings.VECTOR_DB_NAME, alpha=60, default_rank=1000,
+    ) -> List[Document]:
+        query_sparse_vector=sparse.embed_query([query])
+        query_dense_vector=embeddings.embed_query(query)
+        search_result = self.c.query_points(
+            with_payload=True,
+            collection_name=collection_name,
+            query=models.FusionQuery(
+                fusion=models.Fusion.RRF  # we are using reciprocal rank fusion here
             ),
-            models.SearchRequest(
-                vector=models.NamedSparseVector(
-                    name="BM25",
-                    vector=models.SparseVector(
-                        indices=query_sparse_vectors[0].indices.tolist(),
-                        values=query_sparse_vectors[0].values.tolist(),
+            prefetch=[
+                models.Prefetch(
+                    query=query_dense_vector,
+                    using="PubMedBERT_Embed",
+                    limit=self.fetch_k
+                ),
+                models.Prefetch(
+                    query=models.SparseVector(
+                        indices=query_sparse_vector.indices,
+                        values=query_sparse_vector.values
                     ),
+                    using="BM25",
+                    limit=self.fetch_k
                 ),
-                limit=10,
-            ),
-        ],
-    )
+            ],
+            query_filter=None,  # If you don't want any filters for now
+            limit=self.k,
+        ).points
+        # Select and return metadata as Documents
+        retrived = [Document(page_content=point.payload['page_content'], metadata=point.payload['metadata']) for point in search_result]
+        return retrived
 
-    rank_lists = [(point.id, rank + 1) for rank, point in enumerate(search_results)]
-    # Consolidate all unique items from all rank lists
-    all_items = set(item for rank_list in rank_lists for item, _ in rank_list)
-
-    # Create a mapping of items to indices
-    item_to_index = {item: idx for idx, item in enumerate(all_items)}
-
-    # Initialize a matrix to hold the ranks, filled with the default rank
-    rank_matrix = np.full((len(all_items), len(rank_lists)), default_rank)
-
-    # Fill in the actual ranks from the rank lists
-    for list_idx, rank_list in enumerate(rank_lists):
-        for item, rank in rank_list:
-            rank_matrix[item_to_index[item], list_idx] = rank
-
-    # Calculate RRF scores using NumPy operations
-    rrf_scores = np.sum(1.0 / (alpha + rank_matrix), axis=1)
-
-    # Sort items based on RRF scores
-    sorted_indices = np.argsort(-rrf_scores)  # Negative for descending order
-
-    # Retrieve sorted items
-    sorted_items = [(list(item_to_index.keys())[idx], rrf_scores[idx]) for idx in sorted_indices]
-
-    return client.retrieve(
-        collection_name=collection_name, ids=[item[0] for item in sorted_items]
-    )
-
+RRF_retriver = RRF_search(k=10, fetch_k=30, c=client)
 
 # testing (all correctly answered with BM25 similarity search 5 chunks)
 basic = "User's Question: What are the valid units to use for the SEScalarPressureTimePerVolume datatype?"
@@ -145,19 +123,22 @@ combined = "User's Question: How to request the internal body temperature of the
 
 # test prompt for determinating if requested inspection/test can be answered by a datarequest in the engine. one strategy is to directly ask if requestable+what parameters/command to use (may need a lot of correctly retrived chunks at the same time); or ask if requestable and what type of request first, then ask to get the suitable parameters.
 prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
-Figure out if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object:
+Based on the given context information, you need to figure out if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object:
 Inspection: {input}
+
 If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should output <use_engine>False</use_engine>.
 Otherwise, you should output <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used."""
-prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a question about the virtual patient's current status.
-Figure out if the following user's query can be exactly answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data: 
+prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked the following question about the virtual patient's current status.
 User's question: {input}
-If the Pulse Physiology Engine does not provide any property that exactly answers the the user's query, you should output <use_engine>False</use_engine>.
+
+Based on the given context information, figure out if the user's query can be exactly answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data: 
+If the Pulse Physiology Engine does not provide any property that matches the the user's query, you should output <use_engine>False</use_engine>.
 Otherwise, you should output <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used."""
 
 prompt_tempt_int = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply the following medical intervention on the virtual patient:
 {intervention}
-Figure out if the given intervention can be simulated by the Pulse Physiology Engine by creating and applying an action object of a certain subclass under SEAction.
+
+Based on the given context information, you need to figure out if the given intervention can be simulated by the Pulse Physiology Engine by creating and applying an action object of a certain subclass under SEAction.
 If an action can be used to simulate the given intervention, you should output the SEAction subclass of the action like these two example: <action_name>Hemorrhage</action_name>; <action_name>TensionPneumothorax</action_name>
 then list all of its properties that should be set in this format:<properties>[property1, property2, ...]</properties>"""
 intervention_template = """<intervention>
@@ -172,14 +153,26 @@ intervention_template = """<intervention>
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 combine_docs_chain = create_stuff_documents_chain(llm, prompt)
 qa = create_retrieval_chain(retriever, combine_docs_chain)
-
+# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 print("retrival start")
 t = time.time()
 
-response = qa.invoke(
-    {"input": prompt_tempt_que.format(input="What is the current skin temperature of the virtual patient?")})
+response = qa.invoke({"input": prompt_tempt_que.format(input="What is the current skin temperature of the virtual patient?")})
 # response = qa.invoke({"input": combined})
 # response = qa.invoke({"input": prompt_tempt_int.format(instruction=query)})
+filter_retriever = db.as_retriever(
+            search_kwargs=dict(
+                filter=models.Filter(
+                    must=[
+                        models.FieldCondition(
+                            key="metadata.nested_field_name",
+                            match=models.MatchValue(value='123456')
+                        )
+                    ]
+                )
+            )
+        )
+
 print("time taken (seconds): " + str(time.time() - t))
 # for basic question:
 # 1330 seconds with helper functions and huatuoskywork (maybe due to lack of cache?), mmr select 5 chunk from 15 retrieved

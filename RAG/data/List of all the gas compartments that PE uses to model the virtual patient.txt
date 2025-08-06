@@ -1,4 +1,21 @@
-Here are all of the gas compartments that are used by the Pulse Physiology Engine, along with their sub compartments listed in curly brackets behind them (and the sub-sub compartments in square brackets behind respective sub compartments as a recursive tree structure): Airway; Stomach; Pharynx; Carina; PulmonaryLungs; Alveoli; AlveolarDeadSpace; AnatomicDeadSpace; LeftLungPulmonary {LeftAnatomicDeadSpace; LeftAlveolarDeadSpace; LeftAlveoli}; RightLungPulmonary {RightAnatomicDeadSpace, RightAlveolarDeadSpace, RightAlveoli}; PleuralCavity {LeftPleuralCavity, RightPleuralCavity}; LeftAlveoliLeak; LeftChestLeak; LeftNeedle; RightAlveoliLeak; RightChestLeak; RightNeedle. All the gas compartments can be filled in as the COMPARTMENT when requesting data from the Pulse Physiology Engine with "SEDataRequest".
+Here are all of the gas compartments that are used by the Pulse Physiology Engine, along with their sub compartments listed in curly brackets behind them (and the sub-sub compartments in square brackets behind respective sub compartments as a recursive tree structure):
+Airway;
+Stomach;
+Pharynx;
+Carina;
+PulmonaryLungs;
+Alveoli;
+AlveolarDeadSpace;
+AnatomicDeadSpace;
+LeftLungPulmonary {LeftAnatomicDeadSpace; LeftAlveolarDeadSpace; LeftAlveoli};
+RightLungPulmonary {RightAnatomicDeadSpace, RightAlveolarDeadSpace, RightAlveoli};
+PleuralCavity {LeftPleuralCavity, RightPleuralCavity};
+LeftAlveoliLeak;
+LeftChestLeak;
+LeftNeedle;
+RightAlveoliLeak;
+RightChestLeak;
+RightNeedle.
 
 All the gas compartments shared the same set of properties (can be used as the PROPERTY when requesting data with "SEDataRequest"), which are listed below with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and descriptions:
 * InFlow: datatype is SEScalarVolumePerTime, stores the current rate of all gas flowing into the compartment.

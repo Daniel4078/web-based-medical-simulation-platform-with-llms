@@ -26,8 +26,9 @@ documents = loader.load()
 
 # check loaded document
 print("numer of document loaded: " + str(len(documents)))
-# print("example: "+documents[0].page_content[:200])
 
+print("example: "+documents[0].page_content)
+print("metadata: "+documents[0].metadata)
 
 # this chunking tech is good for generic pure texts in paragraphs and sentences as it splits by ["\n\n", "\n", " ", ""]
 # to keep natural paragraphs and lines together. though it will fall with tables.
@@ -48,38 +49,41 @@ text_splitter = CharacterTextSplitter(  # this would allow me to do manual dynam
 docs = text_splitter.split_documents(documents)
 # checked result of this basic chunking method for tables, completely not recognizable
 print("number of chunks: " + str(len(docs)))
-print("example: ")
-print(docs[2])
+print("example: "+docs[2].page_content)
+print("metadata: "+docs[2].metadata)
 
 ids = [str(uuid4()) for _ in range(len(docs))]
+# add metadata to document chunks for future filtering:
 
-client = QdrantClient(path=settings.VECTOR_DB_path)
-client.create_collection(
-    collection_name=settings.VECTOR_DB_NAME,
-    vectors_config={
-        "PubMedBERT_Embed": models.VectorParams(
-            size=768,
-            distance=models.Distance.COSINE,
-        )
-    },
-    sparse_vectors_config={
-        "BM25": models.SparseVectorParams(
-            modifier=models.Modifier.IDF,
-            index=models.SparseIndexParams(on_disk=True),
-        ),
-    },
-)
+if False:
+    client = QdrantClient(path=settings.VECTOR_DB_path)
+    client.create_collection(
+        collection_name=settings.VECTOR_DB_NAME,
+        vectors_config={
+            "PubMedBERT_Embed": models.VectorParams(
+                size=768,
+                distance=models.Distance.COSINE,
+            )
+        },
+        sparse_vectors_config={
+            "BM25": models.SparseVectorParams(
+                modifier=models.Modifier.IDF,
+                index=models.SparseIndexParams(on_disk=True),
+            ),
+        },
+    )
 
-qdrant = QdrantVectorStore(
-    client=client,
-    collection_name=settings.VECTOR_DB_NAME,
-    embedding=embeddings,
-    sparse_embedding=sparse,
-    retrieval_mode=RetrievalMode.HYBRID,
-    vector_name='PubMedBERT_Embed',
-    sparse_vector_name='BM25',
-)
-qdrant.add_documents(documents=docs, ids=ids)
+    qdrant = QdrantVectorStore(
+        client=client,
+        collection_name=settings.VECTOR_DB_NAME,
+        embedding=embeddings,
+        sparse_embedding=sparse,
+        retrieval_mode=RetrievalMode.HYBRID,
+        vector_name='PubMedBERT_Embed',
+        sparse_vector_name='BM25',
+    )
+    qdrant.add_documents(documents=docs, ids=ids)
+    print("Local Vector DB Successfully Created! at " + str(settings.VECTOR_DB_path))
 
 # qdrant = QdrantVectorStore.from_documents( # this one does not reset existing documents it seems
 #     docs,
@@ -87,4 +91,3 @@ qdrant.add_documents(documents=docs, ids=ids)
 #     path=settings.VECTOR_DB_path,
 #     collection_name=settings.VECTOR_DB_NAME
 # )
-print("Local Vector DB Successfully Created! at " + str(settings.VECTOR_DB_path))

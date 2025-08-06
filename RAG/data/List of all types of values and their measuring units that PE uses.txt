@@ -1,5 +1,3 @@
-Enums are special classes that Pulse Physiology Engine(PE) uses as data types that collects all the possible states/value that the corresponding data/property can be, so users can only pick and use one of the states in the Enum to set the value of those properties. You can create an object of a certain state of a Enum like these examples: "new_enum=eSide.Left"; "new_enum=eBreathState.ExpiratoryHold".
-
 All valid states for Enum eEvent: { Antidiuresis, Bradycardia, Bradypnea, BrainOxygenDeficit, CardiacArrest, CardiogenicShock, CardiovascularCollapse, CriticalBrainOxygenDeficit, Diuresis, Fasciculation, Fatigue, FunctionalIncontinence, Hypercapnia, Hyperglycemia, Hypernatremia, Hyperthermia, Hypoglycemia, Hyponatremia, Hypothermia, Hypoxia, HypovolemicShock, IntracranialHypertension, IntracranialHypotension, IrreversibleState, Ketoacidosis, LacticAcidosis, MassiveHemothorax, MaximumPulmonaryVentilationRate, MediumHemothorax, MetabolicAcidosis, MetabolicAlkalosis, MildDehydration, MinimalHemothorax, ModerateDehydration, ModerateHyperoxemia, ModerateHypocapnia, MyocardiumOxygenDeficit, Natriuresis, NutritionDepleted, RenalHypoperfusion, RespiratoryAcidosis, RespiratoryAlkalosis, SevereDehydration, SevereHyperoxemia, SevereHypocapnia, Stabilizing, StartOfCardiacCycle, StartOfExhale, StartOfInhale, Tachycardia, Tachypnea, AnesthesiaMachineOxygenBottleOneExhausted, AnesthesiaMachineOxygenBottleTwoExhausted, AnesthesiaMachineReliefValveActive, MechanicalVentilatorReliefValveActive, SupplementalOxygenBottleExhausted, NonRebreatherMaskOxygenBagEmpty }
 
 All valid states for Enum eSide: { Left, Right }
@@ -45,6 +43,7 @@ All valid states for Enum eDevice: { NasalCannula, SimpleMask, NonRebreatherMask
 All valid states for Enum eECMO_CannulationLocation: { InternalJugular, RightFemoralVein, LeftFemoralVein, RightSubclavianVein, LeftSubclavianVein }
 
 All valid states for Enum eAirwayMode: { Free, AnesthesiaMachine, BagValveMask, Inhaler, MechanicalVentilation, MechanicalVentilator, NasalCannula, NonRebreatherMask, SimpleMask }
+
 All valid states for Enum eBreathState: { NoBreath, PatientInhale, PatientPause, PatientExhale, EquipmentInhale, EquipmentPause, EquipmentExhale, ExpiratoryHold, InspiratoryHold }
 
 All valid states for Enum eAppliedRespiratoryCycle: { Expiratory, Inspiratory, Instantaneous }
@@ -70,8 +69,6 @@ All valid states for Enum eUrinalysis_ClarityIndicator: { Translucent, SlightlyC
 All valid states for Enum eUrinalysis_UrineColor: { Translucent, SlightlyCloudy, Cloudy, Turbid }
 
 All valid states for Enum eUrinalysis_MicroscopicObservationType: { Few, Moderate, Many }
-
-The "SEScalar" class are classes of data types used by all scalar properties/data of other objects in Pulse Physiology Engine. All of them have an attribute called "_value" that stores the actual number, while some of them have a second attribute called "_units" that stores the current unit that value is using as objects of a certain subclass of the "SEScalarUnit" class. The subclasses of "SEScalarUnit" are classes hosting types of available units that should be used for their corresponding "SEScalar" data types. You can create an object of these units like these examples: new_unit=AmountPerTimeUnit("pmol/min"); new_unit=MassPerAmountUnit("mg/mol").
 
 SEScalar0To1 is a subclass of "SEScalar". It stores a unitless scalar greater or equal to 0 and less than or equal to 1. It does not have a _units attribute and thus do not need to set a unit.
 

@@ -1,6 +1,3 @@
-The Pulse Physiology Engine (PE) allow the user to simulate connecting the virtual patient with the following three types of medical equipment: Bag Valve Mask (use action of class SEBagValveMask); Extracorporeal Membrane Oxygenation (use action of class SEECMO); and Mechanical Ventilator (use action of class SEMechanicalVentilation).
-The user can set up and attach the equipment to the virtual patient by creating action object of the equipment's corresponding class and set its properties with commands like this: equipment.get<property with scalar datatype>.set_value(<scalar value>,<corresponding scalar unit>) and equipment.set<property with enum data dtype>(<corresponding enum state>).
-
 Here is an example code for setting up the Bag Valve Mask equipment on the virtual patient:
 cfg = SEBagValveMaskConfiguration()
 cfg.get_configuration().set_connection(eSwitch.On)
