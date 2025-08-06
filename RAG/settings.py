@@ -4,6 +4,21 @@ DATA_DIR = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platfo
 EMBEDDINGS = "/vol/bitbucket/jw2824/individual/PubMedBERT_Embed"
 SPASE = "/vol/bitbucket/jw2824/individual/BM25"
 LLM_PATH = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
+file_name = ['How does PE model the environment around the virtual patient.txt',
+'How to request PE for monitoring various data about the simulation.txt',
+'List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt',
+'List of all equipment that PE can hook up with the virtual patient.txt',
+'List of all nutrients that PE can simulate the virtual patient eating.txt',
+'List of all substances that PE can simulate interacting with the virtual patient.txt',
+'List of all the compounds that PE can model interacting with the virtual patient.txt',
+'List of all the conditions that can be set in PE to modify the virtual patient and the environment.txt',
+'List of all the gas compartments that PE uses to model the virtual patient.txt',
+'List of all the liquid compartments that PE uses to model the virtual patient.txt',
+'List of all the systems that PE use to model the virtual patient.txt',
+'List of all the thermal compartments that PE uses to model the virtual patient.txt',
+'List of all the tissue compartments that PE uses to model the virtual patient.txt',
+'List of all types of values and their measuring units that PE uses.txt']
+
 model_kwargs = {'device': 'cuda', 'local_files_only': True, 'similarity_fn_name': 'cosine'}
 encode_kwargs = {'normalize_embeddings': False, }
 PROMPT_TEMPLATE = """<|begin_of_text|><|start_header_id|>system<|end_header_id|>
@@ -14,7 +29,9 @@ Given the following pieces of context information:
 
 {input}
 
-You must not generate code in the solution! You do not need to explain your solution!<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"""
+You must not generate code solution! You do not need to explain your solution!
+If the context given does not contain the information you need, you just need to say that.
+You must not make up an answer! <|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"""
 
 How_to_creat_action="""
 The Pulse Physiology Engine allows users to apply a wide range of Actions to the virtual patient, to the environment surrounding the virtual patient, and to the equipment used on the virtual patient. Their effects are controlled by setting the various properties of each specific actions.

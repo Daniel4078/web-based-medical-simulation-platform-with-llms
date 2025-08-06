@@ -61,11 +61,6 @@ db = QdrantVectorStore(
     vector_name='PubMedBERT_Embed',
     sparse_vector_name='BM25',
 )
-# retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 10, "fetch_k": 30}, )
-retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
-
-
-# search_kwargs={'filter': {'source':'/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/RAG/data/List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt'}}
 
 # somehow the smallest chunk (or fusing similiar ones together) still does not help retrive the exact keyword matching, testing what the similiarity score is and change embedder (done, to BM25 and is better)
 # need to test searchtype_mmr, supports “similarity” (default), “mmr”, or “similarity_score_threshold”
@@ -76,11 +71,23 @@ retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
 # filter: Filter by document metadata
 # Maximal marginal relevance optimizes for similarity to the query AND diversity among selected documents, is better as my document mentions a lot of key words repetitively.
 
-# customize retriver for hybrid search
+# customize retriver for hybrid search with filter
+def generate_filter(target_document_index):
+    s= []
+    for t in target_document_index:
+        s.append(models.FieldCondition(
+            key="metadata.source",
+            match=models.MatchValue(value=settings.DATA_DIR+settings.file_name[t]) # can decide the files to extra chunks from
+        ))
+    fil=models.Filter(should=s)
+    return fil
+
+
 class RRF_search(BaseRetriever):
     fetch_k: int
     k: int
     c: QdrantClient
+    fi: models.Filter
     def _get_relevant_documents(
         self, query, run_manager: CallbackManagerForRetrieverRun, collection_name=settings.VECTOR_DB_NAME, alpha=60, default_rank=1000,
     ) -> List[Document]:
@@ -96,7 +103,8 @@ class RRF_search(BaseRetriever):
                 models.Prefetch(
                     query=query_dense_vector,
                     using="PubMedBERT_Embed",
-                    limit=self.fetch_k
+                    limit=self.fetch_k,
+                    filter=self.fi,
                 ),
                 models.Prefetch(
                     query=models.SparseVector(
@@ -104,17 +112,17 @@ class RRF_search(BaseRetriever):
                         values=query_sparse_vector.values
                     ),
                     using="BM25",
-                    limit=self.fetch_k
+                    limit=self.fetch_k,
+                    filter=self.fi,
                 ),
             ],
-            query_filter=None,  # If you don't want any filters for now
             limit=self.k,
         ).points
+        print(search_result[0].payload)
         # Select and return metadata as Documents
         retrived = [Document(page_content=point.payload['page_content'], metadata=point.payload['metadata']) for point in search_result]
         return retrived
 
-RRF_retriver = RRF_search(k=10, fetch_k=30, c=client)
 
 # testing (all correctly answered with BM25 similarity search 5 chunks)
 basic = "User's Question: What are the valid units to use for the SEScalarPressureTimePerVolume datatype?"
@@ -149,29 +157,23 @@ intervention_template = """<intervention>
 </intervention>"""
 
 # need to let the retriever see the whole prompt as that also provides context that help find the right
-# the retrieval chain with helper functions
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 combine_docs_chain = create_stuff_documents_chain(llm, prompt)
-qa = create_retrieval_chain(retriever, combine_docs_chain)
-# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+
+# retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 10, "fetch_k": 30}, )
+retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
+# search_kwargs={'filter': {'source':settings.DATA_DIR+'List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt'}}
+
+filter_for_basic = generate_filter([13])
+RRF_retriver = RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic)
+# qa = create_retrieval_chain(retriever, combine_docs_chain)
+qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 print("retrival start")
 t = time.time()
 
-response = qa.invoke({"input": prompt_tempt_que.format(input="What is the current skin temperature of the virtual patient?")})
-# response = qa.invoke({"input": combined})
+# response = qa.invoke({"input": prompt_tempt_que.format(input="What is the current blood pressure of the virtual patient?")})
+response = qa.invoke({"input": basic})
 # response = qa.invoke({"input": prompt_tempt_int.format(instruction=query)})
-filter_retriever = db.as_retriever(
-            search_kwargs=dict(
-                filter=models.Filter(
-                    must=[
-                        models.FieldCondition(
-                            key="metadata.nested_field_name",
-                            match=models.MatchValue(value='123456')
-                        )
-                    ]
-                )
-            )
-        )
 
 print("time taken (seconds): " + str(time.time() - t))
 # for basic question:

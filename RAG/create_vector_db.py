@@ -27,8 +27,9 @@ documents = loader.load()
 # check loaded document
 print("numer of document loaded: " + str(len(documents)))
 
-print("example: "+documents[0].page_content)
-print("metadata: "+documents[0].metadata)
+# print("example: "+documents[2].page_content)
+# print("metadata: ")
+# print(documents[2].metadata)
 
 # this chunking tech is good for generic pure texts in paragraphs and sentences as it splits by ["\n\n", "\n", " ", ""]
 # to keep natural paragraphs and lines together. though it will fall with tables.
@@ -49,13 +50,14 @@ text_splitter = CharacterTextSplitter(  # this would allow me to do manual dynam
 docs = text_splitter.split_documents(documents)
 # checked result of this basic chunking method for tables, completely not recognizable
 print("number of chunks: " + str(len(docs)))
-print("example: "+docs[2].page_content)
-print("metadata: "+docs[2].metadata)
+# print("example: "+docs[2].page_content)
+# print("metadata: ")
+# print(docs[2].metadata)
 
 ids = [str(uuid4()) for _ in range(len(docs))]
-# add metadata to document chunks for future filtering:
+# use metadata to document chunks for future filtering: {'source': '/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/RAG/data/How does PE model the environment around the virtual patient.txt'}
 
-if False:
+if True:
     client = QdrantClient(path=settings.VECTOR_DB_path)
     client.create_collection(
         collection_name=settings.VECTOR_DB_NAME,
