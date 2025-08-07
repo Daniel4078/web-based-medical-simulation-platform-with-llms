@@ -209,11 +209,7 @@ if mode == 0:  # hamarrage
     Blood.get_rate().set_value(50, scalars.VolumePerTimeUnit("mL/min"))
     Blood.get_bag_volume().set_value(2000, scalars.VolumeUnit("mL"))
     acts = [hemorrhage, Blood]
-    queries = [["""<test>
-    <name>3 lead ECG</name>
-    <start_time_since_simulation_starts unit="minute">10</start_time_since_simulation_starts>
-    <test_result>XX</test_results>
-</test>""", 5], ["""How unwell is the patient?""", 8]]
+    queries = [["Perform a electrocardiogram test on the virtual patient.", 5], ["How unwell is the patient?", 8]]
 elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
         <name>CPR</name>
@@ -236,11 +232,7 @@ elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     Epinephrine.get_rate().set_value(0.2, scalars.VolumePerTimeUnit("mL/min"))
     Epinephrine.get_concentration().set_value(1.0, scalars.MassPerVolumeUnit("mg/mL"))
     acts = [CPR, Epinephrine]
-    queries = [["""<test>
-    <name>3 lead ECG</name>
-    <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
-    <test_result>XX</test_results>
-</test>""", 5], ["""How unwell is the patient?""", 8]]
+    queries = [["Perform a electrocardiogram test on the virtual patient.", 5], ["How unwell is the patient?", 8]]
 elif mode == 2:  # left closed Tension pneumothorax
     inters = [["""<intervention>
         <name>needle decompression on the left side</name>
@@ -268,11 +260,7 @@ elif mode == 2:  # left closed Tension pneumothorax
     pc_ac.get_respiration_rate().set_value(12.0, scalars.FrequencyUnit.Per_min)
     pc_ac.get_slope().set_value(0.1, scalars.TimeUnit.s)
     acts = [Needle, pc_ac]
-    queries = [["""<test>
-    <name>3 lead ECG</name>
-    <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
-    <test_result>XX</test_results>
-</test>""", 5], ["""How unwell is the patient?""", 8]]
+    queries = [["Perform a electrocardiogram test on the virtual patient.", 5], ["How unwell is the patient?", 8]]
 # base input
 if mode == 0:
     base_query = """<time_passed unit="minute">2</time_passed>"""

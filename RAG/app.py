@@ -10,7 +10,6 @@ from langchain_qdrant import QdrantVectorStore, RetrievalMode, FastEmbedSparse
 import settings
 import json
 import os
-from typing import List
 import time
 import torch
 import torch.distributed as dist
@@ -74,17 +73,31 @@ combine_docs_chain = create_stuff_documents_chain(llm, prompt)
 # retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 10, "fetch_k": 30}, )
 retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
 # search_kwargs={'filter': {'source':settings.DATA_DIR+'List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt'}}
-
-filter_for_basic = settings.generate_filter([13])
-RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
 # qa = create_retrieval_chain(retriever, combine_docs_chain)
-qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+
 print("retrival start")
 t = time.time()
+# filter_for_basic = settings.generate_filter([0,1,5,8,9,10,11,12]) # for map question to data request
+# RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+# response = qa.invoke({"input": settings.prompt_tempt_que.format(input="What is the current blood pressure of the virtual patient?")}) # succesfully retrived
+# response = qa.invoke({"input": settings.prompt_tempt_que.format(input="How unwell is the patient?")}) # correctly return not modelable retrived
 
-# response = qa.invoke({"input": settings.prompt_tempt_que.format(input="What is the current blood pressure of the virtual patient?")})
-response = qa.invoke({"input": basic})
-# response = qa.invoke({"input": settings.prompt_tempt_int.format(instruction=query)})
+# filter_for_basic = settings.generate_filter([0,1,5,8,9,10,11,12]) # for map inspection to data request
+# RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+# response = qa.invoke({"input": settings.prompt_tempt_ins.format(input="Perform a electrocardiogram test on the virtual patient.")}) # successfully retrived
+
+filter_for_basic = settings.generate_filter([2]) # for map intervention to action
+RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+response = qa.invoke({"input": settings.prompt_tempt_int.format(input="""<intervention>
+        <name>needle decompression on the left side</name>
+        <start_time_since_simulation_starts unit="minute">3</start_time_since_simulation_starts>
+        <method_or_route>A 14-16G intravenous caninula is inserted into the second rib-space in the mid-clavcular line on the left side</method_or_route>
+        <amount_or_dose>The needle is advanced until air can be aspirated into a connecting syringe</amount_or_dose>
+        <application_frequency_or_length>After the needle is withdrawn, the caninula is kept to let air flow out</application_frequency_or_length>
+    </intervention>""")}) # successfully found the correct action class
 
 print("time taken (seconds): " + str(time.time() - t))
 # for basic question:

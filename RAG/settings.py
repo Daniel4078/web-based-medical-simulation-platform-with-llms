@@ -3,7 +3,9 @@ from langchain_qdrant import FastEmbedSparse
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from langchain_core.documents import Document
+from langchain_core.retrievers import BaseRetriever
 from langchain_community.document_transformers import LongContextReorder
+from typing import List
 
 VECTOR_DB_path = "/vol/bitbucket/jw2824/individual/vector_db"
 VECTOR_DB_NAME = "vector_db"
@@ -35,10 +37,11 @@ Given the following pieces of context information:
 </context>
 
 {input}
+You must not generate any python code!
+If you can not find the answer in the given context, you must not make up an answer or generate code that produce the answer!
+You do not need to explain your response.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
 
-You must not generate code solution! You do not need to explain your solution!
-If the context given does not contain the information you need, you just need to say that.
-You must not make up an answer! <|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"""
+"""
 
 How_to_creat_action="""
 The Pulse Physiology Engine allows users to apply a wide range of Actions to the virtual patient, to the environment surrounding the virtual patient, and to the equipment used on the virtual patient. Their effects are controlled by setting the various properties of each specific actions.
@@ -104,7 +107,7 @@ def generate_filter(target_document_index):
     for t in target_document_index:
         s.append(models.FieldCondition(
             key="metadata.source",
-            match=models.MatchValue(value=settings.DATA_DIR+settings.file_name[t]) # can decide the files to extra chunks from
+            match=models.MatchValue(value=DATA_DIR+file_name[t]) # can decide the files to extra chunks from
         ))
     fil=models.Filter(should=s)
     return fil
@@ -118,7 +121,7 @@ class RRF_search(BaseRetriever):
     sp: FastEmbedSparse
     em: HuggingFaceEmbeddings
     def _get_relevant_documents(
-        self, query, run_manager: CallbackManagerForRetrieverRun, collection_name=settings.VECTOR_DB_NAME, alpha=60, default_rank=1000,
+        self, query, run_manager: CallbackManagerForRetrieverRun, collection_name=VECTOR_DB_NAME, alpha=60, default_rank=1000,
     ) -> List[Document]:
         query_sparse_vector=self.sp.embed_query([query])
         query_dense_vector=self.em.embed_query(query)
@@ -153,11 +156,13 @@ class RRF_search(BaseRetriever):
         reordered_docs = reordering.transform_documents(retrived)
         return reordered_docs
 
-prompt_tempt_int = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply the following medical intervention on the virtual patient:
-{intervention}
-Figure out if the given medical intervention can be simulated with Actions as an action object of a certain subclass under SEAction.
-If such Action that can simulate the effect of the given medical intervention exist, you should output the SEAction subclass of the action like these two example: <action_name>Hemorrhage</action_name>; <action_name>TensionPneumothorax</action_name>.
-Then list all of its attribute in this format: <attribute>[attribute1, attribute2, ...]</attribute>."""
+prompt_tempt_int = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply a medical intervention on the virtual patient.
+Based on the given context information, answer if the following given medical intervention can be simulated with Actions as an action object of a certain subclass under SEAction.
+User-requested intervention: {input}
+
+If you found the Action that can simulate the effect of the given medical intervention in the context, you should output the SEAction subclass of the action in this format <action_name>XXX</action_name>.
+For example: "<action_name>Hemorrhage</action_name>", "<action_name>TensionPneumothorax</action_name>".
+Otherwise, you should respond "<condition_name>not found</condition_name>"."""
 
 intervention_template = """<intervention>
     <name>{name}</name>
@@ -167,26 +172,27 @@ intervention_template = """<intervention>
 </intervention>"""
 
 prompt_tempt_condition = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply a medical intervention on the virtual patient.
-Based on the given context information, you need to figure out if the following medical intervention can be simulated with Conditions as an condition object of a certain subclass under SEPatientCondition or by customizing the simulated environment with an object of SEEnvironmentalConditions.
-Intervention: {intervention}
+Based on the given context information, you need to answer if the following medical intervention can be simulated by apply Conditions (object of a subclass under SEPatientCondition) on the virtual patient, or by customizing the simulated environment with object of SEEnvironmentalConditions.
+User-requested intervention: {input}
 
-If such condition that can simulate the effect of the given medical intervention exist, you should output the name of the condition like these two example: <condition_name>pneumonia</condition_name>; <condition_name>chronic_pericardial_effusion</condition_name>.
-Then list all of its properties in this format: <properties>[property1, property2, ...]</properties>."""
+If you found the Condition that can simulate the effect of the given medical intervention in the context, you should output the name of the condition in this format "<condition_name>XXX</condition_name>".
+For example: "<condition_name>pneumonia</condition_name>", "<condition_name>chronic_pericardial_effusion</condition_name>".
+Otherwise, you should respond <condition_name>not found</condition_name>."""
 
 prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
-Based on the given context information, you need to figure out if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object:
-Inspection: {input}
+Based on the given context information, you need to answer if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object.
+User-requested inspection: {input}
 
 If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should output <use_engine>False</use_engine>.
-Otherwise, you should output <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used in this format <category>eDataRequest_category.XXX</category>.
+Otherwise, you should respond <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used in this format <category>eDataRequest_category.XXX</category>.
 For example: <category>eDataRequest_category.ThermalCompartment</category>"""
 
 prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a question about the virtual patient's current status.
-Figure out if the following user's query can be exactly answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data: 
-User's question: {query}
+Based on the given context information, you need to answer if the following user's query can be answered with a scalar value requested from the Pulse Physiology Engine: 
+User's question: {input}
 
-If the Pulse Physiology Engine does not provide any property that exactly answers the the user's query, you should output <use_engine>False</use_engine>.
-Otherwise, you should output <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used in this format: <category>eDataRequest_category.XXX</category>.
+If the user's query can not be answered by a number retrived from a property stored in the Pulse Physiology Engine, you should output <use_engine>False</use_engine>.
+Otherwise, you should respond <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used in this format: <category>eDataRequest_category.XXX</category>.
 For example: <category>eDataRequest_category.ThermalCompartment</category>"""
 
 prompt_tempt_request_param = """The Pulse Physiology Engine is simulating a virtual patient, and the user wants to create a "SEDataRequest" of this category: {category}
