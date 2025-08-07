@@ -14,9 +14,6 @@ from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressu
 from langchain_core.prompts import PromptTemplate
 from langchain.chains import create_retrieval_chain
 from langchain.chains.combine_documents import create_stuff_documents_chain
-from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnablePassthrough
-from langchain_community.document_transformers import LongContextReorder
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_huggingface.llms import HuggingFacePipeline
 from qdrant_client import QdrantClient
@@ -41,34 +38,6 @@ os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
 os.environ["SENTENCE_TRANSFORMERS_HOME"] = '/vol/bitbucket/jw2824/cache'
 os.environ['FASTEMBED_CACHE_PATH'] = '/vol/bitbucket/jw2824/cache'
 
-prompt_tempt_int = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply the following medical intervention on the virtual patient:
-{intervention}
-Figure out if the given intervention can be simulated by the Pulse Physiology Engine by creating and applying an action object of a certain subclass under SEAction.
-If an action can be used to simulate the given intervention, you should output the SEAction subclass of the action like these two example: <action_name>Hemorrhage</action_name>; <action_name>TensionPneumothorax</action_name>
-then list all of its properties that should be set in this format:<properties>[property1, property2, ...]</properties>"""
-intervention_template = """<intervention>
-    <name>{name}</name>
-    <method_or_route>{method}</method_or_route>
-    <amount_or_dose>{dose}</amount_or_dose>
-    <application_frequency_or_length>{frequency}</application_frequency_or_length>
-</intervention>"""
-prompt_tempt_condition = """"""
-
-prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
-Figure out if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object:
-Inspection: {inspection}
-If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should output <use_engine>False</use_engine>.
-Otherwise, you should output <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used."""
-prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a question about the virtual patient's current status.
-Figure out if the following user's query can be exactly answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data: 
-User's question: {query}
-If the Pulse Physiology Engine does not provide any property that exactly answers the the user's query, you should output <use_engine>False</use_engine>.
-Otherwise, you should first output <use_engine>True</use_engine>, and then output eDataRequest_category of the "SEDataRequest" object that should be used,
-like this: <category>eDataRequest_category.ThermalCompartment</category>"""
-prompt_tempt_request_param = """The Pulse Physiology Engine is simulating a virtual patient, and the user wants to create a "SEDataRequest" of this category: {category}
-"""
-
-
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
     max_seq_length=4096,  # increase for longer reasoning traces
@@ -80,24 +49,42 @@ model, tokenizer = FastLanguageModel.from_pretrained(
 FastLanguageModel.for_inference(model)
 pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=1024, device_map="auto")
 RAG = HuggingFacePipeline(pipeline=pipe)
+print("LLM Initialized....")
+
 client = QdrantClient(path=settings.VECTOR_DB_path)
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
-model_kwargs = {'device': 'cuda', 'local_files_only': True}
-Embeder = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=model_kwargs)
-db = QdrantVectorStore(client=client, embeddings=Embeder, collection_name=settings.VECTOR_DB_NAME,
-                       retrieval_mode=RetrievalMode.DENSE)
-retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 5, "fetch_k": 15}, )
-# the retrival chains
 combine_docs_chain = create_stuff_documents_chain(RAG, prompt)
-qa = create_retrieval_chain(retriever, combine_docs_chain)
+model_kwargs = {'device': 'cuda', 'local_files_only': True}
+print("load embedders")
+embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=settings.model_kwargs,
+                                   encode_kwargs=settings.encode_kwargs, show_progress=True)
+sparse = FastEmbedSparse(providers=["CUDAExecutionProvider"], cuda=True)
+print("done")
+
+db = QdrantVectorStore(
+    client=client,
+    collection_name=settings.VECTOR_DB_NAME,
+    embedding=embeddings,
+    sparse_embedding=sparse,
+    retrieval_mode=RetrievalMode.SPARSE,
+    # found that hybrid mode seems to prioritize large chunks that can be not relevent
+    # set hybrid mode here maybe provide score fusion as a retriever, but not know what score fusion is used.
+    # the sparse mode is reliably getting the correct properties, actions and stuff, good for the small query steps
+    vector_name='PubMedBERT_Embed',
+    sparse_vector_name='BM25',
+)
 
 
 def get_command(query):
     # ask RAG is this intervention/action directly modelable by the engine as new action, and what command to use if true.
-    response = qa.invoke({"input": prompt_tempt_int.format(instruction=query)})
+    # get retriever chain with filter on demand
+    filter_for_basic = settings.generate_filter([13])
+    RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+    qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+    response = qa.invoke({"input": settings.prompt_tempt_int.format(instruction=query)})
     # if false, ask any medical AI about the actual effect of the intervention on the virtual patient's existing conditions
     # if possible, get the code to edit the conditions
-    response = qa.invoke({"input": prompt_tempt_condition.format(instruction=query)})
+
     # else, as no sensible way to model the intervention in the engine is found. need to ask user to retry
     return
 
@@ -118,6 +105,7 @@ def get_request(query):
                   'unit': None}
     # ?user validate the command or ask for repeat?
     return (use_engine, parameters)
+
 
 # prompt for interpreting results from the engine and output as nursing observations
 
@@ -345,8 +333,8 @@ while index < 10:
                                         engine.eSerializationFormat.JSON)  # reconfigure engine
             results = pulse.pull_data()
             # agent interpretate and output inspection results
-        else: # admit that the engine can not model the inspection/query
-            response = getreply() # agent guess a plausable result for the inspection/query
+        else:  # admit that the engine can not model the inspection/query
+            response = getreply()  # agent guess a plausable result for the inspection/query
     index += 1
     print("time taken to go through " + str(index) + " interval (seconds): " + str(time.time() - t))
 

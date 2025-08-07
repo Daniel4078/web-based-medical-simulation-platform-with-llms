@@ -1,3 +1,17 @@
+Here are all the conditions (subclasses of SEPatientCondition) that the Pulse Physiological Engine can apply on the virtual patient to simulate various long-lasting illnesses:
+acute_respiratory_distress_syndrome, class name: SEAcuteRespiratoryDistressSyndrome;
+chronic_anemia, class name: SEChronicAnemia;
+chronic_obstructive_pulmonary_disease, class name: SEChronicObstructivePulmonaryDisease;
+chronic_pericardial_effusion, class name: SEChronicPericardialEffusion;
+chronic_renal_stenosis, class name: SEChronicRenalStenosis;
+chronic_ventricular_systolic_dysfunction, class name: SEChronicVentricularSystolicDysfunction;
+dehydration, class name: SEDehydration;
+impaired_alveolar_exchange, class name: SEImpairedAlveolarExchange;
+pneumonia, class name: SEPneumonia;
+pulmonary_fibrosis, class name: SEPulmonaryFibrosis;
+pulmonary_shunt, class name: SEPulmonaryShunt;
+sepsis, class name: SESepsis.
+
 acute_respiratory_distress_syndrome is a Condition that can be applied on the virtual patient. It simulates a respiratory distress caused by rapid onset of widespread inflammation in the lungs. It has attribute "_severities": a dictionary mapping compartments of type eLungCompartment to severities of type SEScalar0To1, representing impairment severities for each of the lung compartments.
 
 chronic_anemia is a Condition that can be applied on the virtual patient. It simulates a lack of red blood cells (and so hemoglobin) in the virtual patient's blood. It has attribute "_reduction_factor": type SEScalar0To1, which is the fraction to reduce the amount of hemoglobin by.
@@ -22,7 +36,9 @@ pulmonary_shunt is a Condition that can be applied on the virtual patient. It si
 
 sepsis is a Condition that can be applied on the virtual patient. It simulates the virtual patient body's over response to infection. It has attribute "_severity": type is SEScalar0To1, which stores the condition's scale of effect.
 
-The user can configure and apply conditions on the environment around the virtual patient by first acquiring the "SEEnvironmentalConditions" object like this: "env=pc.get_conditions().get_initial_environmental_conditions()", and then editing the "SEEnvironmentalConditions" object's properties that describes the current state of the environment the virtual patient is in.
+The Pulse Physiology Engine can simulate a customized environment around the virtual patient.
+You can configure that environment by first acquire the "SEEnvironmentalConditions" object like this: "env=pc.get_conditions().get_initial_environmental_conditions()",
+and then edit the properties of the "SEEnvironmentalConditions" object, which describes the current state of the environment the virtual patient is in.
 
 _surrounding_type is a property of "SEEnvironmentalConditions", it is not requestable. Its datatype is eSurroundingType. It stores if the environment condition is filled with air, or the virtual patient is submerged in water.
 

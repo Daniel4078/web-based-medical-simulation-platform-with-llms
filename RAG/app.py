@@ -2,14 +2,8 @@ from langchain_core.prompts import PromptTemplate
 from unsloth import FastLanguageModel
 from langchain.chains import create_retrieval_chain
 from langchain.chains.combine_documents import create_stuff_documents_chain
-from langchain_core.callbacks import CallbackManagerForRetrieverRun
-from langchain_core.documents import Document
-from langchain_core.retrievers import BaseRetriever
-from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnablePassthrough
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_huggingface.llms import HuggingFacePipeline
-from langchain_community.document_transformers import LongContextReorder
 import numpy as np
 from qdrant_client import QdrantClient, models
 from langchain_qdrant import QdrantVectorStore, RetrievalMode, FastEmbedSparse
@@ -31,16 +25,13 @@ os.environ["SENTENCE_TRANSFORMERS_HOME"] = '/vol/bitbucket/jw2824/cache'
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=settings.LLM_PATH,
     max_seq_length=3000,  # increase for longer reasoning traces
-    # load_in_4bit=True,
     fast_inference=True,
-    # max_lora_rank=32,  # Larger rank = smarter, but slower
     gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
 FastLanguageModel.for_inference(model)
-pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=1024,
-                device_map="auto")  # we are not looking for long answers
+pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=1024, device_map="auto")
 llm = HuggingFacePipeline(pipeline=pipe)
 
 print("LLM Initialized....")
@@ -55,73 +46,16 @@ db = QdrantVectorStore(
     collection_name=settings.VECTOR_DB_NAME,
     embedding=embeddings,
     sparse_embedding=sparse,
-    retrieval_mode=RetrievalMode.SPARSE, # found that hybrid mode seems to prioritize large chunks that can be not relevent
+    retrieval_mode=RetrievalMode.SPARSE,
+    # found that hybrid mode seems to prioritize large chunks that can be not relevent
     # set hybrid mode here maybe provide score fusion as a retriever, but not know what score fusion is used.
     # the sparse mode is reliably getting the correct properties, actions and stuff, good for the small query steps
     vector_name='PubMedBERT_Embed',
     sparse_vector_name='BM25',
 )
 
-# somehow the smallest chunk (or fusing similiar ones together) still does not help retrive the exact keyword matching, testing what the similiarity score is and change embedder (done, to BM25 and is better)
-# need to test searchtype_mmr, supports “similarity” (default), “mmr”, or “similarity_score_threshold”
-# k: Amount of documents to return (Default: 4) 
-# score_threshold: Minimum relevance threshold for similarity_score_threshold
-# fetch_k: Amount of documents to pass to MMR algorithm (Default: 20)
-# lambda_mult: Diversity of results returned by MMR; 1 for minimum diversity and 0 for maximum. (Default: 0.5)
-# filter: Filter by document metadata
-# Maximal marginal relevance optimizes for similarity to the query AND diversity among selected documents, is better as my document mentions a lot of key words repetitively.
-
-# customize retriver for hybrid search with filter
-def generate_filter(target_document_index):
-    s= []
-    for t in target_document_index:
-        s.append(models.FieldCondition(
-            key="metadata.source",
-            match=models.MatchValue(value=settings.DATA_DIR+settings.file_name[t]) # can decide the files to extra chunks from
-        ))
-    fil=models.Filter(should=s)
-    return fil
-
-
-class RRF_search(BaseRetriever):
-    fetch_k: int
-    k: int
-    c: QdrantClient
-    fi: models.Filter
-    def _get_relevant_documents(
-        self, query, run_manager: CallbackManagerForRetrieverRun, collection_name=settings.VECTOR_DB_NAME, alpha=60, default_rank=1000,
-    ) -> List[Document]:
-        query_sparse_vector=sparse.embed_query([query])
-        query_dense_vector=embeddings.embed_query(query)
-        search_result = self.c.query_points(
-            with_payload=True,
-            collection_name=collection_name,
-            query=models.FusionQuery(
-                fusion=models.Fusion.RRF  # we are using reciprocal rank fusion here
-            ),
-            prefetch=[
-                models.Prefetch(
-                    query=query_dense_vector,
-                    using="PubMedBERT_Embed",
-                    limit=self.fetch_k,
-                    filter=self.fi,
-                ),
-                models.Prefetch(
-                    query=models.SparseVector(
-                        indices=query_sparse_vector.indices,
-                        values=query_sparse_vector.values
-                    ),
-                    using="BM25",
-                    limit=self.fetch_k,
-                    filter=self.fi,
-                ),
-            ],
-            limit=self.k,
-        ).points
-        print(search_result[0].payload)
-        # Select and return metadata as Documents
-        retrived = [Document(page_content=point.payload['page_content'], metadata=point.payload['metadata']) for point in search_result]
-        return retrived
+# somehow the smallest chunk (or fusing similiar ones together) still does not help retrive the exact keyword matching
+# test what the similiarity score is and change embedder (done, to BM25 and is better)
 
 
 # testing (all correctly answered with BM25 similarity search 5 chunks)
@@ -129,32 +63,9 @@ basic = "User's Question: What are the valid units to use for the SEScalarPressu
 harder = "User's Question: What kind of action should I use to apply bleeding to the virtual patient?"
 combined = "User's Question: How to request the internal body temperature of the virtual patient?"
 
-# test prompt for determinating if requested inspection/test can be answered by a datarequest in the engine. one strategy is to directly ask if requestable+what parameters/command to use (may need a lot of correctly retrived chunks at the same time); or ask if requestable and what type of request first, then ask to get the suitable parameters.
-prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
-Based on the given context information, you need to figure out if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object:
-Inspection: {input}
-
-If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should output <use_engine>False</use_engine>.
-Otherwise, you should output <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used."""
-prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked the following question about the virtual patient's current status.
-User's question: {input}
-
-Based on the given context information, figure out if the user's query can be exactly answered by creating a "SEDataRequest" object and request the Pulse Physiology Engine to retrieve certain data: 
-If the Pulse Physiology Engine does not provide any property that matches the the user's query, you should output <use_engine>False</use_engine>.
-Otherwise, you should output <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used."""
-
-prompt_tempt_int = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply the following medical intervention on the virtual patient:
-{intervention}
-
-Based on the given context information, you need to figure out if the given intervention can be simulated by the Pulse Physiology Engine by creating and applying an action object of a certain subclass under SEAction.
-If an action can be used to simulate the given intervention, you should output the SEAction subclass of the action like these two example: <action_name>Hemorrhage</action_name>; <action_name>TensionPneumothorax</action_name>
-then list all of its properties that should be set in this format:<properties>[property1, property2, ...]</properties>"""
-intervention_template = """<intervention>
-    <name>{name}</name>
-    <method_or_route>{method}</method_or_route>
-    <amount_or_dose>{dose}</amount_or_dose>
-    <application_frequency_or_length>{frequency}</application_frequency_or_length>
-</intervention>"""
+# check if requested inspection/test can be answered by a datarequest in the engine
+# ask if requestable and what type of request first, then ask to get the suitable parameters.
+# prompts in settings
 
 # need to let the retriever see the whole prompt as that also provides context that help find the right
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
@@ -164,16 +75,16 @@ combine_docs_chain = create_stuff_documents_chain(llm, prompt)
 retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
 # search_kwargs={'filter': {'source':settings.DATA_DIR+'List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt'}}
 
-filter_for_basic = generate_filter([13])
-RRF_retriver = RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic)
+filter_for_basic = settings.generate_filter([13])
+RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
 # qa = create_retrieval_chain(retriever, combine_docs_chain)
 qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 print("retrival start")
 t = time.time()
 
-# response = qa.invoke({"input": prompt_tempt_que.format(input="What is the current blood pressure of the virtual patient?")})
+# response = qa.invoke({"input": settings.prompt_tempt_que.format(input="What is the current blood pressure of the virtual patient?")})
 response = qa.invoke({"input": basic})
-# response = qa.invoke({"input": prompt_tempt_int.format(instruction=query)})
+# response = qa.invoke({"input": settings.prompt_tempt_int.format(instruction=query)})
 
 print("time taken (seconds): " + str(time.time() - t))
 # for basic question:
@@ -183,7 +94,7 @@ print("time taken (seconds): " + str(time.time() - t))
 # for hardest question: 258 seconds with 3 chunks but wrong, 257 seconds using 5 chunks got it wrong. The core temperature/ internal temperature has the temperature part that is repeated too many times in some unrelated chunks and causes wrong retrival.
 print(response.keys())
 print("answer = " + response['answer'])
-# rint("doc = "+response['context'][0].metadata['source'])
+# print("doc = "+response['context'][0].metadata['source'])
 
-# may be test if the RAG can successfully find the correct condition to set up the initial state.
+# maybe test if the RAG can successfully find the correct condition to set up the initial state.
 dist.destroy_process_group()
