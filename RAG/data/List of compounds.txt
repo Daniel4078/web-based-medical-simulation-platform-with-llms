@@ -1,0 +1,7 @@
+"Blood" is a compound that Pulse Physiology Engine supports. It represents normal human blood with predefined average compositions. You do not need to consider the limitations like blood type when infusing this compound with "SESubstanceCompoundInfusion".
+
+"Packed RCB" is a compound that Pulse Physiology Engine supports. It represents the blood product prepared by removing plasma from whole blood, leaving behind a concentrated volume of red blood cell. You do not need to consider the limitations like blood type when infusing this compound with "SESubstanceCompoundInfusion".
+
+"Saline" is a compound that Pulse Physiology Engine supports. It represents a solution of salt (sodium chloride) and pure water, which can be used as a carrier for other substances.
+
+"Sweat" is a compound that Pulse Physiology Engine supports. It represents common human sweat, this compound is used to model how human body lose certain substances naturally over time by sweating.

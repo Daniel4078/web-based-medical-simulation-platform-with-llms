@@ -1,0 +1,11 @@
+The "SENutrition" object has the following attributes representing various details of the meal:
+* Carbohydrate: type is SEScalarMass, stores the amount of carbohydrate the meal contains.
+* CarbohydrateDigestionRate: type is SEScalarMassPerTime, stores how fast the carbohydrate in the meal will be digested by the virtual patient.
+* Fat: type is SEScalarMass, stores the amount of fat the meal contains.
+* FatDigestionRate: type is SEScalarMassPerTime, stores how fast the fat in the meal will be digested by the virtual patient.
+* Protein: type is SEScalarMass, stores the amount of protein the meal contains.
+* ProteinDigestionRate: type is SEScalarMassPerTime, stores how fast the protein in the meal will be digested by the virtual patient.
+* Calcium: type is SEScalarMass, stores the amount of calcium the meal contains.
+* Sodium: type is SEScalarMass, stores the amount of sodium the meal contains.
+* Water: type is SEScalarVolume, stores the amount of water the meal contains.
+

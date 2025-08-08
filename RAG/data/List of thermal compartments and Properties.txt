@@ -1,0 +1,17 @@
+Here are all the thermal compartments that are used by the Pulse Physiology Engine (PE):
+Active;
+Ambient;
+Clothing;
+Enclosure;
+ExternalCore;
+ExternalSkin;
+ExternalGround;
+InternalCore;
+InternalSkin;
+InternalGround.
+
+All the thermal compartments shared the same set of properties (can be used as the PROPERTY when requesting data with "SEDataRequest"), which are listed below with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and definitions:
+* HeatTransferRateIn: datatype is SEScalarPower, stores the rate of heat being flowing into the compartment.
+* HeatTransferRateOut: datatype is SEScalarPower, stores the rate of heat being flowing out of the compartment.
+* Temperature: datatype is SEScalarTemperature, stores the current temperature of the compartment.
+* Heat: datatype is SEScalarEnergy, stores the current amount of thermal energy is stored in the compartment.

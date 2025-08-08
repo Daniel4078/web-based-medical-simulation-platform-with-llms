@@ -1,0 +1,250 @@
+All valid states for Enum eEvent: { Antidiuresis, Bradycardia, Bradypnea, BrainOxygenDeficit, CardiacArrest, CardiogenicShock, CardiovascularCollapse, CriticalBrainOxygenDeficit, Diuresis, Fasciculation, Fatigue, FunctionalIncontinence, Hypercapnia, Hyperglycemia, Hypernatremia, Hyperthermia, Hypoglycemia, Hyponatremia, Hypothermia, Hypoxia, HypovolemicShock, IntracranialHypertension, IntracranialHypotension, IrreversibleState, Ketoacidosis, LacticAcidosis, MassiveHemothorax, MaximumPulmonaryVentilationRate, MediumHemothorax, MetabolicAcidosis, MetabolicAlkalosis, MildDehydration, MinimalHemothorax, ModerateDehydration, ModerateHyperoxemia, ModerateHypocapnia, MyocardiumOxygenDeficit, Natriuresis, NutritionDepleted, RenalHypoperfusion, RespiratoryAcidosis, RespiratoryAlkalosis, SevereDehydration, SevereHyperoxemia, SevereHypocapnia, Stabilizing, StartOfCardiacCycle, StartOfExhale, StartOfInhale, Tachycardia, Tachypnea, AnesthesiaMachineOxygenBottleOneExhausted, AnesthesiaMachineOxygenBottleTwoExhausted, AnesthesiaMachineReliefValveActive, MechanicalVentilatorReliefValveActive, SupplementalOxygenBottleExhausted, NonRebreatherMaskOxygenBagEmpty }
+
+All valid states for Enum eSide: { Left, Right }
+
+All valid states for Enum eGate: { Open, Closed }
+
+All valid states for Enum eSwitch: { Off, On }
+
+All valid states for Enum eSex: { Male, Female }
+
+All valid states for Enum eCharge: { Negative, Neutral, Positive }
+
+All valid states for Enum eDecimalFormat_type: {SystemFormatting, DefaultFloat, FixedMantissa, SignificantDigits }
+
+All valid states for Enum eDefaultType: { Model, Zero }
+
+All valid states for Enum eSurroundingType: { Air, Water }
+
+All valid states for Enum eDataRequest_category: { Patient, Physiology, Environment, Action, GasCompartment, LiquidCompartment, ThermalCompartment, TissueCompartment, Substance, AnesthesiaMachine, BagValveMask,  ECG, ECMO, Inhaler, MechanicalVentilator }
+
+All valid states for Enum eCompartment_Type: {Electrical, Gas, Liquid, Thermal, Tissue }
+
+All valid states for Enum eLungCompartment: { LeftLung, RightLung, LeftSuperiorLobe, LeftInferiorLobe, RightSuperiorLobe, RightMiddleLobe, RightInferiorLobe 
+
+All valid states for Enum eHeartRhythm: { NormalSinus, SinusBradycardia, SinusTachycardia, SinusPulselessElectricalActivity, Asystole, CoarseVentricularFibrillation, FineVentricularFibrillation, PulselessVentricularTachycardia, StableVentricularTachycardia, UnstableVentricularTachycardia }
+
+All valid states for Enum eBrainInjuryType: { Diffuse, LeftFocal, RightFocal }
+
+All valid states for Enum eHemorrhage_Type: { External, Internal }
+
+All valid states for Enum eHemorrhage_Compartment: { Aorta, Brain, Muscle, LargeIntestine, LeftArm, LeftKidney, LeftLeg, Liver, RightArm, RightKidney, RightLeg, Skin, SmallIntestine, Splanchnic, Spleen, VenaCava }
+
+All valid states for Enum eSubstance_Administration: { Intravenous, Epidural, Intraosseous, Intraarterial, Intracardiac, Intracerebral, Intracerebroventricular, Intradermal, Intramuscular, Subcutaneous }
+
+All valid states for Enum eSubstance_State : { Solid, Liquid, Gas, Molecular }
+
+All valid states for Enum eSubstance_IonicState: { Acid, Base, Neutral, WeakBase }
+
+All valid states for Enum eSubstance_BindingProtein: { AAG, Albumin, Lipoprotein }
+
+All valid states for Enum eDevice: { NasalCannula, SimpleMask, NonRebreatherMask }
+
+All valid states for Enum eECMO_CannulationLocation: { InternalJugular, RightFemoralVein, LeftFemoralVein, RightSubclavianVein, LeftSubclavianVein }
+
+All valid states for Enum eAirwayMode: { Free, AnesthesiaMachine, BagValveMask, Inhaler, MechanicalVentilation, MechanicalVentilator, NasalCannula, NonRebreatherMask, SimpleMask }
+
+All valid states for Enum eBreathState: { NoBreath, PatientInhale, PatientPause, PatientExhale, EquipmentInhale, EquipmentPause, EquipmentExhale, ExpiratoryHold, InspiratoryHold }
+
+All valid states for Enum eAppliedRespiratoryCycle: { Expiratory, Inspiratory, Instantaneous }
+
+All valid states for Enum eDriverWaveform: { Square, AscendingRamp, DescendingRamp, ExponentialGrowth, ExponentialDecay, SinusoidalRise, SinusoidalFall, SigmoidalRise, SigmoidalFall }
+
+All valid states for Enum eMechanicalVentilator_PressureControlMode: { AssistedControl, ContinuousMandatoryVentilation }
+
+All valid states for Enum eMechanicalVentilator_VolumeControlMode: { AssistedControl, ContinuousMandatoryVentilation }
+
+All valid states for Enum eIntubationType: { Off, Esophageal, LeftMainstem, RightMainstem, Tracheal, Oropharyngeal,  Nasopharyngeal }
+
+All valid states for Enum eElectroCardioGram_WaveformType: { Sinus, VentricularFibrillation, VentricularTachycardia }
+
+All valid states for Enum eElectroCardioGram_WaveformLead: { Lead1, Lead2, Lead3, Lead4, Lead5, Lead6, Lead7, Lead8, Lead9, Lead10, Lead11, Lead12 }
+
+All valid states for Enum ePatientAssessment_Type: { ArterialBloodGasTest, CompleteBloodCount, ComprehensiveMetabolicPanel, Urinalysis }
+
+All valid states for Enum eUrinalysis_PresenceIndicator: { Positive, Negative }
+
+All valid states for Enum eUrinalysis_ClarityIndicator: { Translucent, SlightlyCloudy, Cloudy, Turbid }
+
+All valid states for Enum eUrinalysis_UrineColor: { Translucent, SlightlyCloudy, Cloudy, Turbid }
+
+All valid states for Enum eUrinalysis_MicroscopicObservationType: { Few, Moderate, Many }
+
+SEScalar0To1 is a subclass of "SEScalar". It stores a unitless scalar greater or equal to 0 and less than or equal to 1. It does not have a _units attribute and thus do not need to set a unit.
+
+SEScalarNegative1To1 is a subclass of "SEScalar". It stores a unitless scalar greater or equal to -1 and less than or equal to 1. It does not have a _units attribute and thus do not need to set a unit.
+
+SEScalarUnsigned is a subclass of "SEScalar". It stores a unitless unsigned scalar greater or equal to 0. It does not have a _units attribute and thus do not need to set a unit.
+
+SEScalarAmount is a subclass of "SEScalar". It stores a scalar for holding amount quantities. Its _units attribute must be of class "AmountUnit".
+AmountUnit is a subclass of "SEScalarUnit". It accepts these units: "mol", "pmol".
+
+SEScalarAmountPerMass is a subclass of "SEScalar". It stores a scalar for holding amount per mass quantities. Its _units attribute must be of class "AmountPerMassUnit".
+AmountPerMassUnit is a subclass of "SEScalarUnit". It accepts these units: "ct/g", "ct/ug".
+
+SEScalarAmountPerTime is a subclass of "SEScalar". It stores a scalar for holding amount per time quantities. Its _units attribute must be of class "AmountPerTimeUnit". 
+AmountPerTimeUnit is a subclass of "SEScalarUnit". It accepts these units: "umol/s", "mmol/min", "pmol/min", "umol/min", "mol/day".
+
+SEScalarAmountPerVolume is a subclass of "SEScalar". It stores a scalar for holding amount per volume quantities. Its _units attribute must be of class "AmountPerVolumeUnit".
+AmountPerVolumeUnit is a subclass of "SEScalarUnit". It accepts these units: "mEq/L", "mol/L", "mol/mL", "mmol/L", "mmol/mL", "pmol/L", "ct/L", "ct/uL".
+
+SEScalarArea is a subclass of "SEScalar". It stores a scalar for holding area quantities. Its _units attribute must be of class "AreaUnit".
+AreaUnit is a subclass of "SEScalarUnit". It accepts these units: "cm^2", "m^2".
+
+SEScalarAreaPerTimePressure is a subclass of "SEScalar". It stores a scalar for holding area per time quantities. Its _units attribute must be of class "AreaPerTimePressureUnit".
+AreaPerTimePressureUnit is a subclass of "SEScalarUnit". It accepts these units: "m^2/s mmHg", "cm^2/s mmHg", "m^2/min mmHg", "cm^2/min mmHg".
+
+SEScalarElectricCapacitance is a subclass of "SEScalar". It stores a scalar for holding electric capacitance quantities. Its _units attribute must be of class "ElectricCapacitanceUnit".
+ElectricCapacitanceUnit is a subclass of "SEScalarUnit". It only accepts this unit: "F".
+
+SEScalarElectricCharge is a subclass of "SEScalar". It stores a scalar for holding electric charge quantities. Its _units attribute must be of class "ElectricChargeUnit".
+ElectricChargeUnit is a subclass of "SEScalarUnit". It only accepts this unit: "C".
+
+SEScalarElectricCurrent is a subclass of "SEScalar". It stores a scalar for holding electric current quantities. Its _units attribute must be of class "ElectricCurrentUnit".
+ElectricCurrentUnit is a subclass of "SEScalarUnit". It only accepts this unit: "A".
+
+SEScalarElectricPotential is a subclass of "SEScalar". It stores a scalar for holding electric potential quantities. Its _units attribute must be of class "ElectricPotentialUnit"
+ElectricPotentialUnit is a subclass of "SEScalarUnit". It only accepts these units: "V", "mV".
+
+SEScalarElectricInductance is a subclass of "SEScalar". It stores a scalar for holding electric inductance quantities. Its _units attribute must be of class "ElectricInductanceUnit".
+ElectricInductanceUnit is a subclass of "SEScalarUnit". It only accepts this unit: "H".
+
+SEScalarElectricResistance is a subclass of "SEScalar". It stores a scalar for holding electric resistance quantities. Its _units attribute must be of class "ElectricResistanceUnit".
+ElectricResistanceUnit is a subclass of "SEScalarUnit". It only accepts this unit: "ohm".
+
+SEScalarEnergy is a subclass of "SEScalar". It stores a scalar for holding energy quantities. Its _units attribute must be of class "EnergyUnit".
+EnergyUnit is a subclass of "SEScalarUnit". It accepts these units: "J", "mJ", "kJ", "kcal".
+
+SEScalarEnergyPerAmount is a subclass of "SEScalar". It stores a scalar for holding energy per amount quantities. Its _units attribute must be of class "EnergyPerAmountUnit".
+EnergyPerAmountUnit is a subclass of "SEScalarUnit". It accepts these units: "kcal/mol", "kJ/mol".
+
+SEScalarEnergyPerMass is a subclass of "SEScalar". It stores a scalar for holding energy per mass quantities. Its _units attribute must be of class "EnergyPerMassUnit"
+EnergyPerMassUnit is a subclass of "SEScalarUnit". It accepts these units: "J/kg", "kJ/kg", "mJ/kg", "kcal/kg".
+
+SEScalarEquivalentWeightPerVolume is a subclass of "SEScalar". It stores a scalar for holding equivalent weight(mass / substance atomic weight valence) per volume. Its _units attribute must be of class "EquivalentWeightPerVolumeUnit".
+EquivalentWeightPerVolumeUnit is a subclass of "SEScalarUnit". It accepts these units: "Eq/L", "Eq/mL", "mEq/L", "mEq/mL".
+
+SEScalarForce is a subclass of "SEScalar". It stores a scalar for holding force quantities. Its _units attribute must be of class "ForceUnit".
+ForceUnit is a subclass of "SEScalarUnit". It accepts these units: "N", "lbf", "dyn".
+
+SEScalarFrequency is a subclass of "SEScalar". It stores a scalar for holding frequency quantities. Its _units attribute must be of class "FrequencyUnit".
+FrequencyUnit is a subclass of "SEScalarUnit". It accepts these units: "1/min", "1/s", "Hz".
+
+SEScalarHeatCapacitance is a subclass of "SEScalar". It stores a scalar for holding heat capacitance quantities. Its _units attribute must be of class "HeatCapacitanceUnit".
+HeatCapacitanceUnit is a subclass of "SEScalarUnit". It accepts these units: "J/K", "kJ/K", "kcal/K", "kcal/degC".
+
+SEScalarHeatCapacitancePerAmount is a subclass of "SEScalar". It stores a scalar for holding heat capacitance per amount quantities. Its _units attribute must be of class "HeatCapacitancePerAmountUnit".
+HeatCapacitancePerAmountUnit is a subclass of "SEScalarUnit". It only accepts this unit: "J/K mol".
+
+SEScalarHeatCapacitancePerMass is a subclass of "SEScalar". It stores a scalar for holding heat capacitance per mass quantities. Its _units attribute must be of class "HeatCapacitancePerMassUnit".
+HeatCapacitancePerMassUnit is a subclass of "SEScalarUnit". It accepts these units: "J/K kg", "kJ/K kg", "kcal/K kg", "kcal/degC kg".
+
+SEScalarHeatConductance is a subclass of "SEScalar". It stores a scalar for holding heat conductance quantities. Its _units attribute must be of class "HeatConductanceUnit".
+HeatConductanceUnit is a subclass of "SEScalarUnit". It accepts these units: "W/K", "W/degC", "kcal/K s", "kcal/degC s".
+
+SEScalarHeatConductancePerArea is a subclass of "SEScalar". It stores a scalar for holding heat conductance per area quantities. Its _units attribute must be of class "HeatConductancePerAreaUnit".
+HeatConductancePerAreaUnit is a subclass of "SEScalarUnit". It accepts these units: "W/m^2 K", "W/m^2 degC", "BTU/hr ft^2 degC".
+
+SEScalarHeatInductance is a subclass of "SEScalar". It stores a scalar for holding heat inductance quantities. Its _units attribute must be of class "HeatInductanceUnit".
+HeatInductanceUnit is a subclass of "SEScalarUnit". It only accepts this unit: "K s/W".
+
+SEScalarHeatResistance is a subclass of "SEScalar". It stores a scalar for holding heat resistance quantities. Its _units attribute must be of class "HeatResistanceUnit".
+HeatResistanceUnit is a subclass of "SEScalarUnit". It accepts these units: "K/W", "degC/W", "K s/kcal", "degC s/kcal".
+
+SEScalarHeatResistanceArea is a subclass of "SEScalar". It stores a scalar for holding heat resistance area quantities. Its _units attribute must be of class "HeatResistanceAreaUnit".
+HeatResistanceAreaUnit is a subclass of "SEScalarUnit". It accepts these units: "rsi", "clo", "rValue", "tog".
+
+SEScalarInversePressure is a subclass of "SEScalar". It stores a scalar for holding inverse pressure quantities. Its _units attribute must be of class "InversePressureUnit".
+InversePressureUnit is a subclass of "SEScalarUnit". It accepts these units: "1/Pa", "1/mmHg", "1/cmH2O", "1/atm".
+
+SEScalarInverseVolume is a subclass of "SEScalar". It stores a scalar for holding inverse volume quantities. Its _units attribute must be of class "InverseVolumeUnit".
+InverseVolumeUnit is a subclass of "SEScalarUnit". It accepts these units: "1/L", "1/mL".
+
+SEScalarLength is a subclass of "SEScalar". It stores a scalar for holding length quantities. Its _units attribute must be of class "LengthUnit".
+LengthUnit is a subclass of "SEScalarUnit". It accepts these units: "m", "cm", "mm", "um", "in", "ft".
+
+SEScalarLengthPerTime is a subclass of "SEScalar". It stores a scalar for holding length per time quantities. Its _units attribute must be of class "LengthPerTimeUnit".
+LengthPerTimeUnit is a subclass of "SEScalarUnit". It accepts these units: "m/s", "cm/s", "m/min", "cm/min", "ft/s", "ft/min", "km/hr".
+
+SEScalarLengthPerTimePressure is a subclass of "SEScalar". It stores a scalar for holding length per time per pressure quantities. Its _units attribute must be of class "LengthPerTimePressureUnit".
+LengthPerTimePressureUnit is a subclass of "SEScalarUnit". It accepts these units: "m/s mmHg", "cm/s mmHg", "m/min mmHg", "cm/min mmHg".
+
+SEScalarMass is a subclass of "SEScalar". It stores a scalar for holding mass quantities. Its _units attribute must be of class "MassUnit".
+MassUnit is a subclass of "SEScalarUnit". It accepts these units: "g", "ug", "mg", "kg", "lb".
+
+SEScalarMassPerMass is a subclass of "SEScalar". It stores a scalar for holding mass per mass quantities. Its _units attribute must be of class "MassPerMassUnit".
+MassPerMassUnit is a subclass of "SEScalarUnit". It accepts these units: "ug/kg", "mg/g".
+
+SEScalarMassPerAmount is a subclass of "SEScalar". It stores a scalar for holding mass per amount quantities. Its _units attribute must be of class "MassPerAmountUnit".
+MassPerAmountUnit is a subclass of "SEScalarUnit". It accepts these units: "g/ct", "g/mol", "g/mmol", "g/umol", "mg/mol", "mg/mmol", "kg/mol", "ug/mmol", "ug/mol", "ug/ct", "pg/ct".
+
+SEScalarMassPerVolume is a subclass of "SEScalar". It stores a scalar for holding mass per volume quantities. Its _units attribute must be of class "MassPerVolumeUnit".
+MassPerVolumeUnit is a subclass of "SEScalarUnit". It accepts these units: "g/dL", "g/cm^3", "g/m^3", "ug/mL", "mg/m^3", "kg/m^3", "ug/L", "g/L", "g/mL", "mg/mL", "mg/L", "mg/dL", "kg/mL", "kg/L".
+
+SEScalarMassPerAreaTime is a subclass of "SEScalar". It stores a scalar for holding mass per time quantities. Its _units attribute must be of class "MassPerAreaTimeUnit".
+MassPerAreaTimeUnit is a subclass of "SEScalarUnit". It only accepts this unit: "g/cm^2 s".
+
+SEScalarMassPerTime is a subclass of "SEScalar". It stores a scalar for holding mass per time quantities. Its _units attribute must be of class "MassPerTimeUnit".
+MassPerTimeUnit is a subclass of "SEScalarUnit". It accepts these units: "g/s", "g/min", "g/day", "mg/s", "mg/min", "ug/s", "kg/s", "ug/min".
+
+SEScalarOsmolality is a subclass of "SEScalar". It stores a scalar for holding osmolality quantities. Its _units attribute must be of class "OsmolalityUnit".
+OsmolalityUnit is a subclass of "SEScalarUnit". It accepts these units: "Osm/kg", "mOsm/kg".
+
+SEScalarOsmolarity is a subclass of "SEScalar". It stores a scalar for holding osmolarity quantities. Its _units attribute must be of class "OsmolarityUnit".
+OsmolarityUnit is a subclass of "SEScalarUnit". It accepts these units: "Osm/L", "mOsm/L".
+
+SEScalarPower is a subclass of "SEScalar". It stores a scalar for holding power quantities. Its _units attribute must be of class "PowerUnit".
+PowerUnit is a subclass of "SEScalarUnit". It accepts these units: "W", "kcal/s", "kcal/hr", "kcal/day", "J/s", "BTU/hr".
+
+SEScalarPowerPerAreaTemperatureToTheFourth is a subclass of "SEScalar". It stores a scalar for holding Radiative Heat Transfer Powers such as Stefan Boltzman quantities. Its _units attribute must be of class "PowerPerAreaTemperatureToTheFourthUnit".
+PowerPerAreaTemperatureToTheFourthUnit is a subclass of "SEScalarUnit". It only accepts this unit: "W/ m^2 K^4".
+
+SEScalarPressure is a subclass of "SEScalar". It stores a scalar for holding pressure quantities. Its _units attribute must be of class "PressureUnit".
+PressureUnit is a subclass of "SEScalarUnit". It accepts these units: "Pa", "mmHg", "cmH2O", "psi", "atm".
+
+SEScalarPressurePerVolume is a subclass of "SEScalar". It stores a scalar for holding pressure per volume quantities. Its _units attribute must be of class "PressurePerVolumeUnit".
+PressurePerVolumeUnit is a subclass of "SEScalarUnit". It accepts these units: "mmHg/mL", "cmH2O/mL", "cmH2O/L".
+
+SEScalarPressureTimePerVolumeArea is a subclass of "SEScalar". It stores a scalar for holding pressure time area per volume quantities. Its _units attribute must be of class "PressureTimePerVolumeUnitAreaUnit".
+PressureTimePerVolumeAreaUnit is a subclass of "SEScalarUnit". It accepts these units: "mmHg min/mL m^2", "mmHg s/mL m^2", "dyn s/cm^5 m^2".
+
+SEScalarPressureTimePerVolume is a subclass of "SEScalar". It stores a scalar for holding pressure time per volume quantities. Its _units attribute must be of class "PressureTimePerVolumeUnit".
+PressureTimePerVolumeUnit is a subclass of "SEScalarUnit". It accepts these units: "cmH2O s/L", "cmH2O s/mL", "mmHg s/mL", "mmHg min/mL", "mmHg min/L", "Pa s/m^3".
+
+SEScalarPressureTimePerArea is a subclass of "SEScalar". It stores a scalar for holding pressure time per area quantites. Its _units attribute must be of class "PressureTimePerAreaUnit".
+PressureTimePerAreaUnit is a subclass of "SEScalarUnit". It accepts these units: "mmHg/mL m^2", "cmH2O/mL m^2".
+
+SEScalarPressureTimeSquaredPerVolume is a subclass of "SEScalar". It stores a scalar for holding pressure time squared per volume quantities. Its _units attribute must be of class "PressureTimeSquaredPerVolumeUnit".
+PressureTimeSquaredPerVolumeUnit is a subclass of "SEScalarUnit". It accepts these units: "mmHg s^2/mL", "mmHg s^2/L", "cmH2O s^2/mL", "cmH2O s^2/L", "Pa s^2/m^3".
+
+SEScalarTime is a subclass of "SEScalar". It stores a scalar for holding time quantities. Its _units attribute must be of class "TimeUnit".
+TimeUnit is a subclass of "SEScalarUnit". It accepts these units: "s", "min", "hr", "day", "yr".
+
+SEScalarTemperature is a subclass of "SEScalar". It stores a scalar for holding temperature quantities. Its _units attribute must be of class "TemperatureUnit".
+TemperatureUnit is a subclass of "SEScalarUnit". It accepts these units: "degF", "degC", "K", "degR".
+
+SEScalarVolume is a subclass of "SEScalar". It stores a scalar for holding volume quantities. Its _units attribute must be of class "VolumeUnit".
+VolumeUnit is a subclass of "SEScalarUnit". It accepts these units: "L", "mL", "dL", "uL", "m^3".
+
+SEScalarVolumePerTime is a subclass of "SEScalar". It stores a scalar for holding volume per time quantities. Its _units attribute must be of class "VolumePerTimeUnit".
+VolumePerTimeUnit is a subclass of "SEScalarUnit". It accepts these units: "L/s", "L/day", "mL/s", "mL/day", "L/min", "m^3/s", "mL/min", "mL/hr".
+
+SEScalarVolumePerPressure is a subclass of "SEScalar". It stores a scalar for holding volume per pressure quantities. Its _units attribute must be of class "VolumePerPressureUnit".
+VolumePerPressureUnit is a subclass of "SEScalarUnit". It accepts these units: "L/Pa", "L/cmH2O", "mL/cmH2O", "m^3/Pa", "mL/mmHg".
+
+SEScalarVolumePerTimeArea is a subclass of "SEScalar". It stores a scalar for holding volume per time per area quantities. Its _units attribute must be of class "VolumePerTimeAreaUnit".
+VolumePerTimeAreaUnit is a subclass of "SEScalarUnit". It accepts these units: "mL/min m^2", "mL/s m^2", "L/min m^2".
+
+SEScalarVolumePerTimeMass is a subclass of "SEScalar". It stores a scalar for holding volume per time per mass quantities. Its _units attribute must be of class "VolumePerTimeMassUnit".
+VolumePerTimeMassUnit is a subclass of "SEScalarUnit". It accepts these units: "L/s g", "mL/s g", "mL/min kg", "mL/s kg", "uL/min kg".
+
+SEScalarVolumePerTimePressure is a subclass of "SEScalar". It stores a scalar for holding volume per time per pressure quantities. Its _units attribute must be of class "VolumePerTimePressureUnit".
+VolumePerTimePressureUnit is a subclass of "SEScalarUnit". It accepts these units: "L/s mmHg", "mL/s mmHg", "L/min mmHg", "mL/min mmHg".
+
+SEScalarVolumePerTimePressureArea is a subclass of "SEScalar". It stores a scalar for holding volume per time per pressure per are quantities. Its _units attribute must be of class "VolumePerTimePressureAreaUnit".
+VolumePerTimePressureAreaUnit is a subclass of "SEScalarUnit". It accepts these units: "mL/min mmHg m^2", "mL/s mmHg m^2".
+
+SEPupillaryResponse: It stores the following scalar properties that together describes the pupil's change in response to light: 
+* ReactivityModifier: type SEScalarNegative1To1, unitless;
+* ShapeModifier: type SEScalarNegative1To1, unitless;
+* SizeModifier: type SEScalarNegative1To1, unitless.

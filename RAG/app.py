@@ -30,7 +30,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
 FastLanguageModel.for_inference(model)
-pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=1024, device_map="auto")
+pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2048, device_map="auto")
 llm = HuggingFacePipeline(pipeline=pipe)
 
 print("LLM Initialized....")
@@ -77,27 +77,29 @@ retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
 
 print("retrival start")
 t = time.time()
-# filter_for_basic = settings.generate_filter([0,1,5,8,9,10,11,12]) # for map question to data request
-# RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
-# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-# response = qa.invoke({"input": settings.prompt_tempt_que.format(input="What is the current blood pressure of the virtual patient?")}) # succesfully retrived
-# response = qa.invoke({"input": settings.prompt_tempt_que.format(input="How unwell is the patient?")}) # correctly return not modelable retrived
-
-# filter_for_basic = settings.generate_filter([0,1,5,8,9,10,11,12]) # for map inspection to data request
-# RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
-# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-# response = qa.invoke({"input": settings.prompt_tempt_ins.format(input="Perform a electrocardiogram test on the virtual patient.")}) # successfully retrived
-
-filter_for_basic = settings.generate_filter([2]) # for map intervention to action
+filter_for_basic = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15]) # for map question to data request
 RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
 qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-response = qa.invoke({"input": settings.prompt_tempt_int.format(input="""<intervention>
-        <name>needle decompression on the left side</name>
-        <start_time_since_simulation_starts unit="minute">3</start_time_since_simulation_starts>
-        <method_or_route>A 14-16G intravenous caninula is inserted into the second rib-space in the mid-clavcular line on the left side</method_or_route>
-        <amount_or_dose>The needle is advanced until air can be aspirated into a connecting syringe</amount_or_dose>
-        <application_frequency_or_length>After the needle is withdrawn, the caninula is kept to let air flow out</application_frequency_or_length>
-    </intervention>""")}) # successfully found the correct action class
+response = qa.invoke({"input": settings.prompt_tempt_que.format(input="What is the current blood pressure of the virtual patient?")}) # succesfully retrived
+# response = qa.invoke({"input": settings.prompt_tempt_que.format(input="How unwell is the patient?")}) # correctly return not modelable retrived
+
+# filter_for_basic = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15]) # for map inspection to data request
+# RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+# response = qa.invoke({"input": settings.prompt_tempt_ins.format(input="Perform an electrocardiogram test on the virtual patient.")}) # successfully retrived
+
+# filter_for_basic = settings.generate_filter([8]) # for map intervention to action
+# RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+# response = qa.invoke({"input": settings.prompt_tempt_int.format(input="""<intervention>
+#         <name>needle decompression on the left side</name>
+#         <start_time_since_simulation_starts unit="minute">3</start_time_since_simulation_starts>
+#         <method_or_route>A 14-16G intravenous caninula is inserted into the second rib-space in the mid-clavcular line on the left side</method_or_route>
+#         <amount_or_dose>The needle is advanced until air can be aspirated into a connecting syringe</amount_or_dose>
+#         <application_frequency_or_length>After the needle is withdrawn, the caninula is kept to let air flow out</application_frequency_or_length>
+#     </intervention>""")}) # successfully found the correct action class
+
+
 
 print("time taken (seconds): " + str(time.time() - t))
 # for basic question:

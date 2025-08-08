@@ -1,0 +1,496 @@
+The Pulse Physiology Engine uses a combination of many lumped parameter mathematical models (systems) that simulate the whole body physiology together.
+The available physiology systems are: Blood Chemistry System; Cardiovascular System; Drugs system; Endocrine System; Energy System; Gastrointestinal System;
+Nervous System; Renal System; Respiratory System; Tissue System.
+
+AnatomicShuntFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar0To1. It stores the fraction of virtual patient's cardiac output that bypasses ventilated alveoli via anatomical pathways and does not participate in gas exchange.
+
+ClinicalShuntFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar0To1. It stores the virtual patient's shunt fraction (Qs/Qt) based on the difference between the ideal pulmonary capillary oxygen content and the arterial oxygen content.
+
+ArterialCarbonDioxidePressure is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarPressure. It stores the partial pressure of carbon dioxide in the virtual patient's aorta.
+
+ArterialOxygenContent is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar. It stores the total oxygen content in virtual patient's arterial blood, including dissolved and hemoglobin-bound oxygen.
+
+ArterialOxygenPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarPressure. It stores the partial pressure of oxygen in the virtual patient's aorta.
+
+ArteriovenousOxygenDifference is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar. It stores the difference between virtual patient's arterial and mixed venous oxygen content.
+
+BaseExcess is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarAmountPerVolume. It stores the excess or deficit in the amount of base present in the virtual patient's blood.
+
+BloodDensity is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarMassPerVolume. It stores the mass per unit volume of the virtual patient's blood.
+
+BloodPH is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar (unitless scalar). It stores the measure of acidity or basicity of the virtual patient's blood.
+
+BloodSpecificHeat is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarHeatCapacitancePerMass. It stores the amount of energy required to raise one kilogram of virtual patient's blood by one degree celsius.
+
+BloodUreaNitrogenConcentration is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarMassPerVolume. It stores the BUN (Urea Nitrogen) concentration in the virtual patient's blood.
+
+CarbonDioxideSaturation is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar0To1. It stores the fraction of virtual patient's hemoglobin that is carbon dioxide bound.
+
+CarbonMonoxideSaturation is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar0To1. It stores the fraction of virtual patient's hemoglobin that is carbon monoxide bound.
+
+ClinicalOxygenConsumption is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarVolumePerTime. It stores the rate at which oxygen is consumed by the virtual patient's tissues, calculated as the product of cardiac output and arteriovenous oxygen difference.
+
+Hematocrit is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar0To1. It stores the volume percentage of red blood cells in the virtual patient's blood.
+
+HemoglobinContent is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarMass. It stores the total amount of hemoglobin in the virtual patient's blood.
+
+MixedVenousOxygenContent is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar. It stores the total oxygen content in virtual patient's mixed venous blood, including dissolved and hemoglobin-bound oxygen.
+
+OxygenDelivery is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarVolumePerTime. It stores the rate at which oxygen is delivered to the virtual patient's tissues, calculated as the product of cardiac output and arterial oxygen content.
+
+OxygenDeliveryToOxygenConsumptionRatio is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar. It stores the rate at which oxygen is delivered to the virtual patient's tissues, calculated as the product of cardiac output and arterial oxygen content.
+
+OxygenSaturation is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar0To1. It stores the fraction of virtual patient's hemoglobin that is oxygen bound.
+
+Phosphate is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarAmountPerVolume. It stores the sum of all inorganic phosphate in the virtual patient's blood.
+
+PlasmaOsmolality is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarOsmolality. It stores the osmolar pressure contributions of the sodium, urea and glucose divided by the mass of virtual patient's plasma.
+
+PlasmaOsmolarity is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarOsmolarity. It stores the osmolar pressure contributions of the sodium, urea and glucose divided by the volume of virtual patient's plasma.
+
+PlasmaVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarVolumn. It stores the total volume of the plasma in the virtual patient.
+
+PulmonaryArterialCarbonDioxidePressure is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarPressure. It stores the partial pressure of carbon dioxide in the virtual patient's pulmonary arteries.
+
+PulmonaryArterialOxygenPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarPressure. It stores the partial pressure of oxygen in the virtual patient's pulmonary arteries.
+
+PulmonaryVenousCarbonDioxidePressure is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarPressure. It stores the partial pressure of carbon dioxide in the virtual patient's pulmonary veins.
+
+PulmonaryVenousOxygenPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarPressure. It stores the partial pressure of oxygen in the virtual patient's pulmonary veins.
+
+PulseOximetry is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar0To1. It stores the fraction of virtual patient's hemoglobin that bounds with oxygen as measured optically, which can include carbon monoxide.
+
+RedBloodCellCount is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarAmountPerVolume. It stores the total number of red blood cells in the virtual patient's blood.
+
+StrongIonDifference is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarAmountPerVolume. It stores the difference between the positive and negative strong ion concentrations in the virtual patient's blood.
+
+TotalProteinConcentration is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarMassPerVolume. It stores the concentration of urea in the blood.
+
+VenousCarbonDioxidePressure is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarPressure. It stores the partial pressure of carbon dioxide in the virtual patient's vena cava.
+
+VenousOxygenPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarPressure. It stores the partial pressure of oxygen in the virtual patient's vena cava.
+
+VolumeFractionNeutralLipidInPlasma is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar0To1. It stores the fraction of the virtual patient's plasma that is made up of neutral lipids.
+
+VolumeFractionNeutralPhospholipidInPlasma is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalar0To1. It stores the fraction of the virtual patient's plasma that is made up of neutral phospholipids.
+
+WhiteBloodCellCount is a property (can be the PROPERTY in SEDataRequest objects) of the Blood Chemistry System. Its datatype is SEScalarAmountPerVolume. It stores the total number of white blood cells in the virtual patient's blood.
+
+ArterialPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the virtual patient's current arterial pressure.
+
+BloodVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolume. It stores the total volume of fluid within the virtual patient's cardiovascular system.
+
+CardiacIndex is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumePerTimeArea. It stores a hemodynamic measurement that reflects the efficiency of the virtual patient's heart's blood pumping function, adjusted for the virtual patient's body size
+
+CardiacOutput is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumePerTime. It stores the volume of blood being pumped from the virtual patient's heart in each time interval. Defined as the heart rate multiplied by the stroke volume.
+
+CentralVenousPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the current blood pressure in the virtual patient's vena cava.
+
+CerebralBloodFlow is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumeVolumePerTime. It stores the rate of blood flow into the virtual patient's skull.
+
+CerebralPerfusionPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the difference between virtual patient's mean arterial pressure and cerebral blood pressure. Defines the hydrostatic diffusion gradient.
+
+DiastolicArterialPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the minimum pressure in the virtual patient's aorta over the course of a cardiac cycle.
+
+DiastolicLeftHeartPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the minimum pressure in the virtual patient's left heart over the course of a cardiac cycle.
+
+DiastolicRightHeartPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the minimum pressure in the virtual patient's right heart over the course of a cardiac cycle.
+
+HeartEjectionFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalar0To1. It stores the fraction of blood ejected from the virtual patient's left ventricle relative to the total amount of blood present at the end of diastole.
+
+HeartRate is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarFrequency. It stores the fraction of the blood that is pumped out of the virtual patient's ventricle during a cardiac cycle.
+
+HeartStrokeVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolume. It stores the volume of blood pumped from the virtual patient's left ventricle in one contraction.
+
+IntracranialPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the pressure inside the virtual patient's skull and is equal to the cerebral blood pressure and the cerebrospinal fluid pressure.
+
+MeanArterialCarbonDioxidePartialPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the mean of the partial pressure of carbon dioxide in the virtual patient's aorta over a cardiac cycle.
+
+MeanArterialCarbonDioxidePartialPressureDelta is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the change to the average partial pressure of carbon dioxide in the virtual patient's aorta since the previous cardiac cycle.
+
+MeanArterialPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the virtual patient's average arterial pressure throughout each cardiac cycle.
+
+MeanCentralVenousPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the average pressure in the virtual patient's vena cava over the course of a cardiac cycle.
+
+MeanSkinFlow is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumePerTime. It stores the blood flow to the virtual patient's skin averaged over the current cardiac cycle time.
+
+PeripheralPerfusionIndex is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalar0To1. It stores the ratio of pulsatile blood flow to non-pulsatile blood flow in the virtual patient's peripheral tissue.
+
+PulmonaryArterialPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the current pressure in the pulmonary arteries.
+
+PulmonaryCapillariesCoverageFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalar0To1. It stores the fraction of the capillaries interacting with virtual patient's blood.
+
+PulmonaryCapillariesWedgePressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the current pressure within the virtual patient's pulmonary capillaries.
+
+PulmonaryDiastolicArterialPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the minimum pressure that occurs in the virtual patient's pulmonary arteries over the course of a cardiac cycle.
+
+PulmonaryMeanArterialPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the average pressure that occurs in the virtual patient's pulmonary arteries over the course of a cardiac cycle.
+
+PulmonaryMeanCapillaryFlow is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumePerTime. It stores the average blood flow in the virtual patient's pulmonary capillaries over the course of a cardiac cycle.
+
+PulmonaryMeanShuntFlow is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumePerTime. It stores the average blood flow diverted from the virtual patient's pulmonary capillaries (not oxygenated) over the course of a cardiac cycle.
+
+PulmonarySystolicArterialPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the maximum pressure in the virtual patient's pulmonary arteries over the course of a cardiac cycle.
+
+PulmonaryVascularResistance is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressureTimePerVolume. It stores the resistance offered by the virtual patient's pulmonary circulation.
+
+PulmonaryVascularResistanceIndex is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressureTimePerVolumeArea. It stores the resistence offered by the virtual patient's pulmonary circulation divided by its area.
+
+PulsePressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the difference between the virtual patient's systolic and diastolic pressures.
+
+SystemicVascularResistance is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressureTimePerVolume. It stores the resistance to blood flow through the virtual patient's entire systemic vasculature, not including the pulmonary circulation.
+
+SystolicArterialPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the maximum pressure in the virtual patient's aorta over the course of a cardiac cycle.
+
+SystolicLeftHeartPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the maximum pressure in the virtual patient's aorta over the course of a cardiac cycle.
+
+SystolicRightHeartPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the maximum pressure in the virtual patient's aorta over the course of a cardiac cycle.
+
+TotalHemorrhageRate is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumePerTime. It stores the virtual patient's total rate of blood loss due to all currently active hemorrhages.
+
+TotalHemorrhagedVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumn. It stores the virtual patient's total amount of blood lost due to all past hemorrhages.
+
+TotalPulmonaryPerfusion is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumePerTime. It stores the total blood flow that participates in virtual patient's gas exchange over the course of a cardiac cycle.
+
+BronchodilationLevel is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalarNegative1To1. It stores the lungs' airways' ratio of widening due to all currently active drugs in the virtual patient's body.
+
+HeartRateChange is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalarFrequency. It stores the change of heartrate from current baseline due to  all currently active drugs in the virtual patient's body.
+
+MeanBloodPressureChange is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalarPressure. It stores the change to averaged blood pressure from current baseline due to all currently active drugs in the virtual patient's body.
+
+NeuromuscularBlockLevel is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalar0To1. It stores the severity of muscle paralyzation caused by all neuromuscular blocking agents in all currently active drugs in the virtual patient's body.
+
+PulsePressureChange is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalarPressure. It stores the change to the variation between systolic and diastolic blood pressure due to all currently active drugs in the virtual patient's body.
+
+PupillaryResponse-ReactivityModifier is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalarNegative1To1. It stores the change of reaction time for the pupil's change in response to light due to all currently active drugs in the virtual patient's body. -1 complete reduction/no response, 0 is normal, and 1 is the fastest reaction time.
+
+PupillaryResponse-ShapeModifier is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalarNegative1To1. It stores the change in pupil shape in response to light affected by all currently active drugs in the virtual patient's body. Positive is vertical ovoid. Negative is horizontal ovoid.
+
+PupillaryResponse-SizeModifier is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalarNegative1To1. It stores the change in pupil size in response to light affected by all currently active drugs in the virtual patient's body. -1 is fully constricted, 0 is no change, +1 is fully dilated.
+
+RespirationRateChange is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalarFrequency. It stores the change to respiration rate from current baseline due to all currently active drugs in the virtual patient's body.
+
+SedationLevel is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalar0To1. It stores the scale of sedation effect from all currently active drugs in the virtual patient's body.
+
+TidalVolumeChange is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalarVolume. It stores the change to amount of air inhaled or exhaled during a normal breath due to all currently active drugs in the virtual patient's body.
+
+TubularPermeabilityChange is a property (can be the PROPERTY in SEDataRequest objects) of the Drugs System. Its datatype is SEScalarNegative1To1. It stores the change to how easy substances can move across the wall of a nephron tubule due to all currently active drugs in the virtual patient's body.
+
+InsulinSynthesisRate the only property (can be the PROPERTY in SEDataRequest objects) of the Endocrine System. Its datatype is SEScalarAmountPerTime. It stores the virtual patient's insulin production rate.
+
+AchievedExerciseLevel is a property (can be the PROPERTY in SEDataRequest objects) of the Energy System. Its datatype is SEScalar0To1. It stores the fraction of how much of the requested exercise the virtual patient is able to achieve. 1.0 means the the virtual patient is performing at the requested level. Nan means the virtual patient is not exercising.
+
+CreatinineProductionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Energy System. Its datatype is SEScalarAmountPerTime. It stores the generation rate of creatinine in the virtual patient's muscle tissue.
+
+ExerciseMeanArterialPressureDelta is a property (can be the PROPERTY in SEDataRequest objects) of the Energy System. Its datatype is SEScalarPressure. It stores the pressure delta that occurs during the virtual patient's exercise.
+
+FatigueLevel is a property (can be the PROPERTY in SEDataRequest objects) of the Energy System. Its datatype is SEScalar0To1. It stores the exhaustion level of the virtual patient's body, which is the current level inability for the virtual patient to perform physical exercise.
+
+KetoneProductionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Energy System. Its datatype is SEScalarAmountPerTime. It stores the molar amount of ketones generated in the virtual patient's liver.
+
+LactateProductionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Energy System. Its datatype is SEScalarAmountPerTime. It stores the molar amount of lactate generated by the virtual patient on the tissue level from anaerobic metabolism.
+
+SkinTemperature is a property (can be the PROPERTY in SEDataRequest objects) of the Energy System. Its datatype is SEScalarTemperature. It stores the virtual patient's skin surface temperature.
+
+CoreTemperature is a property (can be the PROPERTY in SEDataRequest objects) of the Energy System. Its datatype is SEScalarTemperature. It stores the virtual patient's internal body temperature.
+
+SweatRate is a property (can be the PROPERTY in SEDataRequest objects) of the Energy System. Its datatype is SEScalarMassPerTime. It stores the mass of sweat generated per unit time by the virtual patient due to elevated core temperature.
+
+TotalMetabolicRate is a property (can be the PROPERTY in SEDataRequest objects) of the Energy System. Its datatype is SEScalarPower. It stores the virtual patient's basal metabolic rate plus additional energy expenditure rates due to activity.
+
+TotalWorkRateLevel is a property (can be the PROPERTY in SEDataRequest objects) of the Energy System. Its datatype is SEScalar0To1. It stores the ratio of virtual patient's current work rate above basal divided by the maximum work rate capable by the virtual patient.
+
+StomachContents-Water is a property (can be the PROPERTY in SEDataRequest objects) of the Gastrointestinal System. Its datatype is SEScalarVolume. It stores the amount of water currently left unabsorped in virtual patient's stomach.
+
+WaterAbsorptionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Gastrointestinal System. Its datatype is SEScalarVolumePerTime. It stores the water absorption rate from virtual patient's stomach into blood stream.
+
+StomachContents-Carbohydrate is a property (can be the PROPERTY in SEDataRequest objects) of the Gastrointestinal System. Its datatype is SEScalarMass. It stores the amount of carbohydrate currently left unabsorped in virtual patient's stomach.
+
+StomachContents-CarbohydrateDigestionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Gastrointestinal System. Its datatype is SEScalarMassPerTime. It stores the current absorption rate of carbohydrate in virtual patient's stomach.
+
+StomachContents-Fat is a property (can be the PROPERTY in SEDataRequest objects) of the Gastrointestinal System. Its datatype is SEScalarMass. It stores the amount of fat currently left unabsorped in virtual patient's stomach.
+
+StomachContents-FatDigestionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Gastrointestinal System. Its datatype is SEScalarMassPerTime. It stores the current absorption rate of fat in virtual patient's stomach.
+
+StomachContents-Protein is a property (can be the PROPERTY in SEDataRequest objects) of the Gastrointestinal System. Its datatype is SEScalarMass. It stores the amount of protein currently left unabsorped in virtual patient's stomach.
+
+StomachContents-ProteinDigestionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Gastrointestinal System. Its datatype is SEScalarMassPerTime. It stores the current absorption rate of protein in virtual patient's stomach.
+
+StomachContents-Sodium is a property (can be the PROPERTY in SEDataRequest objects) of the Gastrointestinal System. Its datatype is SEScalarMass. It stores the amount of sodium currently left unabsorped in virtual patient's stomach.
+
+StomachContents-Calcium is a property (can be the PROPERTY in SEDataRequest objects) of the Gastrointestinal System. Its datatype is SEScalarMass. It stores the amount of calcium currently left unabsorped in virtual patient's stomach.
+
+ChemoreceptorHeartRateScale is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalar. It stores the multiplier used to scale the virtual patient's heart rate in response to Chemoreceptors feedback.
+
+ChemoreceptorHeartElastanceScale is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalar. It stores the multiplier used to scale the virtual patient's heart elastance in response to Chemoreceptors feedback.
+
+BaroreceptorHeartRateScale is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalar. It stores the multiplier used to scale the virtual patient's heart rate in response to baroreceptor feedback.
+
+BaroreceptorHeartElastanceScale is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalar. It stores the multiplier used to scale the virtual patient's heart elastance in response to baroreceptor feedback.
+
+BaroreceptorResistanceScale is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalar. It stores the multiplier used to scale the virtual patient's cardiovascular resistance in response to baroreceptor feedback.
+
+BaroreceptorComplianceScale is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalar. It stores the multiplier used to scale the virtual patient's cardiovascular compliance in response to baroreceptor feedback.
+
+LeftEyePupillaryResponse-ReactivityModifier is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalarNegative1To1. It stores the change in virtual patient's left pupil reaction time in response to light. -1 complete reduction/no response, 0 is normal, and 1 is the fastest reaction time.
+
+LeftEyePupillaryResponse-ShapeModifier is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalarNegative1To1. It stores the percentage change in virtual patient's left pupil shape in response to light. Positive is vertical ovoid. Negative is horizontal ovoid.
+
+LeftEyePupillaryResponse-SizeModifier is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalarNegative1To1. It stores the virtual patient's left pupil size change in response to light. -1 is fully constricted, 0 is no change, +1 is fully dilated.
+
+RightEyePupillaryResponse-ReactivityModifier is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalarNegative1To1. It stores the change in virtual patient's right pupil reaction time in response to light.
+
+RightEyePupillaryResponse-ShapeModifier is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalarNegative1To1. It stores the percentage change in virtual patient's right pupil shape in response to light.
+
+RightEyePupillaryResponse-SizeModifier is a property (can be the PROPERTY in SEDataRequest objects) of the Nervous System. Its datatype is SEScalarNegative1To1. It stores the virtual patient's right pupil size change in response to light.
+
+FiltrationFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalar0To1. It stores the averaged fraction of substances in blood being filtered by virtual patient's kidney.
+
+GlomerularFiltrationRate is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTime. It stores the total filtration rate into the virtual patient's tubules.
+
+LeftAfferentArterioleResistance is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressureTimePerVolume. It stores the resistance to flow entering the glomerular capillaries in the virtual patient's left Kidney.
+
+RightAfferentArterioleResistance is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressureTimePerVolume. It stores the resistance to flow going into the arteriolein in the virtual patient's right kidney.
+
+LeftBowmansCapsulesHydrostaticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the pressure of fluid in the bowmans capsules in the virtual patient's left Kidney.
+
+LeftBowmansCapsulesOsmoticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the Osmotic pressure in the bowmans capsules in the virtual patient's left kidney.
+
+LeftEfferentArterioleResistance is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressureTimePerVolume. It stores the resistance to flow entering the peritubular capillaries in the virtual patient's left kidney.
+
+RightEfferentArterioleResistance is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressureTimePerVolume. It stores the resistance to flow outof the arteriolein in the virtual patient's right kidney.the outflow resistance of the glomerulus
+
+RightFiltrationFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalar0To1. It stores the fraction of substances reabsorped in the virtual patient's right kidney.
+
+LeftFiltrationFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalar0To1. It stores the fraction of substances reabsorped in the virtual patient's left kidney.
+
+LeftGlomerularCapillariesHydrostaticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores Pressure generated from fluid in the glomerular capillaries in the virtual patient's left kidney.
+
+LeftGlomerularCapillariesOsmoticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the Osmotic pressure in the virtual patient's left kidney capillaries.
+
+LeftGlomerularFiltrationCoefficient is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTimePressure. It stores the measure of ease of transport substances into the virtual patient's left kidney tubules.
+
+LeftGlomerularFiltrationRate is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTime. It stores the filtration rate into the virtual patient's left kidney tubules.
+
+LeftGlomerularFiltrationSurfaceArea is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarArea. It stores the surface area of virtual patient's left Kidney glomerular capillaries that is doing filtration.
+
+LeftGlomerularFluidPermeability is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTimePressureArea. It stores the permeability coefficient of the virtual patient's left kidney capillary tissue.
+
+RightGlomerularFluidPermeability is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTimePressureArea. It stores the permeability coefficient of the virtual patient's right kidney capillary tissue.
+
+LeftNetFiltrationPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the total pressure directed into the tubules in the virtual patient's left kidney.
+
+RightNetFiltrationPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the total pressure directed into the tubules in the virtual patient's right Kidney.
+
+RightNetReabsorptionPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the total pressure directed into the peritubular capillaries in the virtual patient's right Kidney.
+
+LeftNetReabsorptionPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the total pressure directed into the peritubular capillaries in the virtual patient's left kidney.
+
+LeftPeritubularCapillariesHydrostaticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the pressure of fluid in the peritubular capillaries in the virtual patient's left kidney.
+
+LeftPeritubularCapillariesOsmoticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the osmotic pressure in the peritubular capillaries in the virtual patient's left kidney.
+
+LeftReabsorptionFiltrationCoefficient is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTimePressure. It stores the rate of a substance is reabsorbed into the virtual patient's left kidney blood stream over unit pressure.
+
+RightReabsorptionFiltrationCoefficient is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTimePressure. It stores the rate of a substance is reabsorbed into the virtual patient's right kidney blood stream over unit pressure.
+
+RightReabsorptionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTime. It stores the reabsorption rate of fluid back into the peritubular capillaries in the virtual patient's right kidney.
+
+LeftReabsorptionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTime. It stores the reabsorption rate of fluid back into the peritubular capillaries in the virtual patient's left Kidney.
+
+LeftTubularHydrostaticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the pressure of the fluid in the virtual patient's left kidney tubules.
+
+LeftTubularOsmoticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the osmotic pressure in the virtual patient's left kidney tubules.
+
+LeftTubularReabsorptionFiltrationSurfaceArea is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarArea. It stores the surface area of the virtual patient's left kidney tubules that is doing reabsorption.
+
+RightTubularReabsorptionFiltrationSurfaceArea is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarArea. It stores the surface area of the virtual patient's right kidney tubules that is doing reabsorption.
+
+RightTubularReabsorptionFluidPermeability is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTimePressureArea. It stores the permeability of the virtual patient's right tubular tissues for reabsorption.
+
+LeftTubularReabsorptionFluidPermeability is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTimePressureArea. It stores the permeability of the virtual patient's left kidney tubules tissues for reabsorption.
+
+RenalBloodFlow is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTime. It stores the rate of blood entering the virtual patient's kidney that is not filtered into the tubules.
+
+RenalPlasmaFlow is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTime. It stores the rate of plasma entering the virtual patient's kidney that is not filtered into the tubules.
+
+RenalVascularResistance is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressureTimePerVolume. It stores the total resistance of the virtual patient's kidney vasculature.
+
+RightBowmansCapsulesHydrostaticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the pressure of the fluid in the bowmans capsules in the virtual patient's right kidney.
+
+RightBowmansCapsulesOsmoticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores Pressure generated from substances in the bowmans capsules in the virtual patient's right kidney.
+
+RightGlomerularCapillariesHydrostaticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the pressure of fluid in the virtual patient's right kidney glomerular capillaries.
+
+RightGlomerularCapillariesOsmoticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the osmotic pressure in the virtual patient's right kidney glomerular capillaries.
+
+RightGlomerularFiltrationCoefficient is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTimePressure. It stores the measure of ease of transport substances into the virtual patient's right kidney tubules.
+
+RightGlomerularFiltrationRate is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTime. It stores the flow rate of substances into the virtual patient's right kidney tubules.
+
+RightGlomerularFiltrationSurfaceArea is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarArea. It stores the surface area of virtual patient's right kidney glomerular capillaries that is currently filtrating.
+
+RightPeritubularCapillariesHydrostaticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the pressure generated by the fluid in the peritubular capillaries of the virtual patient's right Kidney.
+
+RightPeritubularCapillariesOsmoticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the pressure generated by the substance concentration in the peritubular capillaries of the virtual patient's right Kidney.
+
+RightTubularHydrostaticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the pressure of the fluid in the virtual patient's right kidney tubules.
+
+RightTubularOsmoticPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarPressure. It stores the osmotic pressure in the virtual patient's right kidney tubules.
+
+UrinationRate is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTime. It stores the rate that the virtual patient empties the bladder.
+
+UrineProductionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolumePerTime. It stores the rate of urine flowing into the virtual patient's bladder.
+
+UrineVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarVolume. It stores the volume of urine in the virtual patient's bladder.
+
+UrineOsmolality is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarOsmolality. It stores the osmolar pressure contributions of the sodium, urea and glucose in the virtual patient's urine divided by the mass of the mixture.
+
+UrineOsmolarity is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarOsmolarity. It stores the osmolar pressure contributions of the sodium, urea and glucose in the virtual patient's urine divided by the volume of the mixture.
+
+UrineSpecificGravity is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalar. It stores the density of the urine in the virtual patient's bladder relative to water as a ratio.
+
+UrineUreaNitrogenConcentration is a property (can be the PROPERTY in SEDataRequest objects) of the Renal System. Its datatype is SEScalarMassPerVolume. It stores the scaled concentration of Urea in the virtual patient's urine, calcuated from the concentraion of nitrogen in there.
+
+AirwayPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the current instantaneous air pressure in the virtual patient's airway.
+
+MeanAirwayPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the air pressure averaged along the whole respiratory cycle in the virtual patient's airway.
+
+AlveolarArterialGradient is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the measure of the difference between the virtual patient's alveolar oxygen concentration and the virtual patient's arterial oxygen concentration. It helps assess the integrity of the alveolar capillary unit.
+
+ChestWallCompliance is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolumePerPressure. It stores the static ratio between the virtual patient's chest cavity volume and the transmural pressure across the virtual patient's chest wall.
+
+ClinicalPhysiologicDeadSpaceTidalVolumeRatio is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar. It stores the estimated ratio of the virtual patient's dead-space volume (VD) to the virtual patient's tidal volume (VT) calcuated with the Bohr-Enghoff equation.
+
+ExpiratoryTidalVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolume. It stores the volume of air moved out of the virtual patient's lungs during one normal expiration.
+
+InspiratoryTidalVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolume. It stores the volume of air moved into of the virtual patient's lungs during one normal inspiration.
+
+TidalVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolume. It stores the volume of air moved into or out of the virtual patient's lungs during one cycle of normal respiration.
+
+TotalLungVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolume. It stores the current total volume of air within the virtual patient's lungs.
+
+EndTidalCarbonDioxideFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar0To1. It stores the fraction of gas in the virtual patient's mouth and nose that is carbon dioxide at the end of one respiratory cycle.
+
+EndTidalCarbonDioxidePressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the partial pressure of carbon dioxide exhaled measured at the end of the virtual patient's exhalation.
+
+EndTidalOxygenFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar0To1. It stores the fraction of gas in the virtual patient's mouth and nose that is oxygen at the end of each respiratory cycle.
+
+EndTidalOxygenPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the partial pressure of oxygen exhaled measured at the end of the virtual patient's exhalation.
+
+ExpiratoryFlow is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolumePerTime. It stores the current airflow speed out of the virtual patient's lungs (negative value when inhaling).
+
+ExpiratoryRespiratoryResistance is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressureTimePerVolume. It stores the virtual patient's lungs' total resistance to airflow during exhalation.
+
+ExtrinsicPositiveEndExpiratoryPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the positive pressure intentionally applied to the virtual patient's airways at the end of expiration.
+
+FractionOfInspiredOxygen is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar0To1. It stores the fraction of oxygen in the gas entering the virtual patient..
+
+HorowitzIndex is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the ratio between partial pressure of oxygen in virtual patient's blood (PaO2) and the fraction of oxygen in the virtual patient's inhaled air (FiO2).
+
+ImposedPowerOfBreathing is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPower. It stores the externally imposed power of breathing on the virtual patient.
+
+ImposedWorkOfBreathing is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarEnergy. It stores the externally imposed work of breathing on the virtual patient over one respiratory cycle.
+
+PatientPowerOfBreathing is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPower. It stores the virtual patient's own work of breathing from the respiratory muscles.
+
+PatientWorkOfBreathing is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarEnergy. It stores the virtual patient's own power of breathing from the respiratory muscles over one respiratory cycle.
+
+ResistiveExpiratoryWorkOfBreathing is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarEnergy. It stores the work needed from the virtual patient to overcome the frictional resistance to gas flow due to viscosity during one exhalation.
+
+ResistiveInspiratoryWorkOfBreathing is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarEnergy. It stores the work needed from the virtual patient to overcome the frictional resistance to gas flow due to viscosity during one inhalation.
+
+ElasticWorkOfBreathing is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarEnergy. It stores the amount of breathing work that is stored as potential energy in the virtual patient over one inhalation.
+
+InspiratoryExpiratoryRatio is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar. It stores the ratio between the length of time of virtual patient's inspiration and the length of time of virtual patient's expiration.
+
+InspiratoryFlow is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolumePerTime. It stores the current airflow into the virtual patient's lungs (negative value when exhaling).
+
+InspiratoryRespiratoryResistance is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressureTimePerVolume. It stores the total resistance to airflow through the virtual patient's lungs during inhalation.
+
+IntrapleuralPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the pressure difference across the virtual patient's whole lung.
+
+IntrapulmonaryPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the total respiratory recoil pressure relative to the virtual patient's body surface.
+
+IntrinsicPositiveEndExpiratoryPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the virtual patient's alveolar pressure at the end of expiration.
+
+LungCompliance is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolumePerPressure. It stores the static measure of the lvirtual patient's ung's ability to stretch and expand.
+
+MaximalInspiratoryPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the strength of virtual patient's inspiratory muscles.
+
+OxygenSaturationIndex is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the current pulse oximetry (SpO2) reading from the virtual patient.
+
+OxygenationIndex is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar. It stores the severity of virtual patient's respiratory failure and the need for respiratory support.
+
+PeakInspiratoryPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the highest pressure applied to the virtual patient's lungs (alveolar pressure) above atmospheric pressure during inhalation.
+
+AlveolarDeadSpace is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolume. It stores the total volume of unperfused alveoli in the virtual patient.
+
+AnatomicDeadSpace is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolume. It stores the total volume of the conducting airways in the virtual patient from the nose or mouth down to the level of the terminal bronchioles that does not participate in gas exchange.
+
+PhysiologicDeadSpace is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolume. It stores the sum of the anatomic and alveolar dead spaces in the virtual patient.
+
+PhysiologicDeadSpaceTidalVolumeRatio is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar. It stores the ratio of virtual patient's dead-space volume (VD) to virtual patient's tidal volume (VT).
+
+PhysiologicShuntFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar0To1. It stores the fraction of cardiac output that passes through the virtual patient's pulmonary circulation without being oxygenated, due to perfusion of poorly ventilated alveoli.
+
+RelativeTotalLungVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolume. It stores the current total volume of air within the virtual patient's lungs above the functional residual capacity.
+
+RespirationRate is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarFrequency. It stores the frequency of the virtual patient's respiratory cycle.
+
+RespiratoryCompliance is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolumePerPressure. It stores the total static compliance of the virtual patient's respiratory system.
+
+RespiratoryElastance is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressurePerVolume. It stores the inverse of virtual patient's respiratory static compliance.
+
+RespiratoryMuscleFatigue is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar0To1. It stores the measure of virtual patient's respiratory muscle weakness caused by excessive effort relative to the strength and endurance of the muscles.
+
+RespiratoryMusclePressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the pressure of the virtual patient's muscles that contribute to inhalation and exhalation, by aiding in the expansion and contraction of the thoracic cavity.
+
+SaturationAndFractionOfInspiredOxygenRatio is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar. It stores the noninvasive surrogate for virtual patient's PiO2/FiO2 ratio (aka. horowitz index).
+
+SpecificVentilation is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar. It stores the ratio between the volume of gas entering the virtual patient's lung following an inspiration and the end-expiratory volume of the virtual patient's lung.
+
+TotalAlveolarVentilation is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolumePerTime. It stores the air flow rate in the virtual patient's alveoli.
+
+TotalDeadSpaceVentilation is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolumePerTime. It stores the air flow rate in the dead spaces in the virtual patient.
+
+TotalPositiveEndExpiratoryPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the overall pressure in the virtual patient's alveoli at the end of expiration above atmospheric pressure.
+
+TotalPowerOfBreathing is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPower. It stores the sum of the imposed and the virtual patient's own power of breathing.
+
+TotalWorkOfBreathing is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarEnergy. It stores the sum of the imposed and the virtual patient's own work of breathing.
+
+TotalPulmonaryVentilation is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarVolumePerTime. It stores the amount of air that enters the virtual patient's lungs as a function of time, can be used to measure minute ventilation.
+
+TransChestWallPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the pressure difference between the virtual patient's pleural space and body surface.
+
+TransMusclePressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the virtual patient's respiratory muscle's driver pressure relative to body surface.
+
+TransalveolarPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the pressure difference between the virtual patient's alveoli and pleural space.
+
+TransairwayPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the pressure difference between the virtual patient's airway opening and alveoli.
+
+TranspulmonaryPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the pressure difference between the virtual patient's alveoli and the intrapleural space.
+
+TransrespiratoryPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the pressure difference between the virtual patient's airway opening and body surface.
+
+TransthoracicPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalarPressure. It stores the pressure difference between the virtual patient's alveoli and body surface.
+
+VentilationPerfusionRatio is a property (can be the PROPERTY in SEDataRequest objects) of the Respiratory System. Its datatype is SEScalar. It stores the ratio between the amount of air that reaches the virtual patient's alveoli (ventilation) and the amount of blood that reaches the virtual patient's alveoli via the capillaries (perfusion).
+
+CarbonDioxideProductionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Tissue System. Its datatype is SEScalarVolumePerTime. It stores the carbon dioxide generation rate by the virtual patient's tissues due to aerobic metabolism.
+
+ExtracellularFluidVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Tissue System. Its datatype is SEScalarVolume. It stores the total volume of fluid outside of virtual patient's cells plus fluid outside of the virtual patient's blood vessels.
+
+ExtravascularFluidVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Tissue System. Its datatype is SEScalarVolume. It stores the total fluid volume outside of the virtual patient's blood vessels.
+
+TotalFluidVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Tissue System. Its datatype is SEScalarVolume. It stores the sum of extravascular and intravascular/blood volumes in the virtual patient.
+
+IntracellularFluidPH is a property (can be the PROPERTY in SEDataRequest objects) of the Tissue System. Its datatype is SEScalar. It stores the acidity or alkalinity of the virtual patient's extravascular intercellular fluid.
+
+IntracellularFluidVolume is a property (can be the PROPERTY in SEDataRequest objects) of the Tissue System. Its datatype is SEScalarVolume. It stores the volume of fluid in the cells that are outside of the virtual patient's blood vessels.
+
+OxygenConsumptionRate is a property (can be the PROPERTY in SEDataRequest objects) of the Tissue System. Its datatype is SEScalarVolumePerTime. It stores the current oxygen consume rate of virtual patient's tissues due to aerobic metabolism.
+
+RespiratoryExchangeRatio is a property (can be the PROPERTY in SEDataRequest objects) of the Tissue System. Its datatype is SEScalar. It stores the current ratio between carbon dioxide produced and oxygen consumed over the same period of time by the virtual patient.
+

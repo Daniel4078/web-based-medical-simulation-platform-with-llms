@@ -47,7 +47,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
 FastLanguageModel.for_inference(model)
-pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=1024, device_map="auto")
+pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2048, device_map="auto")
 RAG = HuggingFacePipeline(pipeline=pipe)
 print("LLM Initialized....")
 
@@ -76,18 +76,35 @@ db = QdrantVectorStore(
 
 
 def get_command(query):
-    # ask RAG is this intervention/action directly modelable by the engine as new action, and what command to use if true.
+    # ask RAG is this intervention modelable by the engine as action, and what command to use if true.
     # get retriever chain with filter on demand
-    filter_for_basic = settings.generate_filter([13])
+    filter_for_basic = settings.generate_filter([2])
     RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
     qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-    response = qa.invoke({"input": settings.prompt_tempt_int.format(instruction=query)})
-    # if false, ask any medical AI about the actual effect of the intervention on the virtual patient's existing conditions
-    # if possible, get the code to edit the conditions
-
-    # else, as no sensible way to model the intervention in the engine is found. need to ask user to retry
-    return
-
+    responsea = qa.invoke({"input": settings.prompt_tempt_int.format(input=query)})
+    s = re.findall(r'<action_name>([\S\s]+?)<\/action_name>', responsea)
+    name = s[-1] if len(s) != 0 else None
+    if name == "not found":
+        # check if is modelable by conditions, the actual effect of the intervention on the virtual patient's existing conditions
+        filter_for_basic = settings.generate_filter([0, 7])
+        RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+        qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+        responseb = qa.invoke({"input": settings.prompt_tempt_condition.format(input=query)})
+        s = re.findall(r'<condition_name>([\S\s]+?)<\/condition_name>', responseb)
+        name = s[-1] if len(s) != 0 else None
+        if name == "not found": # no sensible way to model the intervention in the engine is found. need to ask user to retry
+            print("The Pulse physiology engine seems not able to simulate the intervention request. Please try again.")
+            return None
+        elif name is None:
+            print("RAG failed to produce a well formed output when mapping intervention to action! Please try again.")
+            return None
+        else:
+            return {}# get the parameters to be set for the condition.
+    elif name is None:
+        print("RAG failed to produce a well formed output when mapping intervention to action! Please try again.")
+        return None
+    else: # get the parameters to be set for the action.
+        return {}
 
 def get_request(query):
     # use different prompt templet for general question and medical inspection

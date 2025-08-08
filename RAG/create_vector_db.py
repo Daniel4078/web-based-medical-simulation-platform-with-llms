@@ -16,7 +16,7 @@ embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=
 sparse = FastEmbedSparse(providers=["CUDAExecutionProvider"], cuda=True)
 print("done")
 # try load the datatype document for the basic test
-# loader = DirectoryLoader(settings.DATA_DIR, glob="List of all types of values and their measuring units that PE uses.txt", show_progress=True, loader_cls=UnstructuredFileLoader)
+# loader = DirectoryLoader(settings.DATA_DIR, glob="List of enums, dtypes and units.txt", show_progress=True, loader_cls=UnstructuredFileLoader)
 # then harder test
 # loader = DirectoryLoader(settings.DATA_DIR, glob="List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt", show_progress=True, loader_cls=UnstructuredFileLoader)
 # then all for the rest of the tests

@@ -13,20 +13,22 @@ DATA_DIR = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platfo
 EMBEDDINGS = "/vol/bitbucket/jw2824/individual/PubMedBERT_Embed"
 SPASE = "/vol/bitbucket/jw2824/individual/BM25"
 LLM_PATH = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
-file_name = ['How does PE model the environment around the virtual patient.txt',
+file_name = ['The Environment System and its properties.txt',
 'How to request PE for monitoring various data about the simulation.txt',
-'List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt',
-'List of all equipment that PE can hook up with the virtual patient.txt',
-'List of all nutrients that PE can simulate the virtual patient eating.txt',
-'List of all substances that PE can simulate interacting with the virtual patient.txt',
-'List of all the compounds that PE can model interacting with the virtual patient.txt',
+'Properties of actions.txt',
+'Properties of equipment.txt',
+'List of nutrients virtual patient can eat.txt',
+'Properties of substances.txt',
 'List of all the conditions that can be set in PE to modify the virtual patient and the environment.txt',
-'List of all the gas compartments that PE uses to model the virtual patient.txt',
-'List of all the liquid compartments that PE uses to model the virtual patient.txt',
-'List of all the systems that PE use to model the virtual patient.txt',
-'List of all the thermal compartments that PE uses to model the virtual patient.txt',
-'List of all the tissue compartments that PE uses to model the virtual patient.txt',
-'List of all types of values and their measuring units that PE uses.txt']
+'The physiological systems and their properties.txt',
+'List of actions.txt',
+'List of gas compartments and Properties.txt',
+'List of liquid compartments and Properties.txt',
+'List of thermal compartments and Properties.txt',
+'List of tissue compartments and Properties.txt',
+'List of enums, dtypes and units.txt',
+'List of compounds.txt',
+'List of substances.txt',]
 
 model_kwargs = {'device': 'cuda', 'local_files_only': True, 'similarity_fn_name': 'cosine'}
 encode_kwargs = {'normalize_embeddings': False, }
@@ -73,13 +75,31 @@ When creating a "SEDataRequest" object, you need to set the 'property' attribute
 
 How_to_apply_conditions="""Users can apply Conditions (objects of various subclasses under the "SEPatientCondition" class) on the virtual patient to command the Pulse Physiology Engine to simulate the applied Conditions' effect in real life.
 Conditions that Pulse Physiology Engine supports can be acquired in this way: "target_condition = pc.get_conditions().get_XXX()", where XXX is the name of the target condition.
-The attributes of that acquried Condition can be edited like this example of getting and applying severe Sepsis to the virtual patient:
+The attributes of that acquired Condition can be edited like this example of getting and applying severe Sepsis to the virtual patient:
     sepsis = pc.get_conditions().get_sepsis()
     sepsis.get_severity.set_value(0.8)
 and
     sepsis = pc.get_conditions().get_sepsis()
     sepsis._severity=SEScalar0To1()
     sepsis._severity._value=0.8 
+"""
+
+How_to_edit_environment="""The Pulse Physiology Engine can simulate a customized environment around the virtual patient.
+You can configure that environment by first acquire the "SEEnvironmentalConditions" object like this: "env=pc.get_conditions().get_initial_environmental_conditions()",
+and then edit the properties of the "SEEnvironmentalConditions" object, which describes the current state of the environment the virtual patient is in.
+Here are examples of applying various conditions to the current simulated environment: 
+    env = pc.get_conditions().get_initial_environmental_conditions()
+    env.get_environmental_conditions().get_air_density().set_value(1.225, MassPerVolumeUnit("kg/m^3"))
+    env.get_environmental_conditions().get_ambient_temperature().set_value(33, TemperatureUnit("C"))
+    env.get_environmental_conditions().get_respiration_ambient_temperature().set_value(33, TemperatureUnit("C"))
+and
+    env = pc.get_conditions().get_initial_environmental_conditions()
+    env.get_environmental_conditions()._air_density._value=1.225
+    env.get_environmental_conditions()._air_density._units=MassPerVolumeUnit("kg/m^3")
+    env.get_environmental_conditions()._ambient_temperature._value=33
+    env.get_environmental_conditions()._air_density._units=TemperatureUnit("C")
+    env.get_environmental_conditions()._respiration_ambient_temperature._value=33
+    env.get_environmental_conditions()._respiration_ambient_temperature._units=TemperatureUnit("C")
 """
 
 what_are_enum_and_datatypes="""Enums are special classes that Pulse Physiology Engine(PE) uses as data types that collects all the possible states/value that the corresponding data/property can be, so users can only pick and use one of the states in the Enum to set the value of those properties.
@@ -98,8 +118,33 @@ How_to_use_equipment="""The Pulse Physiology Engine (PE) allow the user to simul
 * Bag Valve Mask (use action of class SEBagValveMask)
 * Extracorporeal Membrane Oxygenation (use action of class SEECMO)
 * Mechanical Ventilator (use action of class SEMechanicalVentilation)
-
 The user can set up and attach the equipment to the virtual patient by creating action object of the equipment's corresponding class and set its properties with commands like this: equipment.get<property with scalar datatype>.set_value(<scalar value>,<corresponding scalar unit>) and equipment.set<property with enum data dtype>(<corresponding enum state>)."""
+
+Example_BVM="""Here is an example code for setting up the Bag Valve Mask equipment on the virtual patient:
+cfg = SEBagValveMaskConfiguration()
+cfg.get_configuration().set_connection(eSwitch.On)
+pulse.process_action(cfg)
+"""
+
+Example_ECMO="""Here is an example code for setting up the Extracorporeal Membrane Oxygenation (ECMO) equipment on the virtual patient:
+cfg = SEECMOConfiguration()
+settings = cfg.get_settings()
+settings.set_inflow_location(eECMO_CannulationLocation.InternalJugular)
+settings.set_outflow_location(eECMO_CannulationLocation.RightFemoralVein)
+settings.get_oxygenator_volume().set_value(500, VolumeUnit.mL)
+settings.get_transfusion_flow().set_value(5, VolumePerTimeUnit.mL_Per_s)
+settings.set_substance_compound("Saline")
+pulse.process_action(cfg)
+"""
+
+Example_MV="""Here is an example code for setting up the mechanical ventilator equipment on the virtual patient:
+ventilation = SEMechanicalVentilation()
+ventilation.get_flow().set_value(50, VolumePerTimeUnit.mL_Per_s)
+ventilation.get_pressure().set_value(.2, PressureUnit.psi)
+ventilation.set_state(eSwitch.On)
+pulse.process_action(ventilation)
+"""
+
 
 # customize retriver for hybrid search with filter
 def generate_filter(target_document_index):
@@ -157,12 +202,12 @@ class RRF_search(BaseRetriever):
         return reordered_docs
 
 prompt_tempt_int = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply a medical intervention on the virtual patient.
-Based on the given context information, answer if the following given medical intervention can be simulated with Actions as an action object of a certain subclass under SEAction.
+Based on the given context information, answer if the following given medical intervention's effect can be modeled with an Action (action object of a certain subclass under SEAction).
 User-requested intervention: {input}
 
-If you found the Action that can simulate the effect of the given medical intervention in the context, you should output the SEAction subclass of the action in this format <action_name>XXX</action_name>.
+If you found the Action that can modeled the effect of the given medical intervention in the context, you should respond the SEAction subclass of that action in this format: <action_name>XXX</action_name>.
 For example: "<action_name>Hemorrhage</action_name>", "<action_name>TensionPneumothorax</action_name>".
-Otherwise, you should respond "<condition_name>not found</condition_name>"."""
+Otherwise, you should respond "<action_name>not found</action_name>"."""
 
 intervention_template = """<intervention>
     <name>{name}</name>
@@ -172,28 +217,44 @@ intervention_template = """<intervention>
 </intervention>"""
 
 prompt_tempt_condition = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply a medical intervention on the virtual patient.
-Based on the given context information, you need to answer if the following medical intervention can be simulated by apply Conditions (object of a subclass under SEPatientCondition) on the virtual patient, or by customizing the simulated environment with object of SEEnvironmentalConditions.
+Based on the given context information, you need to answer if the following medical intervention's effect can be modeled with some Conditions (object of subclass under SEPatientCondition), or with changing the simulated environment via object of SEEnvironmentalConditions.
 User-requested intervention: {input}
 
-If you found the Condition that can simulate the effect of the given medical intervention in the context, you should output the name of the condition in this format "<condition_name>XXX</condition_name>".
+If you found the given medical intervention's effect can be modeled by a Condition, you should respond the name of that Condition in this format: "<condition_name>XXX</condition_name>".
 For example: "<condition_name>pneumonia</condition_name>", "<condition_name>chronic_pericardial_effusion</condition_name>".
+If you found the given medical intervention's effect can be modeled by changing the simulated environment around the virtual patient, you should respond "<condition_name>SEEnvironmentalConditions</condition_name>".
 Otherwise, you should respond <condition_name>not found</condition_name>."""
 
 prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
 Based on the given context information, you need to answer if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object.
 User-requested inspection: {input}
 
-If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should output <use_engine>False</use_engine>.
-Otherwise, you should respond <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used in this format <category>eDataRequest_category.XXX</category>.
-For example: <category>eDataRequest_category.ThermalCompartment</category>"""
+If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should respond <use_engine>False</use_engine>.
+Otherwise, you should respond <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used in this format: <category>eDataRequest_category.XXX</category>.
+For example: <category>eDataRequest_category.Physiology</category>."""
 
 prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a question about the virtual patient's current status.
 Based on the given context information, you need to answer if the following user's query can be answered with a scalar value requested from the Pulse Physiology Engine: 
 User's question: {input}
 
-If the user's query can not be answered by a number retrived from a property stored in the Pulse Physiology Engine, you should output <use_engine>False</use_engine>.
+If the user's query can not be answered by a number retrieved from a property stored in the Pulse Physiology Engine, you should respond <use_engine>False</use_engine>.
 Otherwise, you should respond <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used in this format: <category>eDataRequest_category.XXX</category>.
-For example: <category>eDataRequest_category.ThermalCompartment</category>"""
+For example: <category>eDataRequest_category.Physiology</category>."""
 
-prompt_tempt_request_param = """The Pulse Physiology Engine is simulating a virtual patient, and the user wants to create a "SEDataRequest" of this category: {category}
+prompt_tempt_request_param = """To acquire data relevant to this request regarding the virtual patient: {request},
+the user wants to create a SEDataRequest of this category: {category}, with the following parameters: 
+{params}
+As a helpful assistant, you need to answer if the 
+
+* <category>eDataRequest_category.XXX</category>
+* <compartment>XXX</compartment> # include this only if applicable
+* <action>XXX</action> # include this only if applicable
+* <substance>XXX</substance> # include this only if applicable
+* <property>XXX</property>
+"""
+
+prompt_tempt_action_param = """As a helpful assistant, you need to answer the vaio create a "SEDataRequest" of this category: {category}
+"""
+
+prompt_tempt_condition_param = """As a helpful assistant, you need to answer the vaio create a "SEDataRequest" of this category: {category}
 """

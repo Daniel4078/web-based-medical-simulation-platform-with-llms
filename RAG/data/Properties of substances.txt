@@ -1,0 +1,26 @@
+All the substances (no matter if they are solid, liquid, gas, or molecular) share the following properties that are can be filled as the PROPERTY when requesting data with "SEDataRequest":
+* Density: datatype is SEScalarMassPerVolume, stores the mass density of the substance.
+* MolarMess: datatype is SEScalarMassPerAmount, stores the molar mass of the substance.
+* MaximumDiffusionFlux: datatype is SEScalarMassPerAreaTime, stores the maximum mass flux of the substance when diffusing across a membrane.
+* MichaelisCoefficient: datatype is SEScalar, stores the concentration gradient at which the substance's flux is half of the MaximumDiffusionFlux.
+
+All the liquid substances share the following properties that are can be used as the PROPERTY when requesting data with "SEDataRequest": 
+* BloodConcentration: datatype is SEScalarMassPerVolume, stores the current concentration of this substance in the blood on average.
+* MassInBody: datatype is SEScalarMass, stores the mass of the substance that is in the body.
+* MassInBlood: datatype is SEScalarMass, stores the mass of the substance that is in the blood.
+* MassInTissue: datatype is SEScalarMass, stores the mass of the substance that is in the tissue.
+* PlasmaConcentration: datatype is SEScalarMassPerVolume, stores the current concentration of the substance in the plasma on average.
+* SystemicMassCleared: datatype is SEScalarMass, stores the total mass of the substance that has been systemically cleared.
+* TissueConcentration: datatype is SEScalarMassPerVolume, stores the current average concentration of the substance in the tissue.
+
+All the gas substances share the following properties that are can be used as the PROPERTY when requesting data with "SEDataRequest": 
+* AlveolarTransfer: datatype is SEScalarVolumePerTime, stores the rate of this substance being transferred during gas exchange.
+* DiffusingCapacity: datatype is SEScalarVolumePerTimePressure, stores the substance's ability to cross the respiratory membrane.
+* EndTidalFraction: datatype is SEScalar0To1, stores the proportion of this substance in the trachea at the end of each respiratory cycle.
+* EndTidalPressure: datatype is SEScalarPressure, stores the substance's gas pressure in the trachea at the end of each respiratory cycle.
+* RelativeDiffusionCoefficient: datatype is SEScalar, stores the substance's ability to diffuse across a membrane, which is a proportionality of the solubility and the square root of the molecular weight as defined relative to oxygen.
+* SolubilityCoefficient: datatype is SEScalarInversePressure, stores the substance's ability to dissolve in water.
+
+The Pulse Physiology Engine stores/represents the substances in the virtual patient, the environment around, and relevant equipment as objects of the "SESubstanceFraction" and "SESubstanceConcentration" classes, which is described below:
+* SESubstanceConcentration: A concentration associated with a substance. Usually used as a way to describe a substance's distribution in a compound or mixture. It has an attribute called "_substance", which is the name of the substance. It has another attribute called "_concentration", datatype SEScalarMassPerVolume, which is the concentration of the substance in the mixture it is in.
+* SESubstanceFraction: A fraction associated with a substance. Usually used as a way to describe a substance's distribution as gas or aerosol in some gas mixture. It has an attribute called "_substance", which is the name of the substance. It has another attribute called "_fraction_amount":datatype SEScalar0To1, which is the fractional amount of the substance in the mixture it is in.

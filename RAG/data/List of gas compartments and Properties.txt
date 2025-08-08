@@ -1,0 +1,34 @@
+Here are all the gas compartments that are used by the Pulse Physiology Engine, along with their sub compartments listed in curly brackets behind them (and the sub-sub compartments in square brackets behind respective sub compartments as a recursive tree structure):
+Airway;
+Stomach;
+Pharynx;
+Carina;
+PulmonaryLungs;
+Alveoli;
+AlveolarDeadSpace;
+AnatomicDeadSpace;
+LeftLungPulmonary {LeftAnatomicDeadSpace; LeftAlveolarDeadSpace; LeftAlveoli};
+RightLungPulmonary {RightAnatomicDeadSpace, RightAlveolarDeadSpace, RightAlveoli};
+PleuralCavity {LeftPleuralCavity, RightPleuralCavity};
+LeftAlveoliLeak;
+LeftChestLeak;
+LeftNeedle;
+RightAlveoliLeak;
+RightChestLeak;
+RightNeedle.
+
+All the gas compartments shared the same set of properties (can be used as the PROPERTY when requesting data with "SEDataRequest"), which are listed below with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and descriptions:
+* InFlow: datatype is SEScalarVolumePerTime, stores the current rate of all gas flowing into the compartment.
+* OutFlow: datatype is SEScalarVolumePerTime, stores the current rate of all gas flowing out of the compartment.
+* AverageInFlow: datatype is SEScalarVolumePerTime, stores the current running average over time of rate of all gas flowing into the compartment.
+* AverageOutFlow: datatype is SEScalarVolumePerTime, stores the current running average over time of rate of all gas flowing into the compartment.
+* Pressure: datatype is SEScalarPressure, stores the current internal pressure the compartment has on its gas
+* Volume: datatype is SEScalarVolume, stores the current volume of the compartment
+* DiffusionSurfaceArea: datatype is SEScalarArea, stores the surface area of the compartment that diffusion can happen.
+* Ventilation: datatype is SEScalarVolumePerTime, stores the rate of gas flowing over the diffusion surface in the compartment.
+* VentilationPerfusionRatio: datatype is SEScalar, stores the measure of how well the flow of gas (ventilation) and blood (perfusion) are matched in this compartment.
+
+For any substances in the tissue compartments, they all share the same list of properties (can be used as the PROPERTY when requesting data with "SEDataRequest") that can be requested. Which are listed below along with their corresponding datatypes (determines the valid UNIT to use in "SEDataRequest") and descriptions:
+* PartialPressure: datatype is SEScalarPressure, stores the partial pressure of the target substance in the specified compartment.
+* Volume: datatype is SEScalarVolume, stores the volume of the target substance in the specified compartment.
+* VolumeFraction: datatype is SEScalar0To1, stores the volume of the target substance in the specified compartment as a fraction of the total volume in the compartment.
