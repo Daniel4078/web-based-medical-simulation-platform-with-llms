@@ -39,9 +39,10 @@ Given the following pieces of context information:
 </context>
 
 {input}
-You must not generate any python code!
-If you can not find the answer in the given context, you must not make up an answer or generate code that produce the answer!
-You do not need to explain your response.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+If you can not find the answer in the given context, you must not make up an answer!
+You should directly answer the task without explaination. 
+You must not generate any code or function!<|eot_id|><|start_header_id|>assistant<|end_header_id|>
 
 """
 
@@ -229,16 +230,16 @@ prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patien
 Based on the given context information, you need to answer if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object.
 User-requested inspection: {input}
 
-If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should respond <use_engine>False</use_engine>.
-Otherwise, you should respond <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used in this format: <category>eDataRequest_category.XXX</category>.
+If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should respond <category>None</category>.
+Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: <category>eDataRequest_category.XXX</category>.
 For example: <category>eDataRequest_category.Physiology</category>."""
 
 prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a question about the virtual patient's current status.
-Based on the given context information, you need to answer if the following user's query can be answered with a scalar value requested from the Pulse Physiology Engine: 
+Based on the given context information, you need to answer if the following user's question can be answered with a scalar property requested from the Pulse Physiology Engine: 
 User's question: {input}
 
-If the user's query can not be answered by a number retrieved from a property stored in the Pulse Physiology Engine, you should respond <use_engine>False</use_engine>.
-Otherwise, you should respond <use_engine>True</use_engine> and the eDataRequest_category of the "SEDataRequest" object that should be used in this format: <category>eDataRequest_category.XXX</category>.
+If the user's query can not be answered by a number retrieved from a property stored in the Pulse Physiology Engine, you should respond <category>None</category>.
+Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: <category>eDataRequest_category.XXX</category>.
 For example: <category>eDataRequest_category.Physiology</category>."""
 
 prompt_tempt_request_param = """To acquire data relevant to this request regarding the virtual patient: {request},

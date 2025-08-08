@@ -17,7 +17,7 @@ from langchain.chains.combine_documents import create_stuff_documents_chain
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_huggingface.llms import HuggingFacePipeline
 from qdrant_client import QdrantClient
-from langchain_qdrant import QdrantVectorStore, RetrievalMode
+from langchain_qdrant import QdrantVectorStore, RetrievalMode, FastEmbedSparse
 import json
 from unsloth import FastLanguageModel
 import torch
@@ -39,8 +39,8 @@ os.environ["SENTENCE_TRANSFORMERS_HOME"] = '/vol/bitbucket/jw2824/cache'
 os.environ['FASTEMBED_CACHE_PATH'] = '/vol/bitbucket/jw2824/cache'
 
 model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name=model_id,
-    max_seq_length=4096,  # increase for longer reasoning traces
+    model_name=settings.LLM_PATH,
+    max_seq_length=3000,  # increase for longer reasoning traces
     fast_inference=True,
     gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
@@ -74,54 +74,71 @@ db = QdrantVectorStore(
     sparse_vector_name='BM25',
 )
 
-
+# some interventions can only be simulated by directly changing existing actions and conditions
+# some interventions involves adding or editing equipments, which are actions themselfs
+# some interventions involves doing a certain action or multiple?
 def get_command(query):
     # ask RAG is this intervention modelable by the engine as action, and what command to use if true.
     # get retriever chain with filter on demand
-    filter_for_basic = settings.generate_filter([2])
-    RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+    filter = settings.generate_filter([2])
+    RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
     qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
     responsea = qa.invoke({"input": settings.prompt_tempt_int.format(input=query)})
     s = re.findall(r'<action_name>([\S\s]+?)<\/action_name>', responsea)
     name = s[-1] if len(s) != 0 else None
     if name == "not found":
         # check if is modelable by conditions, the actual effect of the intervention on the virtual patient's existing conditions
-        filter_for_basic = settings.generate_filter([0, 7])
-        RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+        filter = settings.generate_filter([0, 7])
+        RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
         qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
         responseb = qa.invoke({"input": settings.prompt_tempt_condition.format(input=query)})
         s = re.findall(r'<condition_name>([\S\s]+?)<\/condition_name>', responseb)
         name = s[-1] if len(s) != 0 else None
         if name == "not found": # no sensible way to model the intervention in the engine is found. need to ask user to retry
             print("The Pulse physiology engine seems not able to simulate the intervention request. Please try again.")
-            return None
+            return "retry"
         elif name is None:
             print("RAG failed to produce a well formed output when mapping intervention to action! Please try again.")
-            return None
+            return "retry"
         else:
-            return {}# get the parameters to be set for the condition.
+            return [False, "condition name", "condition properties"]# get the parameters to be set for the condition.
     elif name is None:
         print("RAG failed to produce a well formed output when mapping intervention to action! Please try again.")
-        return None
+        return "retry"
     else: # get the parameters to be set for the action.
-        return {}
+        return [True, "action name", "action properties"]# get the parameters to be set for the action.
 
 def get_request(query):
     # use different prompt templet for general question and medical inspection
-    # need special case for ECG as the engine's own ecg data request is not useful, should rely on current event to extract currentheart pattern
-    if query[:6] == "<test>":
-        response = qa.invoke({"input": prompt_tempt_ins.format(inspection=query)})
+    if query[:6] == "<test>": # ask RAG is this something the engine can monitor
+        filter = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15])
+        RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+        qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+        response = qa.invoke({"input": settings.prompt_tempt_ins.format(input=query)})
     else:
-        response = qa.invoke({"input": prompt_tempt_que.format(query=query)})
-    # ask RAG is this something the engine can monitor
-    use_engine = False
-    # then ask RAG what data request object/parameters is needed to monitor it.
-    # else let the LLM guess the result.
-    # parse response
-    parameters = {'category': None, 'action': None, 'compartment': None, 'substance': None, 'property': None,
+        filter = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15])
+        RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+        qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+        response = qa.invoke({"input": settings.prompt_tempt_que.format(input=query)})
+    s = re.findall(r'<category>(None|eDataRequest_category.[\S\s]+?)<\/category>', response)
+    name = s[-1] if len(s) != 0 else None
+    if name == "None":
+        print("The Pulse physiology engine seems not able to gather the info you need. Will use LLM to answer.")
+        return "LLM"
+    elif name[:22] == "eDataRequest_category.":
+        if name[22:] == "ECG": # need special case for ECG as the engine's own ecg data request is not useful, should rely on current event to extract currentheart pattern
+            return "ECG"
+        else: # ask RAG what data request object/parameters is needed to monitor it.
+            parameters = {'category': None, 'action': None, 'compartment': None, 'substance': None, 'property': None,
                   'unit': None}
-    # ?user validate the command or ask for repeat?
-    return (use_engine, parameters)
+            filter = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15])
+            RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+            qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+            response = qa.invoke({"input": settings.prompt_tempt_request_param.format(input=query)})
+            return parameters
+    else:
+        print("RAG failed to produce a well formed output when mapping intervention to action! Please try again.")
+        return "retry"
 
 
 # prompt for interpreting results from the engine and output as nursing observations
@@ -130,14 +147,14 @@ def getreply(messages):
     inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
         model.device)
     prompt_length = inputs.shape[-1]
-    outputs = model.generate(input_ids=inputs, max_new_tokens=4096)
+    outputs = model.generate(input_ids=inputs, max_new_tokens=2048)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
     return reply
 
 
 # set up engine
 pulse = PulseEngine(data_root_dir="/vol/bitbucket/jw2824/Pulse/builds/install/bin")
-pc = engine.SEPatientConfiguration()
+pc = patient.SEPatientConfiguration()
 pc.set_data_root_dir("/vol/bitbucket/jw2824/Pulse/builds/install/bin")
 pulse.set_log_filename("Hybrid.log")
 pulse.log_to_console(True)
@@ -163,9 +180,31 @@ class MyEventHandler(engine.IEventHandler):
     def handle_event(self, change: engine.SEEventChange):
         self.current[change.event.value] = [change.event, change.active, change.sim_time]
 
+class MyEventlLogger(engine.ILoggerForward):
+    __slots__ = ["current"]
+
+    def __init__(self):
+        super().__init__()
+        self.current = "NormalSinus"
+
+    # def forward_debug(self, msg: str):
+    #     print(msg)
+    def forward_info(self, msg: str):
+        t = re.search(r'\[[\S\s]+?\] Switching heart rhythm to ([\w]+)',msg)
+        if t is not None:
+            self.current = t.group(1)
+            # print("current heart rythm: "+self.current)
+    # def forward_warning(self, msg: str):
+    #     print(msg)
+    # def forward_error(self, msg: str):
+    #     print(msg)
+    # def forward_fatal(self, msg: str):
+    #     print(msg)
 
 events = MyEventHandler()
+logger = MyEventlLogger()
 pulse.set_event_handler(events)
+pulse.set_log_listener(logger)
 pulse.initialize_engine(pc, data_mgr)
 # prepare storing results, multiple files for parallel runs
 path_eng = "Hybrid_PE"
@@ -315,20 +354,22 @@ while index < 10:
         step = True
     # RAG parse and output command (parameters?) for PE
     if step:  # need to increment time while interpretate interventions
-        # some interventions can only be simulated by directly changing existing actions and conditions
-        # some interventions involves adding or editing equipments
-        # some interventions involves doing a certain action or multiple?
-        # 
-        # run the command and advance simulation
-        # pulse.process_action() or pc.get_conditions().get_something
+        parameters = get_command(query)
+        if isinstance(parameters, list):
+            if parameters[0]: #action
+            # pulse.process_action()
+            else:# condition
+            # pc.get_conditions().get_something
+        else: # RAG failed
+            break
         if not pulse.advance_time_s(st):
             print("engine does not advance time!")
             break
         # pull new engine data and let LLM return full nursing observation
 
     else:  # just add new inspection and pull new data
-        modelable, parameter_dict = get_request(query)
-        if modelable:
+        parameter_dict = get_request(query)
+        if isinstance(parameter_dict, dict):
             engine_state = pulse.serialize_to_string(engine.eSerializationFormat.JSON)
             requests = data_request_mgr.get_data_requests()
             new_ins = engine.SEDataRequest(**parameter_dict)
@@ -337,9 +378,15 @@ while index < 10:
             pulse.serialize_from_string(engine_state, data_request_mgr,
                                         engine.eSerializationFormat.JSON)  # reconfigure engine
             results = pulse.pull_data()
-            # agent interpretate and output inspection results
+            response = getreply() # agent interpretate and output inspection results
+        elif parameter_dict == "ECG": # special case for ECG, get heart rhythm and heart rate
+            results = pulse.pull_data()
+            response = "The ECG shows that the virtual patient's current heart rhythm is: {rhythm}, and the current heart rate is about: {hrate:.2f} beats per minute".format(rhythm=logger.current, hrate=results[2])
+        elif parameter_dict == "retry": # RAG failed!
+            break
         else:  # admit that the engine can not model the inspection/query
             response = getreply()  # agent guess a plausable result for the inspection/query
+    # record responses
     index += 1
     print("time taken to go through " + str(index) + " interval (seconds): " + str(time.time() - t))
 

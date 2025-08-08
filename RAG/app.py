@@ -80,8 +80,8 @@ t = time.time()
 filter_for_basic = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15]) # for map question to data request
 RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
 qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-response = qa.invoke({"input": settings.prompt_tempt_que.format(input="What is the current blood pressure of the virtual patient?")}) # succesfully retrived
-# response = qa.invoke({"input": settings.prompt_tempt_que.format(input="How unwell is the patient?")}) # correctly return not modelable retrived
+# response = qa.invoke({"input": settings.prompt_tempt_que.format(input="What is the current blood pressure of the virtual patient?")}) # succesfully retrived
+response = qa.invoke({"input": settings.prompt_tempt_que.format(input="How unwell is the patient?")}) # correctly return not modelable retrived
 
 # filter_for_basic = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15]) # for map inspection to data request
 # RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
