@@ -12,25 +12,25 @@ RadiativeHeatLoss is a property (can be the PROPERTY in SEDataRequest objects) o
 
 RadiativeHeatTranferCoefficient is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarHeatConductancePerArea, stores the proportionality coefficient between the heat flux and the thermodynamic driving force for the flow of heat due to radiation.
 
-RespirationHeatLoss is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarPower, stores the total heat loss through the patient's tespiratory System.
+RespirationHeatLoss is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarPower, stores the total heat loss through the virtual patient's respiratory System.
 
-SkinHeatLoss is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarPower, stores the total heat loss through the patient's skin.
+SkinHeatLoss is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarPower, stores the total heat loss through the virtual patient's skin.
 
 EnvironmentalConditions-AirDensity is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarMassPerVolume, stores local ambient density of the surrounding atmosphere.
 
-EnvironmentalConditions-AirVelocity is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarLengthPerTime, stores velocity of the surrounding air relative to the patient.
+EnvironmentalConditions-AirVelocity is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarLengthPerTime, stores velocity of the surrounding air relative to the virtual patient.
 
 EnvironmentalConditions-AmbientTemperature is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarTemperature, stores local ambient temperature of the surrounding air/fluid (if submerged).
 
 EnvironmentalConditions-AtmosphericPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarPressure, stores local ambient pressure of the surrounding atmosphere.
 
-EnvironmentalConditions-ClothingResistance is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarHeatResistanceArea, stores the average thermal resistance of all patient clothing.
+EnvironmentalConditions-ClothingResistance is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarHeatResistanceArea, stores the average thermal resistance of all the virtual patient's clothing.
 
-EnvironmentalConditions-Emissivity is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalar0To1, stores the efficiency of the patient's surface to emit thermal energy.
+EnvironmentalConditions-Emissivity is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalar0To1, stores the efficiency of the virtual patient's surface to emit thermal energy.
 
-EnvironmentalConditions-MeanRadiantTemperature is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarTemperature, stores the uniform temperature of an imaginary enclosure in which the patient's body would have the same radiant heat transfer as in the actual non-uniform enclosure.
+EnvironmentalConditions-MeanRadiantTemperature is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarTemperature, stores the uniform temperature of an imaginary enclosure in which the virtual patient's body would have the same radiant heat transfer as in the actual non-uniform enclosure.
 
-EnvironmentalConditions-MechanicalDeadSpace is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarVolume, stores the volume of external extension of physiological dead space, like face mask or diving helmet.
+EnvironmentalConditions-MechanicalDeadSpace is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarVolume, stores the volume of external extension of the virtual patient's physiological dead space, like face mask or diving helmet.
 
 EnvironmentalConditions-RelativeHumidity is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalar0To1, stores the local ambient ratio of the partial pressure of water vapor to the equilibrium vapor pressure of water at the same temperature.
 
@@ -38,19 +38,19 @@ EnvironmentalConditions-RespirationAmbientTemperature is a property (can be the 
 
 ActiveHeating-Power is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarPower, stores the total power of all heat source in the environment. Set to zero to turn off.
 
-ActiveHeating-SurfaceArea is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarArea, stores the surface area of the patient's body' that is being affected by the heat source.
+ActiveHeating-SurfaceArea is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarArea, stores the surface area of the virtual patient's body' that is being affected by the heat source.
 
-ActiveHeating-SurfaceAreaFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalar0To1, stores the fraction of the patient's body's total surface area that is being affected by the heat source. 
+ActiveHeating-SurfaceAreaFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalar0To1, stores the fraction of the virtual patient's body's total surface area that is being affected by the heat source. 
 
 ActiveCooling-Power is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarPower, stores the power of all heat sink in the environment. Set to zero to turn off.
 
-ActiveCooling-SurfaceArea is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarArea, stores the surface area of the patient's body that is being affected by the heat sink.
+ActiveCooling-SurfaceArea is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarArea, stores the surface area of the virtual patient's body that is being affected by the heat sink.
 
-ActiveCooling-SurfaceAreaFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalar0To1, stores the fraction of the patient's body's total surface area that is being affected by the heat sink. 
+ActiveCooling-SurfaceAreaFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalar0To1, stores the fraction of the virtual patient's body total surface area that is being affected by the heat sink. 
 
-AppliedTemperature-Temperature is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarTemperature, stores the fixed temperature of some equipment or clothing directly changing the skin of the patient towards.
+AppliedTemperature-Temperature is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarTemperature, stores the fixed temperature of some equipment or clothing directly changing the skin of the virtual patient towards.
 
-AppliedTemperature-SurfaceArea is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarArea, stores the patient's body's surface area that the target temperature is affecting.
+AppliedTemperature-SurfaceArea is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalarArea, stores the virtual patient's body's surface area that the target temperature is affecting.
 
-AppliedTemperature-SurfaceAreaFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalar0To1, stores the fraction of the patient's body's all surface area that the target temperature is affecting.
+AppliedTemperature-SurfaceAreaFraction is a property (can be the PROPERTY in SEDataRequest objects) of the Environment System. Its datatype is SEScalar0To1, stores the fraction of the virtual patient's body's all surface area that the target temperature is affecting.
 

@@ -11,6 +11,7 @@ import settings
 import json
 import os
 import time
+import re
 import torch
 import torch.distributed as dist
 from transformers import pipeline
@@ -77,39 +78,62 @@ retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
 
 print("retrival start")
 t = time.time()
-filter_for_basic = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15]) # for map question to data request
+filter_for_basic = settings.generate_filter([0,1,3,7,9,10,11,12,14,15]) # for map question to data request
 RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
 qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 # response = qa.invoke({"input": settings.prompt_tempt_que.format(input="What is the current blood pressure of the virtual patient?")}) # succesfully retrived
-response = qa.invoke({"input": settings.prompt_tempt_que.format(input="How unwell is the patient?")}) # correctly return not modelable retrived
-
-# filter_for_basic = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15]) # for map inspection to data request
-# RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
-# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+# response = qa.invoke({"input": settings.prompt_tempt_que.format(input="How unwell is the patient?")}) # correctly return not modelable
 # response = qa.invoke({"input": settings.prompt_tempt_ins.format(input="Perform an electrocardiogram test on the virtual patient.")}) # successfully retrived
+# response = qa.invoke({"input": settings.prompt_tempt_ins.format(input="Conduct an DNA test on the virtual patient.")}) # correctly return not modelable
 
-# filter_for_basic = settings.generate_filter([8]) # for map intervention to action
-# RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
-# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+filter_for_basic = settings.generate_filter([0, 8, 14, 15]) # for map intervention to action
+RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 # response = qa.invoke({"input": settings.prompt_tempt_int.format(input="""<intervention>
-#         <name>needle decompression on the left side</name>
-#         <start_time_since_simulation_starts unit="minute">3</start_time_since_simulation_starts>
+#         <name>needle decompression</name>
 #         <method_or_route>A 14-16G intravenous caninula is inserted into the second rib-space in the mid-clavcular line on the left side</method_or_route>
 #         <amount_or_dose>The needle is advanced until air can be aspirated into a connecting syringe</amount_or_dose>
 #         <application_frequency_or_length>After the needle is withdrawn, the caninula is kept to let air flow out</application_frequency_or_length>
 #     </intervention>""")}) # successfully found the correct action class
+response = qa.invoke({"input": settings.prompt_tempt_int.format(input="""<intervention>
+        <name>Administer Epinephrine</name>
+        <method_or_route>Intravenous</method_or_route>
+        <amount_or_dose>1 mg (1 mL of a 1:1000 solution)</amount_or_dose>
+        <application_frequency_or_length>1 mg every 5 minutes</application_frequency_or_length>
+    </intervention>""")}) # its harder as not only need to find out about substance infusion, but also about the substances
+# response = qa.invoke({"input": settings.prompt_tempt_int.format(input="""<intervention>
+#         <name>apply snakeoil</name>
+#         <method_or_route>Intravenous</method_or_route>
+#         <amount_or_dose>1 mg (1 mL of a 1:1000 solution)</amount_or_dose>
+#         <application_frequency_or_length>1 mg every 5 minutes</application_frequency_or_length>
+#     </intervention>""")}) 
+
+# filter = settings.generate_filter([0, 6]) # for map intervention to conditions
+# RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+# responseb = qa.invoke({"input": settings.prompt_tempt_condition.format(input="""<intervention>
+#         <name>Open air conditioning</name>
+#         <method_or_route>Not applicale</method_or_route>
+#         <amount_or_dose>Raise the temperature by 5 degress celcius</amount_or_dose>
+#         <application_frequency_or_length>Not applicable</application_frequency_or_length>
+#     </intervention>""")})
 
 
-
-print("time taken (seconds): " + str(time.time() - t))
 # for basic question:
 # 1330 seconds with helper functions and huatuoskywork (maybe due to lack of cache?), mmr select 5 chunk from 15 retrieved
 # if mmr select 3 from 10, uses only 207 seconds
 # for harder question: 470 seconds correct with 3 chunks.
 # for hardest question: 258 seconds with 3 chunks but wrong, 257 seconds using 5 chunks got it wrong. The core temperature/ internal temperature has the temperature part that is repeated too many times in some unrelated chunks and causes wrong retrival.
-print(response.keys())
+# print(response.keys())
 print("answer = " + response['answer'])
+
+# s = re.findall(r'<category>([\S\s]+?)<\/category>', response['answer'])
+s = re.findall(r'<action_name>([\S\s]+?)<\/action_name>', response['answer'])
+# s = re.findall(r'<attributes>((?:"[\w_]+?", )*"[\w_]+?")<\/attributes>', response)
+name = s[-1] if len(s) != 0 else "None"
+print(name)
 # print("doc = "+response['context'][0].metadata['source'])
+print("time taken (seconds): " + str(time.time() - t))
 
 # maybe test if the RAG can successfully find the correct condition to set up the initial state.
 dist.destroy_process_group()

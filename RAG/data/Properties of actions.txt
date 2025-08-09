@@ -26,10 +26,6 @@ Here are all the properties of the "ChestCompressionAutomated" action that can b
 * "Depth": type is SEScalarLength, stores the depth of each press of the chest compression, only one of this and the property before need to be set.
 * "AppliedForceFraction": type is SEScalar0To1, stores the fraction between the amount of currently applied compression force and the target compression force.
 
-Here are all the properties of the "ChestCompressionInstantaneous" action that can be set, along with their corresponding datatypes. All of these properties can be used as the PROPERTY when requesting data about the action with "SEDataRequest".
-* "Force": type is SEScalarForce, stores the force to be applied in this singular press of chest compression, only one of this and the property after need to be set.
-* "Depth": type is SEScalarLength, stores the depth of this singular press of chest compression, only one of this and the property before need to be set.
-
 Here are all the properties of the "ChestOcclusiveDressing" action that can be set, along with their corresponding datatypes.
 * _state (not requestable): type is eSwitch, stores whether the occulsive dressing is currently attached or not.
 * _side (not requestable): type is eSide, stores on which side of the virtual patient the occulsive dressing should attach to.
@@ -82,11 +78,6 @@ Here are all the properties of the "Intubation" action that can be set, along wi
 * "AirwayResistance": type is SEScalarPressureTimePerVolume, stores the current airway resistance of the virtual patient after being affected by intubation.
 * "Severity": type is SEScalar0To1, stores the severity level of intubatiion on the virtual patient.
 * _type (not requestable): type is eIntubationType, stores the type of intubation applied on the virtual patient.
-
-Here are all the properties of the "MechanicalVentilation" action that can be set, along with their corresponding datatypes. Most of the properties can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable.
-* "Flow": type is SEScalarVolumePerTime, stores the flow produced by the general mechanical ventilation eqipment.
-* "Pressure": type is SEScalarPressure, stores the pressure produced by the general mechanical ventilation eqipment.
-* _state (not requestable): type is eSwitch, stores currently if the general mechanical ventilation eqipment is attached.
 
 Here are all the properties of the "NeedleDecompression" action that can be set, along with their corresponding datatypes.
 * _state (not requestable):type is eSwitch, stores if currently the needle is inserted and drawing out gas.
@@ -166,12 +157,6 @@ Here are all the properties of "Hemorrhage" action with their corresponding data
 * "SqueezePressure": type is SEScalarPressure, sets the maximum extrinsic pressure above atmosphere provided by the Bag Valve Mask during inhalation.
 * "SqueezeVolume": type is SEScalarVolume, sets the volume of air moved into or out of the lungs by the Bag Valve Mask every cycle.
 
-"BagValveMaskAutomated" is the kind of action that will let a Bag Valve Mask perform a single squeeze cycle to the virtual patient. Here are all of its properties that can be set, along with their corresponding datatypes. All of these properties can be used as the PROPERTY when requesting data about the action with "SEDataRequest".
-* "SqueezePressure": type is SEScalarPressure, sets the maximum extrinsic pressure above atmosphere provided by the Bag Valve Mask during inhalation.
-* "SqueezeVolume": type is SEScalarVolume, sets the volume of air moved into or out of the lungs by the Bag Valve Mask.
-* "ExpiratoryPeriod": type is SEScalarTime, sets the length of expiration phase in that one squeeze cycle.
-* "InspiratoryPeriod": type is SEScalarTime, sets the length of inspiration phase in that one squeeze cycle.
-
 "ECMOConfiguration" is the kind of action that directly edits the details of a ECMO equipment attached to the virtual patient. Here is all of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
 * "OxygenatorVolume": type is SEScalarVolume, sets the volumn of the oxygenator in ECMO, including the device and tubing.
 * "TransfusionFlow": type is SEScalarVolumePerTime, sets the flow rate of transfusion provided by the ECMO.
@@ -184,26 +169,16 @@ Here are all the properties of "Hemorrhage" action with their corresponding data
 * "Severity": type is SEScalar0To1, stores the severity level of the leak in the Mechanical Ventilator. 0 means no leak.
 
 "MechanicalVentilatorPressureControl" is the kind of action that attach a Mechanical Ventilator equipment in the pressure control mode to the virtual patient. Here are all of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable:
-* _mode (not requestable): type is eMechanicalVentilator_PressureControlMode, sets if the Mechanical Ventilator control the pressure by assist the virtual patient to breath on their own pace (AssistedControl), or by forcing a continuous breathing (ContinuousMandatoryVentilation).
-* "FractionInspiredOxygen": type is SEScalar0To1, sets the fraction of oxygen in the gas mixture provided by the Mechanical Ventilator.
-* "InspirationPatientTriggerFlow": type is SEScalarVolumePerTime, an optional property that sets the gas flow rate detected by Ventilator's sensor to trigger start of inspiration phase.
-* "InspirationPatientTriggerPressure": type is SEScalarPressure, an optional property that sets the gas pressure detected by Ventilator's sensor to trigger start of inspiration phase.
-* _inspiration_waveform (not requestable): type is eDriverWaveform, optional property that sets the pattern of gas pressure provided by the ventilator's driver during the inspiration phase.
-* "InspiratoryPeriod": type is SEScalarTime, an optional property that sets the length of the inspiratory phase in one cycle of the Ventilator.
-* "InspiratoryPressure": type is SEScalarPressure, opertional property that sets the constant gas pressure provided by the ventilator's driver during the inspiration phase.
-* "PositiveEndExpiratoryPressure": type is SEScalarPressure, sets the positive gas pressure provided by ventilator's driver during the exhale phase.
-* "RespirationRate": type is SEScalarFrequency, sets the minimum respiration frequency that the ventilator will try to reach.
-* "Slope": type is SEScalarTime, an optional property that sets the time for the Mechanical Ventilator to reach PIP.
+* _mode (not requestable): type is eMechanicalVentilator_PressureControlMode, sets if the Mechanical Ventilator control the pressure by assist the virtual patient to breath on their own pace (AssistedControl, only when they can breath themselves), or by forcing a continuous breathing (ContinuousMandatoryVentilation).
+* "FractionInspiredOxygen": type is SEScalar0To1, sets the fraction of oxygen in the gas mixture provided by the Mechanical Ventilator. Common setting: set_value(0.21).
+* "InspiratoryPressure": type is SEScalarPressure, sets the gas pressure given by the driver during the inspiration phase. Common setting: set_value(13.0, PressureUnit.cmH2O).
+* "PositiveEndExpiratoryPressure": type is SEScalarPressure, sets the positive gas pressure provided by ventilator's driver during the exhale phase. Common setting: set_value(5.0, PressureUnit.cmH2O).
+* "RespirationRate": type is SEScalarFrequency, sets the minimum respiration frequency that the ventilator will try to reach. Common setting: set_value(12.0, FrequencyUnit.Per_min).
 
 "MechanicalVentilatorVolumeControl" is the kind of action that attach a Mechanical Ventilator equipment in the volume control mode to the virtual patient. Here are all of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable:
-* _mode (not requestable): type is eMechanicalVentilator_VolumeControlMode, sets if the Mechanical Ventilator control the volumn by assist the virtual patient to breath on their own pace (AssistedControl), or by forcing a continuous breathing (ContinuousMandatoryVentilation).
-* "Flow": type is SEScalarVolumePerTime, sets the flow rate of gas drived by the Mechanical Ventilator.
-* "FractionInspiredOxygen": type is SEScalar0To1, sets the fraction of oxygen in the gas mixture provided by the Mechanical Ventilator.
-* "InspirationPatientTriggerFlow": type is SEScalarVolumePerTime, an optional property that sets the gas flow rate detected by Ventilator's sensor to trigger start of inspiration phase.
-* "InspirationPatientTriggerPressure": type is SEScalarPressure, an optional property that sets the gas pressure detected by Ventilator's sensor to trigger start of inspiration phase.
-* _inspiration_waveform (not requestable): type is eDriverWaveform, sets the pattern of gas pressure provided by the ventilator's driver during the inspiration phase.
-* "InspiratoryPeriod": type is SEScalarTime, an optional property that sets the length of the inspiratory phase in one cycle of the Ventilator.
-* "PositiveEndExpiratoryPressure": type is SEScalarPressure, sets the positive gas pressure provided by ventilator's driver during the exhale phase.
-* "RespirationRate": type is SEScalarFrequency, sets the minimum respiration frequency that the ventilator will try to reach.
-* _slope (not requestable): type is SEScalarTime, an optional property that sets the time for the mechanical ventilator to reach PIP.
-* "TidalVolume": type is SEScalarVolume, sets the mechanical ventilator's target volumn of gas to be exhaled and inhaled by the virtual patient.
+* _mode (not requestable): type is eMechanicalVentilator_VolumeControlMode, sets if the Mechanical Ventilator control the volumn by assist the virtual patient to breath on their own pace (AssistedControl, only when they can breath themselves), or by forcing a continuous breathing (ContinuousMandatoryVentilation).
+* "Flow": type is SEScalarVolumePerTime, sets the flow rate of gas drived by the Mechanical Ventilator. Common setting: set_value(50.0, VolumePerTimeUnit.L_Per_min).
+* "FractionInspiredOxygen": type is SEScalar0To1, sets the fraction of oxygen in the gas mixture provided by the Mechanical Ventilator. Common setting: set_value(0.21).
+* "PositiveEndExpiratoryPressure": type is SEScalarPressure, sets the positive gas pressure provided by the driver during the exhale phase. Common setting: set_value(5.0, PressureUnit.cmH2O).
+* "RespirationRate": type is SEScalarFrequency, sets the minimum respiration frequency that the ventilator will try to reach. Common setting: set_value(12.0, FrequencyUnit.Per_min).
+* "TidalVolume": type is SEScalarVolume, sets the mechanical ventilator's target volumn of gas to be exhaled and inhaled by the virtual patient. Common setting: set_value(600.0, VolumeUnit.mL).

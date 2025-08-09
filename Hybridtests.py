@@ -9,8 +9,8 @@ import pulse.cdm.patient as patient
 import pulse.cdm.scalars as scalars
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
-from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, \
-    eMechanicalVentilator_PressureControlMode
+import pulse.cdm.bag_valve_mask_actions as BVM
+from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, SEMechanicalVentilatorVolumeControl, eMechanicalVentilator_PressureControlMode, eMechanicalVentilator_VolumeControlMode
 from langchain_core.prompts import PromptTemplate
 from langchain.chains import create_retrieval_chain
 from langchain.chains.combine_documents import create_stuff_documents_chain
@@ -77,49 +77,52 @@ db = QdrantVectorStore(
 # some interventions can only be simulated by directly changing existing actions and conditions
 # some interventions involves adding or editing equipments, which are actions themselfs
 # some interventions involves doing a certain action or multiple?
+filter = settings.generate_filter([0, 8, 14, 15])
+RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+int_to_act = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+filter = settings.generate_filter([6])
+RRF_retriver = settings.RRF_search(k=5, fetch_k=20, c=client, fi=filter, em=embeddings, sp=sparse)
+int_to_con = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+filter = settings.generate_filter([0, 2, 4, 5, 14, 15])
+RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+act_to_command = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 def get_command(query):
     # ask RAG is this intervention modelable by the engine as action, and what command to use if true.
-    # get retriever chain with filter on demand
-    filter = settings.generate_filter([2])
-    RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
-    qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-    responsea = qa.invoke({"input": settings.prompt_tempt_int.format(input=query)})
+    responsea = int_to_act.invoke({"input": settings.prompt_tempt_int.format(input=query)})
     s = re.findall(r'<action_name>([\S\s]+?)<\/action_name>', responsea)
     name = s[-1] if len(s) != 0 else None
     if name == "not found":
         # check if is modelable by conditions, the actual effect of the intervention on the virtual patient's existing conditions
-        filter = settings.generate_filter([0, 7])
-        RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
-        qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-        responseb = qa.invoke({"input": settings.prompt_tempt_condition.format(input=query)})
+        responseb = int_to_con.invoke({"input": settings.prompt_tempt_condition.format(input=query)})
         s = re.findall(r'<condition_name>([\S\s]+?)<\/condition_name>', responseb)
         name = s[-1] if len(s) != 0 else None
-        if name == "not found": # no sensible way to model the intervention in the engine is found. need to ask user to retry
+        if name == "None": # no sensible way to model the intervention in the engine is found. need to ask user to retry
             print("The Pulse physiology engine seems not able to simulate the intervention request. Please try again.")
             return "retry"
         elif name is None:
-            print("RAG failed to produce a well formed output when mapping intervention to action! Please try again.")
+            print("RAG failed to produce a well formed output when mapping intervention to conditions! Please try again.")
             return "retry"
-        else:
-            return [False, "condition name", "condition properties"]# get the parameters to be set for the condition.
+        else:# parse the parameters to be set for the condition.
+            s = re.findall(r'<attributes>((?:"[\w_]+?", )*"[\w_]+?")<\/attributes>', responseb)
+            att = s[-1] if len(s) != 0 else None
+            return [False, name, att]
     elif name is None:
         print("RAG failed to produce a well formed output when mapping intervention to action! Please try again.")
         return "retry"
     else: # get the parameters to be set for the action.
+        responseb = act_to_command.invoke({"input": settings.prompt_tempt_action_param.format(input=query)})
         return [True, "action name", "action properties"]# get the parameters to be set for the action.
+
+filter = settings.generate_filter([0,1,3,7,9,10,11,12,14,15])
+RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+que_to_req = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 
 def get_request(query):
     # use different prompt templet for general question and medical inspection
     if query[:6] == "<test>": # ask RAG is this something the engine can monitor
-        filter = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15])
-        RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
-        qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-        response = qa.invoke({"input": settings.prompt_tempt_ins.format(input=query)})
+        response = que_to_req.invoke({"input": settings.prompt_tempt_ins.format(input=query)})
     else:
-        filter = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15])
-        RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
-        qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-        response = qa.invoke({"input": settings.prompt_tempt_que.format(input=query)})
+        response = que_to_req.invoke({"input": settings.prompt_tempt_que.format(input=query)})
     s = re.findall(r'<category>(None|eDataRequest_category.[\S\s]+?)<\/category>', response)
     name = s[-1] if len(s) != 0 else None
     if name == "None":
@@ -131,10 +134,10 @@ def get_request(query):
         else: # ask RAG what data request object/parameters is needed to monitor it.
             parameters = {'category': None, 'action': None, 'compartment': None, 'substance': None, 'property': None,
                   'unit': None}
-            filter = settings.generate_filter([0,1,3,4,6,7,8,9,10,11,12,14,15])
+            filter = settings.generate_filter([0,1,3,5,7,9,10,11,12,14,15])
             RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
             qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-            response = qa.invoke({"input": settings.prompt_tempt_request_param.format(input=query)})
+            response = qa.invoke({"input": settings.prompt_tempt_request_param.format(request=query, category=name)})
             return parameters
     else:
         print("RAG failed to produce a well formed output when mapping intervention to action! Please try again.")
@@ -248,13 +251,11 @@ acts = []
 if mode == 0:  # hamarrage
     inters = [["""<intervention>
     <name>pressure to bleeding point</name>
-    <start_time_since_simulation_starts unit="minute">6</start_time_since_simulation_starts>
     <method_or_route>Not applicable</method_or_route>
-    <amount_or_dose>Not applicable</amount_or_dose>
-    <application_frequency_or_length>keep pressuring to halve bleeding severity</application_frequency_or_length>
+    <amount_or_dose>pressure to halve bleeding severity</amount_or_dose>
+    <application_frequency_or_length>keep on pressuring</application_frequency_or_length>
 </intervention>""", 3], ["""<intervention>
-    <name>blood transfusion</name>
-    <start_time_since_simulation_starts unit="minute">12</start_time_since_simulation_starts>
+    <name>Blood Transfusion</name>
     <method_or_route>Intravenous</method_or_route>
     <amount_or_dose>2000 mL</amount_or_dose>
     <application_frequency_or_length>50 mL per minute nonstop</application_frequency_or_length>
@@ -269,13 +270,11 @@ if mode == 0:  # hamarrage
 elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
         <name>CPR</name>
-        <start_time_since_simulation_starts unit="minute">3</start_time_since_simulation_starts>
         <method_or_route>Chest compression</method_or_route>
         <amount_or_dose>Press down the chest for 5 centimeter every press</amount_or_dose>
         <application_frequency_or_length>120 presses per minute non stop</application_frequency_or_length>
     </intervention>""", 3], ["""<intervention>
-        <name>administer Epinephrine</name>
-        <start_time_since_simulation_starts unit="minute">6</start_time_since_simulation_starts>
+        <name>Inject Epinephrine</name>
         <method_or_route>Intravenous</method_or_route>
         <amount_or_dose>1 mg (1 mL of a 1:1000 solution)</amount_or_dose>
         <application_frequency_or_length>1 mg every 5 minutes</application_frequency_or_length>
@@ -291,17 +290,15 @@ elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     queries = [["Perform a electrocardiogram test on the virtual patient.", 5], ["How unwell is the patient?", 8]]
 elif mode == 2:  # left closed Tension pneumothorax
     inters = [["""<intervention>
-        <name>needle decompression on the left side</name>
-        <start_time_since_simulation_starts unit="minute">3</start_time_since_simulation_starts>
+        <name>needle decompression</name>
         <method_or_route>A 14-16G intravenous caninula is inserted into the second rib-space in the mid-clavcular line on the left side</method_or_route>
         <amount_or_dose>The needle is advanced until air can be aspirated into a connecting syringe</amount_or_dose>
         <application_frequency_or_length>After the needle is withdrawn, the caninula is kept to let air flow out</application_frequency_or_length>
     </intervention>""", 3], ["""<intervention>
         <name>placed patient on a mechanical ventilator</name>
-        <start_time_since_simulation_starts unit="minute">7</start_time_since_simulation_starts>
         <method_or_route>Not applicable</method_or_route>
-        <amount_or_dose>Not applicable</amount_or_dose>
-        <application_frequency_or_length>Keep the ventilator connected, set respiration rate at 12 times per minute</application_frequency_or_length>
+        <amount_or_dose>set respiration rate at 12 times per minute</amount_or_dose>
+        <application_frequency_or_length>Keep the ventilator connected</application_frequency_or_length>
     </intervention>""", 7]]
     Needle = actions.SENeedleDecompression()
     Needle.set_side(engine.eSide.Left)
@@ -338,6 +335,11 @@ LLM_out = pd.read_excel(path_llm, dtype=str)
 index = 0
 que_index = 0
 inter_index = 0
+
+cfg = BVM.SEBagValveMaskConfiguration()
+cfg.get_configuration().set_connection(eSwitch.On)
+pulse.process_action(cfg)
+
 while index < 10:
     t = time.time()
     # user input intervention or inspection, prefixed for testing

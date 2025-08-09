@@ -1,0 +1,289 @@
+[INFO] [0(s)] [SerializingFromFile] /vol/bitbucket/jw2824/Pulse/builds/install/bin/states/Soldier@0s.json
+[INFO] [0(s)] Human Adult Whole Body
+[INFO] [0(s)] Version : 4.3.1
+[INFO] [0(s)] GitHash : 46d10cca0
+[INFO] [0(s)] Build Time : Sat Aug  9 09:30:39 2025
+[INFO] [0(s)] Loading state generated from Pulse-4.3.1-46d10cca0
+[INFO] [0(s)] [Patient]
+{
+ "Name": "Soldier",
+ "Age": {
+  "ScalarTime": {
+   "Value": 22,
+   "Unit": "yr"
+  }
+ },
+ "Weight": {
+  "ScalarMass": {
+   "Value": 169.9523094842408,
+   "Unit": "lb"
+  }
+ },
+ "Height": {
+  "ScalarLength": {
+   "Value": 71,
+   "Unit": "in"
+  }
+ },
+ "BodyDensity": {
+  "ScalarMassPerVolume": {
+   "Value": 1.0575365749474959,
+   "Unit": "g/cm^3"
+  }
+ },
+ "BodyFatFraction": {
+  "Scalar0To1": {
+   "Value": 0.18
+  }
+ },
+ "BodyMassIndex": {
+  "Value": 23.70994416557371
+ },
+ "LeanBodyMass": {
+  "ScalarMass": {
+   "Value": 63.230776378000009,
+   "Unit": "kg"
+  }
+ },
+ "IdealBodyWeight": {
+  "ScalarMass": {
+   "Value": 75.3,
+   "Unit": "kg"
+  }
+ },
+ "AlveoliSurfaceArea": {
+  "ScalarArea": {
+   "Value": 683435.9805510533,
+   "Unit": "cm^2"
+  }
+ },
+ "RightLungRatio": {
+  "Scalar0To1": {
+   "Value": 0.525
+  }
+ },
+ "SkinSurfaceArea": {
+  "ScalarArea": {
+   "Value": 1.968118127917069,
+   "Unit": "m^2"
+  }
+ },
+ "BasalMetabolicRate": {
+  "ScalarPower": {
+   "Value": 1862.2417467513003,
+   "Unit": "kcal/day"
+  }
+ },
+ "BloodVolumeBaseline": {
+  "ScalarVolume": {
+   "Value": 5517.734437810328,
+   "Unit": "mL"
+  }
+ },
+ "DiastolicArterialPressureBaseline": {
+  "ScalarPressure": {
+   "Value": 73.4954379963504,
+   "Unit": "mmHg"
+  }
+ },
+ "HeartRateBaseline": {
+  "ScalarFrequency": {
+   "Value": 83.999999999048754,
+   "Unit": "1/min"
+  }
+ },
+ "MeanArterialPressureBaseline": {
+  "ScalarPressure": {
+   "Value": 94.787955719717445,
+   "Unit": "mmHg"
+  }
+ },
+ "PulsePressureBaseline": {
+  "ScalarPressure": {
+   "Value": 40.5,
+   "Unit": "mmHg"
+  }
+ },
+ "RespirationRateBaseline": {
+  "ScalarFrequency": {
+   "Value": 16,
+   "Unit": "1/min"
+  }
+ },
+ "SystolicArterialPressureBaseline": {
+  "ScalarPressure": {
+   "Value": 114.456527165684,
+   "Unit": "mmHg"
+  }
+ },
+ "TidalVolumeBaseline": {
+  "ScalarVolume": {
+   "Value": 0.44206857148383261,
+   "Unit": "L"
+  }
+ },
+ "HeartRateMaximum": {
+  "ScalarFrequency": {
+   "Value": 192.6,
+   "Unit": "1/min"
+  }
+ },
+ "HeartRateMinimum": {
+  "ScalarFrequency": {
+   "Value": 0.001,
+   "Unit": "1/min"
+  }
+ },
+ "ExpiratoryReserveVolume": {
+  "ScalarVolume": {
+   "Value": 1.0542,
+   "Unit": "L"
+  }
+ },
+ "FunctionalResidualCapacity": {
+  "ScalarVolume": {
+   "Value": 2.259,
+   "Unit": "L"
+  }
+ },
+ "InspiratoryCapacity": {
+  "ScalarVolume": {
+   "Value": 3.765,
+   "Unit": "L"
+  }
+ },
+ "InspiratoryReserveVolume": {
+  "ScalarVolume": {
+   "Value": 3.3229314285161675,
+   "Unit": "L"
+  }
+ },
+ "ResidualVolume": {
+  "ScalarVolume": {
+   "Value": 1.2047999999999999,
+   "Unit": "L"
+  }
+ },
+ "TotalLungCapacity": {
+  "ScalarVolume": {
+   "Value": 6.024,
+   "Unit": "L"
+  }
+ },
+ "VitalCapacity": {
+  "ScalarVolume": {
+   "Value": 4.8192,
+   "Unit": "L"
+  }
+ }
+}
+
+[INFO] [0(s)] [Initial SimTime(s)] 0(s)
+[INFO] [10(s)] [Action]
+{
+ "PatientAction": {
+  "Dyspnea": {
+   "PatientAction": {
+    "Action": {
+     "Comment": "Patient's dsypnea occurs"
+    }
+   },
+   "RespirationRateSeverity": {
+    "Scalar0To1": {
+     "Value": 1,
+     "Unit": "",
+     "ReadOnly": false
+    }
+   }
+  }
+ }
+}
+
+[INFO] [10(s)] [Event Bradypnea 1]  Patient has Bradypnea
+[INFO] [20(s)] [Action]
+{
+ "EquipmentAction": {
+  "BagValveMaskConfiguration": {
+   "BagValveMaskAction": {
+    "EquipmentAction": {
+     "Action": {
+      "Comment": ""
+     }
+    }
+   },
+   "Configuration": {
+    "BreathState": "NoBreath",
+    "Connection": "On",
+    "FractionInspiredGas": [],
+    "ConcentrationInspiredAerosol": []
+   },
+   "MergeType": "Append"
+  }
+ }
+}
+
+[INFO] [20(s)] Airway Mode : BagValveMask
+[INFO] [20(s)] Adding 0.7896% of N2 to the system
+[INFO] [25(s)] [Action]
+{
+ "EquipmentAction": {
+  "BagValveMaskAutomated": {
+   "BagValveMaskAction": {
+    "EquipmentAction": {
+     "Action": {
+      "Comment": ""
+     }
+    }
+   },
+   "BreathFrequency": {
+    "ScalarFrequency": {
+     "Value": 12,
+     "Unit": "1/min",
+     "ReadOnly": false
+    }
+   },
+   "InspiratoryExpiratoryRatio": {
+    "Value": 0.5,
+    "Unit": "",
+    "ReadOnly": false
+   },
+   "SqueezePressure": {
+    "ScalarPressure": {
+     "Value": 9.3,
+     "Unit": "cmH2O",
+     "ReadOnly": false
+    }
+   }
+  }
+ }
+}
+
+[INFO] [30.32(s)] [Event Bradypnea 0]  Patient no longer has Bradypnea
+[INFO] [35(s)] [Action]
+{
+ "EquipmentAction": {
+  "BagValveMaskConfiguration": {
+   "BagValveMaskAction": {
+    "EquipmentAction": {
+     "Action": {
+      "Comment": ""
+     }
+    }
+   },
+   "Configuration": {
+    "BreathState": "NoBreath",
+    "Connection": "Off",
+    "FractionInspiredGas": [],
+    "ConcentrationInspiredAerosol": []
+   },
+   "MergeType": "Append"
+  }
+ }
+}
+
+[INFO] [35(s)] Airway Mode : Free
+[INFO] [35(s)] [Event Bradypnea 1]  Patient has Bradypnea
+[INFO] [52.82(s)] [Event Hypoxia 1]  Patient has Hypoxia
+[INFO] [62.58(s)] [Event Tachycardia 1]  Patient has Tachycardia
+[INFO] [0(s)] Clearing engine
+[INFO] [Final SimTime(s)] 0(s)

@@ -19,7 +19,7 @@ file_name = ['The Environment System and its properties.txt',
 'Properties of equipment.txt',
 'List of nutrients virtual patient can eat.txt',
 'Properties of substances.txt',
-'List of all the conditions that can be set in PE to modify the virtual patient and the environment.txt',
+'List of all virtual patient conditions and properties.txt',
 'The physiological systems and their properties.txt',
 'List of actions.txt',
 'List of gas compartments and Properties.txt',
@@ -40,9 +40,8 @@ Given the following pieces of context information:
 
 {input}
 
-If you can not find the answer in the given context, you must not make up an answer!
-You should directly answer the task without explaination. 
-You must not generate any code or function!<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+You must response with the given format! You should not generate any code.
+You do not need to explain your reasoning! You must not make up answers!<|eot_id|><|start_header_id|>assistant<|end_header_id|>
 
 """
 
@@ -55,10 +54,9 @@ After creating the new action object, you need to edit/set the various propertie
 "new_action.<attribute name converted from property name>._value=new_value"; "new_action.<attribute name converted from property name>._units=new_unit" (not needed for unitless values).
 
 To be more specific, while the property name (one used in creating "SEDataRequest" objects) is in this format: "AbbCddEff", where A, C, and E represents uppercase letters and b,d,and f represents lowercase ones, then the attribute name should be like this: "_abb_cdd_eff".
-For example, if the origenal property name is "ArterialOxygenContent", then the attribute name to use when editing should be "_arterial_oxygen_content".
+For example, if the origenal property name is "ArterialOxygenContent", then the attribute name to use when editing should be "_arterial_oxygen_content"."""
 
-Note that for all actions with "_severity" or "Severity" property/attribute, setting that property's "_value" attribute to 0 means completely remove the action's effect.
-
+Example_action="""Note that for all actions with "_severity" or "Severity" property/attribute, setting that property's "_value" attribute to 0 means completely remove the action's effect.
 Here are some examples for creating and editing actions to be applied to the virtual patient: 
     pneumothorax = SETensionPneumothorax()
     pneumothorax._type = eGate.Closed
@@ -203,12 +201,12 @@ class RRF_search(BaseRetriever):
         return reordered_docs
 
 prompt_tempt_int = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply a medical intervention on the virtual patient.
-Based on the given context information, answer if the following given medical intervention's effect can be modeled with an Action (action object of a certain subclass under SEAction).
+Based on the given context information, answer if the following given medical intervention's effect can be simulated by an Action (action object of a certain subclass under SEAction).
 User-requested intervention: {input}
 
-If you found the Action that can modeled the effect of the given medical intervention in the context, you should respond the SEAction subclass of that action in this format: <action_name>XXX</action_name>.
-For example: "<action_name>Hemorrhage</action_name>", "<action_name>TensionPneumothorax</action_name>".
-Otherwise, you should respond "<action_name>not found</action_name>"."""
+If you could not find the Action that can carry out the given medical intervention in the context, you should respond "<action_name>None</action_name>".
+Other wises, you should respond the SEAction subclass of that action in this format: "<action_name>XXX</action_name>".
+For example: "<action_name>SubstanceInfusion</action_name>"."""
 
 intervention_template = """<intervention>
     <name>{name}</name>
@@ -218,33 +216,35 @@ intervention_template = """<intervention>
 </intervention>"""
 
 prompt_tempt_condition = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply a medical intervention on the virtual patient.
-Based on the given context information, you need to answer if the following medical intervention's effect can be modeled with some Conditions (object of subclass under SEPatientCondition), or with changing the simulated environment via object of SEEnvironmentalConditions.
+Based on the given context information, you need to answer if the following medical intervention's effect can be modeled with a Condition (object of subclass under SEPatientCondition).
 User-requested intervention: {input}
 
-If you found the given medical intervention's effect can be modeled by a Condition, you should respond the name of that Condition in this format: "<condition_name>XXX</condition_name>".
-For example: "<condition_name>pneumonia</condition_name>", "<condition_name>chronic_pericardial_effusion</condition_name>".
-If you found the given medical intervention's effect can be modeled by changing the simulated environment around the virtual patient, you should respond "<condition_name>SEEnvironmentalConditions</condition_name>".
-Otherwise, you should respond <condition_name>not found</condition_name>."""
+If you found the given medical intervention's effect can be modeled by a Condition, you should respond the name and attributes of that Condition in this format: "<condition_name>XXX</condition_name> <attributes>"attribute1", "attribute2", ...</attributes>".
+For example:
+"<condition_name>chronic_obstructive_pulmonary_disease</condition_name> <attributes>_bronchitis_severity", _emphysema_severities</attributes>"
+, and
+"<condition_name>pneumonia</condition_name> <attributes>_severities</attributes>".
+Otherwise, you should respond "<condition_name>None</condition_name>"."""
 
 prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
 Based on the given context information, you need to answer if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object.
 User-requested inspection: {input}
 
-If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should respond <category>None</category>.
-Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: <category>eDataRequest_category.XXX</category>.
-For example: <category>eDataRequest_category.Physiology</category>."""
+If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should respond "<category>None</category>".
+Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: "<category>eDataRequest_category.XXX</category>".
+For example: "<category>eDataRequest_category.Physiology</category>"."""
 
 prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a question about the virtual patient's current status.
 Based on the given context information, you need to answer if the following user's question can be answered with a scalar property requested from the Pulse Physiology Engine: 
 User's question: {input}
 
-If the user's query can not be answered by a number retrieved from a property stored in the Pulse Physiology Engine, you should respond <category>None</category>.
-Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: <category>eDataRequest_category.XXX</category>.
-For example: <category>eDataRequest_category.Physiology</category>."""
+If the user's query can not be answered by a number retrieved from a property stored in the Pulse Physiology Engine, you should respond "<category>None</category>".
+Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: "<category>eDataRequest_category.XXX</category>".
+For example: "<category>eDataRequest_category.Physiology</category>"."""
 
 prompt_tempt_request_param = """To acquire data relevant to this request regarding the virtual patient: {request},
-the user wants to create a SEDataRequest of this category: {category}, with the following parameters: 
-{params}
+the user wants to create a SEDataRequest of this category: {category}.
+"""+How_to_create_data_request+"""
 As a helpful assistant, you need to answer if the 
 
 * <category>eDataRequest_category.XXX</category>
@@ -254,8 +254,8 @@ As a helpful assistant, you need to answer if the
 * <property>XXX</property>
 """
 
-prompt_tempt_action_param = """As a helpful assistant, you need to answer the vaio create a "SEDataRequest" of this category: {category}
-"""
-
-prompt_tempt_condition_param = """As a helpful assistant, you need to answer the vaio create a "SEDataRequest" of this category: {category}
+prompt_tempt_action_param = """To apply this medical intervention to the virtual patient: {request},
+the user wants to create a action of this category: {category}.
+"""+How_to_create_data_request+"""
+As a helpful assistant, you need to answer if the 
 """

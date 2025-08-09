@@ -8,7 +8,7 @@ _connection is a property of the "SEBagValveMask" class, it is not requestable. 
 
 _bag_resistance is a property of the "SEBagValveMask" class, it can be requested by setting property="BagResistance". Its datatype is SEScalarPressureTimePerVolume. It stores the Bag Valve Mask's bag resistance.
 
-_connection_volume is a property of the "SEBagValveMask" class, it can be requested by setting property="FilterResistance".. Its datatype is SEScalarVolume. It stores the dead space volume of the Bag Valve Mask's connection to the virtual patient.
+_connection_volume is a property of the "SEBagValveMask" class, it can be requested by setting property="FilterResistance". Its datatype is SEScalarVolume. It stores the dead space volume of the Bag Valve Mask's connection to the virtual patient.
 
 _filter_resistance is a property of the "SEBagValveMask" class, it can be requested by setting property="SealResistance". Its datatype is SEScalarPressureTimePerVolume. It stores the Bag Valve Mask filter's resistance.
 
