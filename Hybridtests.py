@@ -10,6 +10,8 @@ import pulse.cdm.scalars as scalars
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
 import pulse.cdm.bag_valve_mask_actions as BVM
+from pulse.cdm.physiology import SERespiratoryMechanics, eLungCompartment, \
+                                 SECardiovascularMechanicsModifiers, SERespiratoryMechanicsModifiers
 from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, SEMechanicalVentilatorVolumeControl, eMechanicalVentilator_PressureControlMode, eMechanicalVentilator_VolumeControlMode
 from langchain_core.prompts import PromptTemplate
 from langchain.chains import create_retrieval_chain
@@ -47,7 +49,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
 FastLanguageModel.for_inference(model)
-pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2048, device_map="auto")
+pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2000, device_map="auto")
 RAG = HuggingFacePipeline(pipeline=pipe)
 print("LLM Initialized....")
 
@@ -77,53 +79,56 @@ db = QdrantVectorStore(
 # some interventions can only be simulated by directly changing existing actions and conditions
 # some interventions involves adding or editing equipments, which are actions themselfs
 # some interventions involves doing a certain action or multiple?
-filter = settings.generate_filter([0, 8, 14, 15])
+filter = settings.generate_filter([0, 8, 15])
 RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
 int_to_act = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 filter = settings.generate_filter([6])
 RRF_retriver = settings.RRF_search(k=5, fetch_k=20, c=client, fi=filter, em=embeddings, sp=sparse)
 int_to_con = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-filter = settings.generate_filter([0, 2, 4, 5, 14, 15])
+filter = settings.generate_filter([0, 2, 4, 5, 13, 14, 15])
 RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
 act_to_command = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 def get_command(query):
     # ask RAG is this intervention modelable by the engine as action, and what command to use if true.
     responsea = int_to_act.invoke({"input": settings.prompt_tempt_int.format(input=query)})
-    s = re.findall(r'<action_name>([\S\s]+?)<\/action_name>', responsea)
+    s = re.findall(r'<action_name>([\S\s]+?)<\/action_name>', responsea['answer'])
     name = s[-1] if len(s) != 0 else None
     if name == "not found":
-        # check if is modelable by conditions, the actual effect of the intervention on the virtual patient's existing conditions
+        # check if is modelable by conditions, the actual effect of the intervention on the virtual patient's existing conditions, though some of that is already covered by certain ImpairedAlveolarExchangeExacerbation actions.
         responseb = int_to_con.invoke({"input": settings.prompt_tempt_condition.format(input=query)})
-        s = re.findall(r'<condition_name>([\S\s]+?)<\/condition_name>', responseb)
+        s = re.findall(r'<condition_name>([\S\s]+?)<\/condition_name>', responseb['answer'])
         name = s[-1] if len(s) != 0 else None
         if name == "None": # no sensible way to model the intervention in the engine is found. need to ask user to retry
-            print("The Pulse physiology engine seems not able to simulate the intervention request. Please try again.")
-            return "retry"
+            print("The Pulse physiology engine seems not able to simulate the intervention request!")
+            return "The Pulse physiology engine seems not able to simulate the intervention request!"
         elif name is None:
-            print("RAG failed to produce a well formed output when mapping intervention to conditions! Please try again.")
-            return "retry"
+            print("RAG failed to produce a well formed output when mapping intervention to conditions!")
+            return "RAG failed to produce a well formed output when mapping intervention to conditions!"
         else:# parse the parameters to be set for the condition.
-            s = re.findall(r'<attributes>((?:"[\w_]+?", )*"[\w_]+?")<\/attributes>', responseb)
+            s = re.findall(r'<attributes>((?:[\S\s]+?, )*[\S\s]+?)<\/attributes>', responseb['answer'])
             att = s[-1] if len(s) != 0 else None
             return [False, name, att]
     elif name is None:
-        print("RAG failed to produce a well formed output when mapping intervention to action! Please try again.")
-        return "retry"
+        print("RAG failed to produce a well formed output when mapping intervention to action!")
+        return "RAG failed to produce a well formed output when mapping intervention to action!"
     else: # get the parameters to be set for the action.
-        responseb = act_to_command.invoke({"input": settings.prompt_tempt_action_param.format(input=query)})
+        responseb = act_to_command.invoke({"input": settings.prompt_tempt_action_param.format(request=query, category=name)})
+        #TODO
         return [True, "action name", "action properties"]# get the parameters to be set for the action.
 
 filter = settings.generate_filter([0,1,3,7,9,10,11,12,14,15])
 RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
 que_to_req = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-
+filter = settings.generate_filter([0,1,3,5,7,9,10,11,12])
+RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+req_to_param = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 def get_request(query):
     # use different prompt templet for general question and medical inspection
     if query[:6] == "<test>": # ask RAG is this something the engine can monitor
         response = que_to_req.invoke({"input": settings.prompt_tempt_ins.format(input=query)})
     else:
         response = que_to_req.invoke({"input": settings.prompt_tempt_que.format(input=query)})
-    s = re.findall(r'<category>(None|eDataRequest_category.[\S\s]+?)<\/category>', response)
+    s = re.findall(r'<category>(None|eDataRequest_category.[\S\s]+?)<\/category>', response['answer'])
     name = s[-1] if len(s) != 0 else None
     if name == "None":
         print("The Pulse physiology engine seems not able to gather the info you need. Will use LLM to answer.")
@@ -134,14 +139,12 @@ def get_request(query):
         else: # ask RAG what data request object/parameters is needed to monitor it.
             parameters = {'category': None, 'action': None, 'compartment': None, 'substance': None, 'property': None,
                   'unit': None}
-            filter = settings.generate_filter([0,1,3,5,7,9,10,11,12,14,15])
-            RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
-            qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-            response = qa.invoke({"input": settings.prompt_tempt_request_param.format(request=query, category=name)})
+            response = req_to_param.invoke({"input": settings.prompt_tempt_request_param.format(request=query, category=name)})
+            #TODO
             return parameters
     else:
-        print("RAG failed to produce a well formed output when mapping intervention to action! Please try again.")
-        return "retry"
+        print("RAG failed to produce a well formed output when mapping intervention to action!")
+        return "RAG failed to produce a well formed output when mapping intervention to action!"
 
 
 # prompt for interpreting results from the engine and output as nursing observations
@@ -210,17 +213,15 @@ pulse.set_event_handler(events)
 pulse.set_log_listener(logger)
 pulse.initialize_engine(pc, data_mgr)
 # prepare storing results, multiple files for parallel runs
-path_eng = "Hybrid_PE"
+path_rag = "Hybrid_RAG"
 path_llm = "Hybrid_LLM"
-engine_out = pd.read_excel(path_eng, dtype=str)
-LLM_out = pd.read_excel(path_llm, dtype=str)
 # set up the three times three scenarios
 pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/StandardMale.json")
 mode = 0  # which base case to do
 inter = False  # add interventions?
 ins = False  # add inspections?
 if mode == 0:  # Haemorrhage, deep laceration to the right leg
-    path_eng += "_haemorrhage"
+    path_rag += "_haemorrhage"
     path_llm += "_haemorrhage"
     hemorrhage = actions.SEHemorrhage()
     hemorrhage.set_compartment(actions.eHemorrhage_Compartment.RightLeg)
@@ -229,14 +230,14 @@ if mode == 0:  # Haemorrhage, deep laceration to the right leg
     pulse.process_action(hemorrhage)
     pulse.advance_time_s(60)
 elif mode == 1:  # Cardiac arrest, CoarseVentricularFibrillation
-    path_eng += "_arrhythmia"
+    path_rag += "_arrhythmia"
     path_llm += "_arrhythmia"
     arrhythmia = actions.SEArrhythmia()
     arrhythmia.set_rhythm(actions.eHeartRhythm.CoarseVentricularFibrillation)
     pulse.process_action(arrhythmia)
     pulse.advance_time_s(30)
 elif mode == 2:  # closed left tension pneumothorax
-    path_eng += "_pneumothorax"
+    path_rag += "_pneumothorax"
     path_llm += "_pneumothorax"
     pneumothorax = actions.SETensionPneumothorax()
     pneumothorax.set_type(engine.eGate.Closed)
@@ -250,10 +251,10 @@ queries = []
 acts = []
 if mode == 0:  # hamarrage
     inters = [["""<intervention>
-    <name>pressure to bleeding point</name>
-    <method_or_route>Not applicable</method_or_route>
+    <name>pressure to bleeding right leg</name>
+    <method_or_route>use bandage</method_or_route>
     <amount_or_dose>pressure to halve bleeding severity</amount_or_dose>
-    <application_frequency_or_length>keep on pressuring</application_frequency_or_length>
+    <application_frequency_or_length>at least 10 minutes</application_frequency_or_length>
 </intervention>""", 3], ["""<intervention>
     <name>Blood Transfusion</name>
     <method_or_route>Intravenous</method_or_route>
@@ -269,16 +270,16 @@ if mode == 0:  # hamarrage
     queries = [["Perform a electrocardiogram test on the virtual patient.", 5], ["How unwell is the patient?", 8]]
 elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
-        <name>CPR</name>
-        <method_or_route>Chest compression</method_or_route>
-        <amount_or_dose>Press down the chest for 5 centimeter every press</amount_or_dose>
-        <application_frequency_or_length>120 presses per minute non stop</application_frequency_or_length>
-    </intervention>""", 3], ["""<intervention>
-        <name>Inject Epinephrine</name>
-        <method_or_route>Intravenous</method_or_route>
-        <amount_or_dose>1 mg (1 mL of a 1:1000 solution)</amount_or_dose>
-        <application_frequency_or_length>1 mg every 5 minutes</application_frequency_or_length>
-    </intervention>""", 6]]
+    <name>CPR</name>
+    <method_or_route>Chest compression</method_or_route>
+    <amount_or_dose>Press down the chest for 5 centimeter every press</amount_or_dose>
+    <application_frequency_or_length>120 presses per minute non stop</application_frequency_or_length>
+</intervention>""", 3], ["""<intervention>
+    <name>Inject Epinephrine</name>
+    <method_or_route>Intravenous</method_or_route>
+    <amount_or_dose>1 mg (1 mL of a 1:1000 solution)</amount_or_dose>
+    <application_frequency_or_length>1 mg every 5 minutes</application_frequency_or_length>
+</intervention>""", 6]]
     CPR = actions.SEChestCompressionAutomated()
     CPR.get_depth().set_value(5, scalars.LengthUnit("cm"))
     CPR.get_compression_frequency().set_value(120, scalars.FrequencyUnit("1/min"))
@@ -290,16 +291,16 @@ elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     queries = [["Perform a electrocardiogram test on the virtual patient.", 5], ["How unwell is the patient?", 8]]
 elif mode == 2:  # left closed Tension pneumothorax
     inters = [["""<intervention>
-        <name>needle decompression</name>
-        <method_or_route>A 14-16G intravenous caninula is inserted into the second rib-space in the mid-clavcular line on the left side</method_or_route>
-        <amount_or_dose>The needle is advanced until air can be aspirated into a connecting syringe</amount_or_dose>
-        <application_frequency_or_length>After the needle is withdrawn, the caninula is kept to let air flow out</application_frequency_or_length>
-    </intervention>""", 3], ["""<intervention>
-        <name>placed patient on a mechanical ventilator</name>
-        <method_or_route>Not applicable</method_or_route>
-        <amount_or_dose>set respiration rate at 12 times per minute</amount_or_dose>
-        <application_frequency_or_length>Keep the ventilator connected</application_frequency_or_length>
-    </intervention>""", 7]]
+    <name>needle decompression</name>
+    <method_or_route>A 14-16G intravenous caninula is inserted into the second rib-space in the mid-clavcular line on the left side</method_or_route>
+    <amount_or_dose>The needle is advanced until air can be aspirated into a connecting syringe</amount_or_dose>
+    <application_frequency_or_length>After the needle is withdrawn, the caninula is kept to let air flow out</application_frequency_or_length>
+</intervention>""", 3], ["""<intervention>
+    <name>placed patient on a mechanical ventilator</name>
+    <method_or_route>Not applicable</method_or_route>
+    <amount_or_dose>set respiration rate at 12 times per minute</amount_or_dose>
+    <application_frequency_or_length>Keep the ventilator connected</application_frequency_or_length>
+</intervention>""", 7]]
     Needle = actions.SENeedleDecompression()
     Needle.set_side(engine.eSide.Left)
     Needle.set_state(engine.eSwitch.On)
@@ -323,33 +324,32 @@ else:
     st = 30
 # the main loop starts, 10 steps
 if inter:
-    path_eng += "_int"
+    path_rag += "_int"
     path_llm += "_int"
 if ins:
-    path_eng += "_ins"
+    path_rag += "_ins"
     path_llm += "_ins"
-path_eng += ".xlsx"
+path_rag += ".xlsx"
 path_llm += ".xlsx"
-engine_out = pd.read_excel(path_eng, dtype=str)
+RAG_out = pd.read_excel(path_rag, dtype=str)
 LLM_out = pd.read_excel(path_llm, dtype=str)
 index = 0
-que_index = 0
-inter_index = 0
+sp_index = 0
 
 cfg = BVM.SEBagValveMaskConfiguration()
-cfg.get_configuration().set_connection(eSwitch.On)
+cfg.get_configuration().set_connection(engine.eSwitch.On)
 pulse.process_action(cfg)
 
 while index < 10:
     t = time.time()
     # user input intervention or inspection, prefixed for testing
-    if ins and que_index < len(queries) and queries[que_index][1] == index:  # do special query
-        que_index += 1
-        query = queries[que_index][0]
+    if ins and sp_index < len(queries) and queries[sp_index][1] == index:  # do special query
+        sp_index += 1
+        query = queries[sp_index][0]
         step = False
-    elif inter and inter_index < len(inters) and inters[inter_index][1] == index:  # do special interventions
-        inter_index += 1
-        query = inters[inter_index][0]
+    elif inter and sp_index < len(inters) and inters[sp_index][1] == index:  # do special interventions
+        sp_index += 1
+        query = inters[sp_index][0]
         step = True
     else:
         query = "<intervention>None</intervention>"
@@ -359,19 +359,25 @@ while index < 10:
         parameters = get_command(query)
         if isinstance(parameters, list):
             if parameters[0]: #action
-            # pulse.process_action()
-            else:# condition
-            # pc.get_conditions().get_something
+                RAG_out.iat[0, index]=parameters # record generated parameters and values
+            else: # condition
+                RAG_out.iat[0, index]=parameters # record generated parameters and values
+            # compare generated parameters and values with ture one, then do the true one.
         else: # RAG failed
-            break
+            RAG_out.iat[0, index]=parameters
+        if inter:
+            # engine do correct actions
+            pulse.process_action(acts[sp_index])
         if not pulse.advance_time_s(st):
             print("engine does not advance time!")
             break
-        # pull new engine data and let LLM return full nursing observation
-
+        # pull new engine data and let LLM return new nursing observation
+        results = pulse.pull_data()
+        LLM_out.iat[0, index]= getreply()
     else:  # just add new inspection and pull new data
         parameter_dict = get_request(query)
         if isinstance(parameter_dict, dict):
+            RAG_out.iat[0, index]=parameter_dict
             engine_state = pulse.serialize_to_string(engine.eSerializationFormat.JSON)
             requests = data_request_mgr.get_data_requests()
             new_ins = engine.SEDataRequest(**parameter_dict)
@@ -380,20 +386,21 @@ while index < 10:
             pulse.serialize_from_string(engine_state, data_request_mgr,
                                         engine.eSerializationFormat.JSON)  # reconfigure engine
             results = pulse.pull_data()
-            response = getreply() # agent interpretate and output inspection results
+            LLM_out.iat[0, index]= getreply() # agent interpretate and output inspection results
         elif parameter_dict == "ECG": # special case for ECG, get heart rhythm and heart rate
             results = pulse.pull_data()
-            response = "The ECG shows that the virtual patient's current heart rhythm is: {rhythm}, and the current heart rate is about: {hrate:.2f} beats per minute".format(rhythm=logger.current, hrate=results[2])
-        elif parameter_dict == "retry": # RAG failed!
-            break
-        else:  # admit that the engine can not model the inspection/query
-            response = getreply()  # agent guess a plausable result for the inspection/query
-    # record responses
+            RAG_out.iat[0, index]= "Directly gathering ECG conclusions as requested."
+            LLM_out.iat[0, index]= "The ECG shows that the virtual patient's current heart rhythm is: {rhythm}, and the current heart rate is about: {hrate:.2f} beats per minute".format(rhythm=logger.current, hrate=results[2])
+        elif parameter_dict == "LLM": # agent guess a plausable result for the inspection/query
+            RAG_out.iat[0, index]= "The Pulse physiology engine seems not able to gather the info you need. Will use LLM to answer."
+            LLM_out.iat[0, index]= getreply()
+        else:  # RAG failed!
+            RAG_out.iat[0, index]=parameter_dict
     index += 1
     print("time taken to go through " + str(index) + " interval (seconds): " + str(time.time() - t))
 
 # store results and cleanup
-engine_out = pd.read_excel("Hybrid_PE.xlsx", dtype=str)
-LLM_out = pd.read_excel("Hybrid_LLM.xlsx", dtype=str)
+RAG_out.to_excel(path_rag, index=False, index_label=False)
+LLM_out.to_excel(path_llm, index=False, index_label=False)
 pulse.clear()
 dist.destroy_process_group()

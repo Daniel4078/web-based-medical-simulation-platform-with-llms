@@ -40,21 +40,11 @@ Given the following pieces of context information:
 
 {input}
 
-You must response with the given format! You should not generate any code.
-You do not need to explain your reasoning! You must not make up answers!<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+You must response concisely with the given format! You should not generate any code.
+If the given context does not contain the information needed, you must not make up answers!<|eot_id|><|start_header_id|>assistant<|end_header_id|>
 
 """
 
-How_to_creat_action="""
-The Pulse Physiology Engine allows users to apply a wide range of Actions to the virtual patient, to the environment surrounding the virtual patient, and to the equipment used on the virtual patient. Their effects are controlled by setting the various properties of each specific actions.
-Users can create a new action (object of a subclass under "SEAction" class) like this: new_action = <class name of the action>(). For example: hemorrhage = SEHemorrhage() and arrhythmia = SEArrhythmia().
-Note that the class name to use when creating an action is to add 'SE' before the action's name (one used in creating "SEDataRequest" objects). For instance, action "AcuteStress"'s class name is SEAcuteStress.
-
-After creating the new action object, you need to edit/set the various properties/attributes of the action object before letting PE process the action. The action's properties in general can be edited in this manner:
-"new_action.<attribute name converted from property name>._value=new_value"; "new_action.<attribute name converted from property name>._units=new_unit" (not needed for unitless values).
-
-To be more specific, while the property name (one used in creating "SEDataRequest" objects) is in this format: "AbbCddEff", where A, C, and E represents uppercase letters and b,d,and f represents lowercase ones, then the attribute name should be like this: "_abb_cdd_eff".
-For example, if the origenal property name is "ArterialOxygenContent", then the attribute name to use when editing should be "_arterial_oxygen_content"."""
 
 Example_action="""Note that for all actions with "_severity" or "Severity" property/attribute, setting that property's "_value" attribute to 0 means completely remove the action's effect.
 Here are some examples for creating and editing actions to be applied to the virtual patient: 
@@ -205,8 +195,8 @@ Based on the given context information, answer if the following given medical in
 User-requested intervention: {input}
 
 If you could not find the Action that can carry out the given medical intervention in the context, you should respond "<action_name>None</action_name>".
-Other wises, you should respond the SEAction subclass of that action in this format: "<action_name>XXX</action_name>".
-For example: "<action_name>SubstanceInfusion</action_name>"."""
+Other wises, you should respond the name of that action in this format: "<action_name>XXX</action_name>".
+For example: "<action_name>ThermalApplication</action_name>"."""
 
 intervention_template = """<intervention>
     <name>{name}</name>
@@ -216,14 +206,15 @@ intervention_template = """<intervention>
 </intervention>"""
 
 prompt_tempt_condition = """The Pulse Physiology Engine is simulating a virtual patient, and the user requested to apply a medical intervention on the virtual patient.
-Based on the given context information, you need to answer if the following medical intervention's effect can be modeled with a Condition (object of subclass under SEPatientCondition).
+Based on the given context information, you need to answer if the following medical intervention can affect the Conditions(object of subclass under SEPatientCondition) on the virtual patient.
 User-requested intervention: {input}
 
-If you found the given medical intervention's effect can be modeled by a Condition, you should respond the name and attributes of that Condition in this format: "<condition_name>XXX</condition_name> <attributes>"attribute1", "attribute2", ...</attributes>".
+If you found the Condition that can be influenced by the given medical intervention, you should respond the name and the affected attributes of that Condition in this format: 
+"<condition_name>XXX</condition_name> <attributes>attribute1:datatype1, attribute2:datatype2, ...</attributes>".
 For example:
-"<condition_name>chronic_obstructive_pulmonary_disease</condition_name> <attributes>_bronchitis_severity", _emphysema_severities</attributes>"
-, and
-"<condition_name>pneumonia</condition_name> <attributes>_severities</attributes>".
+"<condition_name>chronic_obstructive_pulmonary_disease</condition_name> <attributes>_bronchitis_severity:SEScalar0To1, _emphysema_severities:dict(eLungCompartment:SEScalar0To1)</attributes>"
+and
+"<condition_name>dehydration</condition_name> <attributes>_severity:SEScalar0To1</attributes>".
 Otherwise, you should respond "<condition_name>None</condition_name>"."""
 
 prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
@@ -254,8 +245,23 @@ As a helpful assistant, you need to answer if the
 * <property>XXX</property>
 """
 
-prompt_tempt_action_param = """To apply this medical intervention to the virtual patient: {request},
-the user wants to create a action of this category: {category}.
-"""+How_to_create_data_request+"""
-As a helpful assistant, you need to answer if the 
+How_to_creat_action="""
+The Pulse Physiology Engine allows users to apply a wide range of Actions to the virtual patient, to the environment surrounding the virtual patient, and to the equipment used on the virtual patient. Their effects are controlled by setting the various properties of each specific actions.
+Users can create a new action (object of a subclass under "SEAction" class) like this: new_action = <class name of the action>(). For example: hemorrhage = SEHemorrhage() and arrhythmia = SEArrhythmia().
+Note that the class name to use when creating an action is to add 'SE' before the action's name (one used in creating "SEDataRequest" objects). For instance, action "AcuteStress"'s class name is SEAcuteStress.
+
+After creating the new action object, you need to edit/set the various properties/attributes of the action object before letting PE process the action. The action's properties in general can be edited in this manner:
+"new_action.<attribute name converted from property name>._value=new_value"; "new_action.<attribute name converted from property name>._units=new_unit" (not needed for unitless values).
+
+To be more specific, while the property name (one used in creating "SEDataRequest" objects) is in this format: "AbbCddEff", where A, C, and E represents uppercase letters and b,d,and f represents lowercase ones, then the attribute name should be like this: "_abb_cdd_eff".
+For example, if the origenal property name is "ArterialOxygenContent", then the attribute name to use when editing should be "_arterial_oxygen_content"."""
+
+prompt_tempt_action_param = """To apply this medical intervention to the virtual patient:
+{request}
+The user wants to create a {action} Action that should exactly reflect the medical intervention.
+As a helpful assistant, you need to responde the appropreate property settings for the given Action to model the medical intervention.
+You should responde in the following format:
+"<properties>property1:[value1,datatype1], property2:[value2,datatype2], ...</properties>"
+For example, for action LeftOpenTensionPneumothorax:
+"<properties>Severity:[value1,SEScalar0To1], property2:[value2,datatype2], ...</properties>"
 """

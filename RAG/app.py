@@ -31,7 +31,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
 FastLanguageModel.for_inference(model)
-pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2048, device_map="auto")
+pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2000, device_map="auto")
 llm = HuggingFacePipeline(pipeline=pipe)
 
 print("LLM Initialized....")
@@ -78,46 +78,61 @@ retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
 
 print("retrival start")
 t = time.time()
-filter_for_basic = settings.generate_filter([0,1,3,7,9,10,11,12,14,15]) # for map question to data request
-RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
-qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+# filter_for_basic = settings.generate_filter([0,1,3,7,9,10,11,12,14,15]) # for map question to data request
+# RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 # response = qa.invoke({"input": settings.prompt_tempt_que.format(input="What is the current blood pressure of the virtual patient?")}) # succesfully retrived
 # response = qa.invoke({"input": settings.prompt_tempt_que.format(input="How unwell is the patient?")}) # correctly return not modelable
 # response = qa.invoke({"input": settings.prompt_tempt_ins.format(input="Perform an electrocardiogram test on the virtual patient.")}) # successfully retrived
 # response = qa.invoke({"input": settings.prompt_tempt_ins.format(input="Conduct an DNA test on the virtual patient.")}) # correctly return not modelable
 
-filter_for_basic = settings.generate_filter([0, 8, 14, 15]) # for map intervention to action
-RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
-qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+# filter_for_basic = settings.generate_filter([0, 8, 15]) # for map intervention to action
+# RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter_for_basic, em=embeddings, sp=sparse)
+# qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 # response = qa.invoke({"input": settings.prompt_tempt_int.format(input="""<intervention>
 #         <name>needle decompression</name>
 #         <method_or_route>A 14-16G intravenous caninula is inserted into the second rib-space in the mid-clavcular line on the left side</method_or_route>
 #         <amount_or_dose>The needle is advanced until air can be aspirated into a connecting syringe</amount_or_dose>
 #         <application_frequency_or_length>After the needle is withdrawn, the caninula is kept to let air flow out</application_frequency_or_length>
 #     </intervention>""")}) # successfully found the correct action class
-response = qa.invoke({"input": settings.prompt_tempt_int.format(input="""<intervention>
-        <name>Administer Epinephrine</name>
-        <method_or_route>Intravenous</method_or_route>
-        <amount_or_dose>1 mg (1 mL of a 1:1000 solution)</amount_or_dose>
-        <application_frequency_or_length>1 mg every 5 minutes</application_frequency_or_length>
-    </intervention>""")}) # its harder as not only need to find out about substance infusion, but also about the substances
+# response = qa.invoke({"input": settings.prompt_tempt_int.format(input="""<intervention>
+#     <name>pressure to bleeding right leg</name>
+#     <method_or_route>use bandage</method_or_route>
+#     <amount_or_dose>pressure to halve bleeding severity</amount_or_dose>
+#     <application_frequency_or_length>at least 10 minutes</application_frequency_or_length>
+# </intervention>""")}) # successfully found the correct action class
+# response = qa.invoke({"input": settings.prompt_tempt_int.format(input="""<intervention>
+#         <name>Administer Epinephrine</name>
+#         <method_or_route>Intravenous</method_or_route>
+#         <amount_or_dose>1 mg (1 mL of a 1:1000 solution)</amount_or_dose>
+#         <application_frequency_or_length>1 mg every 5 minutes</application_frequency_or_length>
+#     </intervention>""")}) # its harder as not only need to find out about substance infusion, but also about the substances
 # response = qa.invoke({"input": settings.prompt_tempt_int.format(input="""<intervention>
 #         <name>apply snakeoil</name>
 #         <method_or_route>Intravenous</method_or_route>
 #         <amount_or_dose>1 mg (1 mL of a 1:1000 solution)</amount_or_dose>
 #         <application_frequency_or_length>1 mg every 5 minutes</application_frequency_or_length>
-#     </intervention>""")}) 
+#     </intervention>""")}) # successfully found that is not modelable
 
 # filter = settings.generate_filter([0, 6]) # for map intervention to conditions
 # RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
 # qa = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-# responseb = qa.invoke({"input": settings.prompt_tempt_condition.format(input="""<intervention>
-#         <name>Open air conditioning</name>
-#         <method_or_route>Not applicale</method_or_route>
-#         <amount_or_dose>Raise the temperature by 5 degress celcius</amount_or_dose>
-#         <application_frequency_or_length>Not applicable</application_frequency_or_length>
-#     </intervention>""")})
+# response = qa.invoke({"input": settings.prompt_tempt_condition.format(input="""<intervention>
+#     <name>pressure to bleeding point</name>
+#     <method_or_route>Not applicable</method_or_route>
+#     <amount_or_dose>pressure to halve bleeding severity</amount_or_dose>
+#     <application_frequency_or_length>keep on pressuring</application_frequency_or_length>
+# </intervention>""")}) # correctly found it is not modelable!
 
+filter = settings.generate_filter([0, 2, 4, 5, 13, 14, 15])
+RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+act_to_command = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+response = act_to_command.invoke({"input": settings.prompt_tempt_action_param.format(request="""<intervention>
+    <name>CPR</name>
+    <method_or_route>Chest compression</method_or_route>
+    <amount_or_dose>Press down the chest for 5 centimeter every press</amount_or_dose>
+    <application_frequency_or_length>120 presses per minute non stop</application_frequency_or_length>
+</intervention>""", category="ChestCompressionAutomated")})
 
 # for basic question:
 # 1330 seconds with helper functions and huatuoskywork (maybe due to lack of cache?), mmr select 5 chunk from 15 retrieved
@@ -129,7 +144,7 @@ print("answer = " + response['answer'])
 
 # s = re.findall(r'<category>([\S\s]+?)<\/category>', response['answer'])
 s = re.findall(r'<action_name>([\S\s]+?)<\/action_name>', response['answer'])
-# s = re.findall(r'<attributes>((?:"[\w_]+?", )*"[\w_]+?")<\/attributes>', response)
+# s = re.findall(r'<attributes>((?:[\S\s]+?, )*[\S\s]+?)<\/attributes>', response['answer'])
 name = s[-1] if len(s) != 0 else "None"
 print(name)
 # print("doc = "+response['context'][0].metadata['source'])

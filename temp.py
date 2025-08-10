@@ -11,6 +11,9 @@ from pulse.cdm.patient import SEPatient, SEPatientConfiguration
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.bag_valve_mask_actions as BVM
 import pulse.cdm.scalars as scalars
+from pulse.cdm.physiology import SERespiratoryMechanics, eLungCompartment, \
+                                 SECardiovascularMechanicsModifiers, SERespiratoryMechanicsModifiers
+
 from pulse.cdm.engine import IEventHandler, SEEventChange, ILoggerForward, eEvent
 import torch.distributed as dist
 # class eHeartRhythm(Enum):
@@ -89,20 +92,34 @@ pulse.set_event_handler(events)
 
 pulse.set_log_listener(heart_rhythm_logger())
 # NOTE: No data requests are being provided, so Pulse will return the default vitals data
-pulse.serialize_from_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/states/Soldier@0s.json", None)
-# Get some data from the engine
-results = pulse.pull_data()
-pulse.print_results()
-pulse.advance_time_s(10)
-get_events()
+# pulse.serialize_from_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/states/Soldier@0s.json", None)
+pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/StandardMale.json")
+# pneumonia = pc.get_conditions().get_pneumonia()
+# pneumonia.get_severity(eLungCompartment.LeftLung).set_value(1)
+# pneumonia.get_severity(eLungCompartment.RightLung).set_value(1)
 
-dsypnea = actions.SEDyspnea()
-dsypnea.set_comment("Patient's dsypnea occurs")
-dsypnea.get_respiration_rate_severity().set_value(1.0)
-pulse.process_action(dsypnea)
+if not pulse.initialize_engine(pc, None):
+    print("Unable to load stabilize engine")
+
+exacerbation = actions.SEPneumoniaExacerbation()
+exacerbation.set_comment("Patient's Pneumonia is exacerbated")
+exacerbation.get_severity(eLungCompartment.LeftLung).set_value(1)
+exacerbation.get_severity(eLungCompartment.RightLung).set_value(1)
+pulse.process_action(exacerbation)
+
 pulse.advance_time_s(10)
-results = pulse.pull_data()
-pulse.print_results()
+exacerbation = actions.SEPneumoniaExacerbation()
+exacerbation.set_comment("Patient's Pneumonia is exacerbated")
+exacerbation.get_severity(eLungCompartment.LeftLung).set_value(0)
+exacerbation.get_severity(eLungCompartment.RightLung).set_value(0)
+pulse.process_action(exacerbation)
+# dsypnea = actions.SEDyspnea()
+# dsypnea.set_comment("Patient's dsypnea occurs")
+# dsypnea.get_respiration_rate_severity().set_value(1.0)
+# pulse.process_action(dsypnea)
+# pulse.advance_time_s(10)
+# results = pulse.pull_data()
+# pulse.print_results()
 # ventilation = actions.SEMechanicalVentilation()
 # ventilation.set_comment("Patient is placed on a mechanical ventilator")
 # ventilation.get_flow().set_value(50, scalars.VolumePerTimeUnit.mL_Per_s)
@@ -122,26 +139,26 @@ pulse.print_results()
 # pc_ac.get_slope().set_value(0.1, scalars.TimeUnit.s)
 # pulse.process_action(pc_ac)
 # Put the BVM on the patiend
-cfg = BVM.SEBagValveMaskConfiguration()
-cfg.get_configuration().set_connection(eSwitch.On)
-pulse.process_action(cfg)
-pulse.advance_time_s(5)
-results = pulse.pull_data()
-pulse.print_results()
+# cfg = BVM.SEBagValveMaskConfiguration()
+# cfg.get_configuration().set_connection(eSwitch.On)
+# pulse.process_action(cfg)
+# pulse.advance_time_s(5)
+# results = pulse.pull_data()
+# pulse.print_results()
 
 # # The automated BVM action can repeat the specified squeeze cycle
-auto_bvm = BVM.SEBagValveMaskAutomated()
-auto_bvm.get_breath_frequency().set_value(12, scalars.FrequencyUnit.Per_min)
-auto_bvm.get_inspiratory_expiratory_ratio().set_value(0.5)
-auto_bvm.get_squeeze_pressure().set_value(9.3, scalars.PressureUnit.cmH2O)
-pulse.process_action(auto_bvm)
-pulse.advance_time_s(10)
-results = pulse.pull_data()
-pulse.print_results()
+# auto_bvm = BVM.SEBagValveMaskAutomated()
+# auto_bvm.get_breath_frequency().set_value(12, scalars.FrequencyUnit.Per_min)
+# auto_bvm.get_inspiratory_expiratory_ratio().set_value(0.5)
+# auto_bvm.get_squeeze_pressure().set_value(9.3, scalars.PressureUnit.cmH2O)
+# pulse.process_action(auto_bvm)
+# pulse.advance_time_s(10)
+# results = pulse.pull_data()
+# pulse.print_results()
 
-cfg1 = BVM.SEBagValveMaskConfiguration()
-cfg1.get_configuration().set_connection(eSwitch.Off)
-pulse.process_action(cfg1)
+# cfg1 = BVM.SEBagValveMaskConfiguration()
+# cfg1.get_configuration().set_connection(eSwitch.Off)
+# pulse.process_action(cfg1)
 
 # # Manual squeeze (one squeeze)
 # squeeze = BVM.SEBagValveMaskSqueeze()
@@ -216,6 +233,7 @@ pulse.process_action(cfg1)
 # cpr_depth.get_compression_period().set_value(1, TimeUnit.s)
 # pulse.process_action(cpr_depth)
 for i in range(3):
+    print("advance time \n\n")
     pulse.advance_time_s(10)
     results = pulse.pull_data()
     pulse.print_results()
