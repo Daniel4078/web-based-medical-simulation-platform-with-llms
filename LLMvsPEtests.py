@@ -57,8 +57,8 @@ def getnewstate(reply, index):
     return s[-1] if len(s) != 0 else "no new state"
 
 # run settings
-mode = 2 # scenario number, done 0, 1, 2, 0+int, 1+int, 2+int, 0+que, 1+que,running 2+que
-extra = False # test interventions?
+mode = 2 # scenario number 0, 1, or 2
+extra = False #test interventions?
 sp = True # test querying?
 PE_only = True # only collect engine data to save time
 

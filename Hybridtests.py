@@ -82,13 +82,13 @@ db = QdrantVectorStore(
 # some interventions involves adding or editing equipments, which are actions themselfs
 # some interventions involves doing a certain action or multiple?
 filter = settings.generate_filter([0, 8, 15])
-RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+RRF_retriver = settings.RRF_search(k=7, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
 int_to_act = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 filter = settings.generate_filter([6])
-RRF_retriver = settings.RRF_search(k=5, fetch_k=20, c=client, fi=filter, em=embeddings, sp=sparse)
+RRF_retriver = settings.RRF_search(k=7, fetch_k=20, c=client, fi=filter, em=embeddings, sp=sparse)
 int_to_con = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 filter = settings.generate_filter([0, 2, 4, 5, 13, 14, 15])
-RRF_retriver = settings.RRF_search(k=5, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+RRF_retriver = settings.RRF_search(k=7, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
 act_to_command = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 
 
@@ -97,11 +97,13 @@ def get_command(query):
     responsea = int_to_act.invoke({"input": settings.prompt_tempt_int.format(input=query)})
     s = re.findall(r'<action_name>([\S\s]+?)<\/action_name>', responsea['answer'])
     name = s[-1] if len(s) != 0 else None
+    print(name)
     if name == "not found":
         # check if is modelable by conditions, the actual effect of the intervention on the virtual patient's existing conditions, though some of that is already covered by certain ImpairedAlveolarExchangeExacerbation actions.
         responseb = int_to_con.invoke({"input": settings.prompt_tempt_condition.format(input=query)})
         s = re.findall(r'<condition_name>([\S\s]+?)<\/condition_name>', responseb['answer'])
         name = s[-1] if len(s) != 0 else None
+        print(name)
         if name == "None":  # no sensible way to model the intervention in the engine is found. need to ask user to retry
             print("The Pulse physiology engine seems not able to simulate the intervention request!")
             return "The Pulse physiology engine seems not able to simulate the intervention request!"
@@ -111,10 +113,13 @@ def get_command(query):
         else:  # parse the parameters to be set for the condition.
             s = re.findall(r'<attributes>(?:([\w_]+:[\w\d]+), )*([\w_]+:[\w\d]+)<\/attributes>', responseb['answer'])
             if len(s) != 0:
-                att = s[-1]
+                print(s[-1])
+                return [False, name, s[-1]]  # att will be a tuple
             else:
+                print("RAG failed to produce a well formed output when getting the condition attributes!")
                 return "RAG failed to produce a well formed output when getting the condition attributes!"
-            return [False, name, att]  # att will be a tuple
+    elif name == "None": # the user did not ask for an action
+        return [True, "None", None]
     elif name is None:
         print("RAG failed to produce a well formed output when mapping intervention to action!")
         return "RAG failed to produce a well formed output when mapping intervention to action!"
@@ -123,17 +128,18 @@ def get_command(query):
             {"input": settings.prompt_tempt_action_param.format(request=query, action=name)})
         s = re.findall(r'<properties>(?:([\w_]+:[\w\d]+), )*([\w_]+:[\w\d]+)<\/properties>', responseb['answer'])
         if len(s) != 0:
-            att = s[-1]
+            print(s[-1])
+            return [True, name, s[-1]]  # get the parameters to be set for the action. att will be a tuple
         else:
+            print("RAG failed to produce a well formed output when getting the action attributes!")
             return "RAG failed to produce a well formed output when getting the action attributes!"
-        return [True, name, att]  # get the parameters to be set for the action. # att will be a tuple
 
 
 filter = settings.generate_filter([0, 1, 3, 7, 9, 10, 11, 12, 14, 15])
-RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+RRF_retriver = settings.RRF_search(k=7, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
 que_to_req = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 filter = settings.generate_filter([0, 1, 3, 5, 7, 9, 10, 11, 12])
-RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+RRF_retriver = settings.RRF_search(k=5, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
 req_to_param = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 
 
@@ -143,14 +149,15 @@ def get_request(query):
         response = que_to_req.invoke({"input": settings.prompt_tempt_ins.format(input=query)})
     else:
         response = que_to_req.invoke({"input": settings.prompt_tempt_que.format(input=query)})
+    print(response)
     s = re.findall(r'<category>(None|eDataRequest_category.[\S\s]+?)<\/category>', response['answer'])
     name = s[-1] if len(s) != 0 else None
+    print(name)
     if name == "None":
         print("The Pulse physiology engine seems not able to gather the info you need. Will use LLM to answer.")
         return "LLM"
     elif name[:22] == "eDataRequest_category.":
-        if name[
-           22:] == "ECG":  # need special case for ECG as the engine's own ecg data request is not useful, should rely on current event to extract currentheart pattern
+        if name[22:] == "ECG":# special case for ECG as ecg data request is not useful, use current heart pattern
             return "ECG"
         else:  # ask RAG what data request object/parameters is needed to monitor it.
             response = req_to_param.invoke(
@@ -159,10 +166,12 @@ def get_request(query):
                 r'<category>eDataRequest_category.(\w*)<\/category>\n<compartment>(\w*)<\/compartment>\n<action>(\w*)<\/action>\n<substance>(\w*)<\/substance>\n<property>(\w*)<\/property>\n<datatype>([\w\d]*)<\/datatype>',
                 response['answer'])
             if len(s) != 0:
+                print(s[-1])
                 parameters = {'category': s[-1][0], 'compartment': s[-1][1], 'action': s[-1][2], 'substance': s[-1][3],
                               'property': s[-1][4], 'datatype': s[-1][5]}
                 return parameters
             else:
+                print("RAG failed to produce a well formed output when getting parameters for request!")
                 return "RAG failed to produce a well formed output when getting parameters for request!"
     else:
         print("RAG failed to produce a well formed output when mapping intervention to request!")
@@ -183,11 +192,13 @@ def get_property_unit(parameter):
         response = get_units.invoke({"input": unit_prompt.format(dtype=parameter["datatype"])})
         s = re.findall(r'<units>(?:([\S\s]+?), )*([\S\s]+?)<\/units>', response['answer'])
         if len(s) != 0:
+            print(s[-1])
             i = int(input("For this property: " + parameter["property"] + ", here are the valid units: " + str(
                 s[-1]) + ". Please choose one by inputting the index (from 0) of selected unit: "))
             datatype = getattr(scalars, parameter["datatype"])  # missed error handling
             return datatype(s[-1][i])  # missed error handling
         else:
+            print("RAG failed to produce a well formed output when getting the unit!")
             return "RAG failed to produce a well formed output when getting the unit!"
     else:  # action
         units = []
@@ -196,11 +207,13 @@ def get_property_unit(parameter):
             response = get_units.invoke({"input": unit_prompt.format(dtype=temp[1])})
             s = re.findall(r'<units>(?:([\S\s]+?), )*([\S\s]+?)<\/units>', response['answer'])
             if len(s) != 0:
+                print(s[-1])
                 i = int(input("For this property: " + temp[0] + ", here are the valid units: " + str(
                     s[-1]) + ". Please choose one by inputting the index (from 0) of selected unit: "))
                 datatype = getattr(scalars, temp[1])  # missed error handling
                 units.append(datatype(s[-1][i]))  # missed error handling
             else:
+                print("RAG failed to produce a well formed output when getting the unit!")
                 return "RAG failed to produce a well formed output when getting the unit!"
         return units
 
@@ -220,6 +233,7 @@ pc = patient.SEPatientConfiguration()
 pc.set_data_root_dir("/vol/bitbucket/jw2824/Pulse/builds/install/bin")
 pulse.set_log_filename("Hybrid.log")
 pulse.log_to_console(True)
+pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/StandardMale.json")
 data_request_mgr = [
     engine.SEDataRequest.create_physiology_request("CoreTemperature", unit=scalars.TemperatureUnit.C),
     engine.SEDataRequest.create_physiology_request("RespirationRate", unit=scalars.FrequencyUnit.Per_min),
@@ -228,14 +242,8 @@ data_request_mgr = [
     engine.SEDataRequest.create_physiology_request("SystolicArterialPressure", unit=scalars.PressureUnit.mmHg),
     engine.SEDataRequest.create_physiology_request("DiastolicArterialPressure", unit=scalars.PressureUnit.mmHg),
 ]
-request_result_templet = """<CoreTemperature unit="degree Celsius">{CoreTemperature:.2f}</CoreTemperature>
-<RespirationRate unit="per minute">{RespirationRate:.2f}</RespirationRate>
-<HeartRate unit="per minute">{HeartRate:.2f}</HeartRate>
-<OxygenSaturation unit="unitless">{OxygenSaturation:.2f}</OxygenSaturation>
-<SystolicArterialPressure unit="mmHg">{MeanArterialPressure:.2f}</SystolicArterialPressure>
-<DiastolicArterialPressure unit="mmHg">{MeanArterialPressure:.2f}</DiastolicArterialPressure>"""
 data_mgr = engine.SEDataRequestManager(data_request_mgr)
-data_mgr.set_samples_per_second(0.1)
+data_mgr.set_samples_per_second(1)
 
 
 # capture events happened, prepare to further provide info than pure requested data
@@ -288,7 +296,6 @@ pulse.initialize_engine(pc, data_mgr)
 path_rag = "Hybrid_RAG"
 path_llm = "Hybrid_LLM"
 # set up the three times three scenarios
-pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/StandardMale.json")
 mode = 0  # which base case to do
 inter = False  # add interventions?
 ins = False  # add inspections?
@@ -418,6 +425,7 @@ pulse.process_action(cfg)
 
 while index < 10:
     t = time.time()
+    print("start of new step")
     # user first choose intervention or inspection
     # if intervention, input time passage, then input request
     # st = float(input("Please input the time length for this intervention step (unit is minute): "))*60
@@ -446,14 +454,16 @@ while index < 10:
         step = True
     # RAG parse and output command (parameters?) for PE
     if step:  # need to increment time while interpret interventions
+        print("start RAG")
         parameters = get_command(query)
         if False: # no user interaction in this test
             # user filling in the values and units, then generate action
             if isinstance(parameters, list):
                 units = get_property_unit(parameters)
                 if parameters[0]:  # action
-                    # asks and sets parameters' values with units through eval for action, distinguish between enum and scalar ones
-                    break
+                    if parameters[1] != "None":# an action is requested
+                        # asks and sets parameters' values with units through eval for action, distinguish between enum and scalar ones
+                        break
                 else:  # condition
                     # asks and sets parameters' values with units through eval for condition, distinguish between enum and scalar ones
                     break
@@ -471,10 +481,12 @@ while index < 10:
         requests = data_request_mgr.get_data_requests()
         parser_results = ""
         for i in range(len(results) - 1):
-            parser_results += "{}={}\n".format(requests[i], data_values[i + 1])
+            parser_results += "{}={}\n".format(requests[i], results[i + 1])
         c_event = events.get_active()
+        print("start LLM")
         LLM_out.iat[0, index] = getreply(settings.LLM_interpret_engine.format(eve=c_event, data=parser_results, condition=problem))
     else:  # just add new inspection and pull new data
+        print("start RAG")
         parameter_dict = get_request(query)
         if isinstance(parameter_dict, dict):
             RAG_out.iat[0, index] = str(parameter_dict)
@@ -497,8 +509,10 @@ while index < 10:
             parser_results = ""
             for i in range(len(results) - 1):
                 parser_results += "{}={}\n".format(requests[i], data_values[i + 1])
+            print("start LLM")
             LLM_out.iat[0, index] = getreply(settings.LLM_interpret_ins.format(eve=c_event, data=parser_results, request=query, condition=problem))
         elif parameter_dict == "ECG":  # special case for ECG, get heart rhythm and heart rate
+            print("ECG special case")
             results = pulse.pull_data()
             RAG_out.iat[0, index] = "Directly gathering ECG conclusions as requested."
             LLM_out.iat[
@@ -509,10 +523,11 @@ while index < 10:
             requests = data_request_mgr.get_data_requests()
             parser_results = ""
             for i in range(len(results) - 1):
-                parser_results += "{}={}\n".format(requests[i], data_values[i + 1])
+                parser_results += "{}={}\n".format(requests[i], results[i + 1])
             c_event = events.get_active()
             RAG_out.iat[
                 0, index] = "The Pulse physiology engine seems not able to gather the info you need. Will use LLM to answer."
+            print("start LLM")
             LLM_out.iat[0, index] = getreply(settings.LLM_guess_query.format(eve=c_event, data=parser_results, request=query, condition=problem))
         else:  # RAG failed! would need user to retry with different wording in the real case
             RAG_out.iat[0, index] = str(parameter_dict)

@@ -276,6 +276,12 @@ For example, for action LeftOpenTensionPneumothorax:
 LLM_guess_query = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient simulated in a physiology engine according to the engine's output. 
 Here are the current active events happening on the virtual patient: {eve}
 Here is the main medical condition of the virtual patient: {condition}
+Here are the demographics info of the virtual patient:
+<demographics>
+    <age>44</age>
+    <gender range="Male/Female">Male</gender>
+    <ethnicity>European</ethnicity>
+</demographics>
 Here are the current data extracted from the engine:
 {data}
 
@@ -290,6 +296,12 @@ You do not need to explain details about the requested medical inspections, like
 LLM_interpret_engine= """As an educational and professional assistant, you will interpret and report the current state of a virtual patient being simulated in a physiology engine according to the engine's output.
 Here are the current active events happening in the virtual patient: {eve}
 Here is the main medical condition of the virtual patient: {condition}
+Here are the demographics info of the virtual patient:
+<demographics>
+    <age>44</age>
+    <gender range="Male/Female">Male</gender>
+    <ethnicity>European</ethnicity>
+</demographics>
 Here are the current data extracted from the engine:
 {data} 
 
@@ -319,6 +331,12 @@ For example:
 LLM_interpret_ins="""As an educational and professional assistant, you will respond to the user's queries about a virtual patient simulated in a physiology engine according to the engine's output. 
 Here are the current active events happening on the virtual patient: {eve}
 Here is the main medical condition of the virtual patient: {condition}
+Here are the demographics info of the virtual patient:
+<demographics>
+    <age>44</age>
+    <gender range="Male/Female">Male</gender>
+    <ethnicity>European</ethnicity>
+</demographics>
 Here are the current data extracted from the engine:
 {data}
 
