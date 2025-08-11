@@ -452,12 +452,12 @@ while index < 10:
             if isinstance(parameters, list):
                 units = get_property_unit(parameters)
                 if parameters[0]:  # action
-                    # TODO asks and sets parameters' values with units through eval for action, distinguish between enum and scalar ones
+                    # asks and sets parameters' values with units through eval for action, distinguish between enum and scalar ones
                     break
                 else:  # condition
-                    # TODO asks and sets parameters' values with units through eval for condition, distinguish between enum and scalar ones
+                    # asks and sets parameters' values with units through eval for condition, distinguish between enum and scalar ones
                     break
-            else:  # RAG failed
+            else:  # RAG failed, would need the user to retry in the real case
                 print(parameters)
                 break
         RAG_out.iat[0, index] = str(parameters)
@@ -473,8 +473,7 @@ while index < 10:
         for i in range(len(results) - 1):
             parser_results += "{}={}\n".format(requests[i], data_values[i + 1])
         c_event = events.get_active()
-        LLM_out.iat[0, index] = getreply(
-            settings.LLM_interpret_engine.format(eve=c_event, data=parser_results, condition=problem))  # TODO
+        LLM_out.iat[0, index] = getreply(settings.LLM_interpret_engine.format(eve=c_event, data=parser_results, condition=problem))
     else:  # just add new inspection and pull new data
         parameter_dict = get_request(query)
         if isinstance(parameter_dict, dict):
@@ -514,8 +513,7 @@ while index < 10:
             c_event = events.get_active()
             RAG_out.iat[
                 0, index] = "The Pulse physiology engine seems not able to gather the info you need. Will use LLM to answer."
-            LLM_out.iat[0, index] = getreply(
-                settings.LLM_guess_query.format(eve=c_event, data=parser_results, request=query, condition=problem))
+            LLM_out.iat[0, index] = getreply(settings.LLM_guess_query.format(eve=c_event, data=parser_results, request=query, condition=problem))
         else:  # RAG failed! would need user to retry with different wording in the real case
             RAG_out.iat[0, index] = str(parameter_dict)
             LLM_out.iat[0, index] = str(parameter_dict)
