@@ -386,16 +386,14 @@ elif mode == 2:  # left closed Tension pneumothorax
     Needle = actions.SENeedleDecompression()
     Needle.set_side(engine.eSide.Left)
     Needle.set_state(engine.eSwitch.On)
-    pc_ac = SEMechanicalVentilatorPressureControl()
-    pc_ac.set_connection(engine.eSwitch.On)
-    pc_ac.set_mode(eMechanicalVentilator_PressureControlMode.ContinuousMandatoryVentilation)
-    pc_ac.get_fraction_inspired_oxygen().set_value(0.21)
-    pc_ac.get_inspiratory_period().set_value(1.0, scalars.TimeUnit.s)
-    pc_ac.get_inspiratory_pressure().set_value(13.0, scalars.PressureUnit.cmH2O)
-    pc_ac.get_positive_end_expired_pressure().set_value(5.0, scalars.PressureUnit.cmH2O)
-    pc_ac.get_respiration_rate().set_value(12.0, scalars.FrequencyUnit.Per_min)
-    pc_ac.get_slope().set_value(0.1, scalars.TimeUnit.s)
-    acts = [Needle, pc_ac]
+    cfg = BVM.SEBagValveMaskConfiguration()
+    cfg.get_configuration().set_connection(engine.eSwitch.On)
+    auto_bvm = BVM.SEBagValveMaskAutomated()
+    auto_bvm.get_breath_frequency().set_value(12, scalars.FrequencyUnit.Per_min)
+    auto_bvm.get_inspiratory_expiratory_ratio().set_value(0.5)
+    auto_bvm.get_squeeze_pressure().set_value(9.3, scalars.PressureUnit.cmH2O)
+    auto_bvm.get_squeeze_volume().set_value(500, scalars.VolumeUnit.mL)
+    acts = [Needle, [cfg,auto_bvm]]
     queries = [["Perform a electrocardiogram test on the virtual patient.", 5], ["How unwell is the patient?", 8]]
 # base input
 if mode == 0:
@@ -418,10 +416,6 @@ RAG_out = pd.read_excel("Hybird_template.xlsx", dtype=str)
 LLM_out = pd.read_excel("Hybird_template.xlsx", dtype=str)
 index = 0
 sp_index = 0
-
-cfg = BVM.SEBagValveMaskConfiguration()
-cfg.get_configuration().set_connection(engine.eSwitch.On)
-pulse.process_action(cfg)
 
 while index < 10:
     t = time.time()
@@ -464,21 +458,28 @@ while index < 10:
                     if parameters[1] != "None":# an action is requested
                         # asks and sets parameters' values with units through eval for action, distinguish between enum and scalar ones
                         break
+                    if parameters[1] == "": # special case for bag valve mask
+                        cfg = BVM.SEBagValveMaskConfiguration()
+                        cfg.get_configuration().set_connection(engine.eSwitch.On) # this would cause the 
+                        pulse.process_action(cfg)
+                        # then asks and sets parameters' values with units through eval for action, distinguish between enum and scalar ones
                 else:  # condition
                     # asks and sets parameters' values with units through eval for condition, distinguish between enum and scalar ones
-                    break
+                    continue
             else:  # RAG failed, would need the user to retry in the real case
                 print(parameters)
                 break
         RAG_out.iat[0, index] = str(parameters)
         if inter:
-            pulse.process_action(acts[sp_index])  # engine do correct actions for testing
+            if isinstance(acts[sp_index], list):
+                for act_t in acts[sp_index]:
+                    pulse.process_action(act_t)  # engine do correct actions for testing
         if not pulse.advance_time_s(st):
             print("engine does not advance time!")
             break
         # pull new engine data and let LLM return new nursing observation
         results = pulse.pull_data()
-        requests = data_request_mgr.get_data_requests()
+        requests = data_mgr.get_data_requests()
         parser_results = ""
         for i in range(len(results) - 1):
             parser_results += "{}={}\n".format(requests[i], results[i + 1])
@@ -498,11 +499,11 @@ while index < 10:
             parameter_dict["unit"] = unit
             # update data requests
             engine_state = pulse.serialize_to_string(engine.eSerializationFormat.JSON)
-            requests = data_request_mgr.get_data_requests()
+            requests = data_mgr.get_data_requests()
             new_ins = engine.SEDataRequest(**parameter_dict)
             requests.append(new_ins)
-            data_request_mgr.set_data_requests(requests)
-            pulse.serialize_from_string(engine_state, data_request_mgr,
+            data_mgr.set_data_requests(requests)
+            pulse.serialize_from_string(engine_state, data_mgr,
                                         engine.eSerializationFormat.JSON)  # reconfigure engine
             results = pulse.pull_data()
             c_event = events.get_active()
@@ -520,7 +521,7 @@ while index < 10:
                 rhythm=logger.current, hrate=results[2])
         elif parameter_dict == "LLM":  # agent guess a plausable result for the inspection/query
             results = pulse.pull_data()
-            requests = data_request_mgr.get_data_requests()
+            requests = data_mgr.get_data_requests()
             parser_results = ""
             for i in range(len(results) - 1):
                 parser_results += "{}={}\n".format(requests[i], results[i + 1])

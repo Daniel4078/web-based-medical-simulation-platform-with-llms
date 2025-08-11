@@ -12,6 +12,7 @@ from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit, Volu
 from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, eMechanicalVentilator_PressureControlMode
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
+import pulse.cdm.bag_valve_mask_actions as BVM
 from unsloth import FastLanguageModel
 import torch
 import torch.distributed as dist
@@ -58,8 +59,8 @@ def getnewstate(reply, index):
 
 # run settings
 mode = 2 # scenario number 0, 1, or 2
-extra = False #test interventions?
-sp = True # test querying?
+extra = True #test interventions?
+sp = False # test querying?
 PE_only = True # only collect engine data to save time
 
 # LLM's instructions
@@ -295,11 +296,13 @@ bstate = """<state>
 #                           signs="<entry>pale skin</entry>\n        <entry>rash</entry>",
 #                           temp=results[1], rrate=results[2], hrate=results[3], pain="3", alertness="alert",
 #                           oxysaturate=results[4], arterialp=results[5])
+
+
+pulse.initialize_engine(pc, data_mgr)
 if mode == 0:  # Haemorrhage, as an action, need to start actual scenario after it active for some time
     pa = "LLMvsPE(PE)_haemorrhage.csv"
     llmresultpath = "LLMvsPE(LLM)_haemorrhage"
     llmrawpath = "LLMvsPE(LLM)_haemorrhage_raw"
-    pulse.initialize_engine(pc, data_mgr)
     hemorrhage = actions.SEHemorrhage()
     hemorrhage.set_comment("Laceration to the right leg")
     hemorrhage.set_compartment(actions.eHemorrhage_Compartment.RightLeg)  # can customize where it happened
@@ -317,7 +320,6 @@ elif mode == 1:  # Cardiac arrest, CoarseVentricularFibrillation
     pa = "LLMvsPE(PE)_arrhythmia.csv"
     llmresultpath = "LLMvsPE(LLM)_arrhythmia"
     llmrawpath = "LLMvsPE(LLM)_arrhythmia_raw"
-    pulse.initialize_engine(pc, data_mgr)
     arrhythmia = actions.SEArrhythmia()
     arrhythmia.set_rhythm(actions.eHeartRhythm.CoarseVentricularFibrillation)
     pulse.process_action(arrhythmia)
@@ -333,7 +335,6 @@ elif mode == 2:  # Tension pneumothorax, closed left
     pa = "LLMvsPE(PE)_tension_pneumothorax.csv"
     llmresultpath = "LLMvsPE(LLM)_tension_pneumothorax"
     llmrawpath = "LLMvsPE(LLM)_tension_pneumothorax_raw"
-    pulse.initialize_engine(pc, data_mgr)
     pneumothorax = actions.SETensionPneumothorax()
     pneumothorax.set_type(eGate.Closed)  # NullGate Open Closed
     pneumothorax.set_side(eSide.Left)  # NullSide Left Right
@@ -399,7 +400,7 @@ if mode == 0:  # hamarrage
     Blood.get_bag_volume().set_value(2000, VolumeUnit("mL"))
     acts = [hemorrhage, Blood]
     queries = [["""<test>
-    <name>3 lead ECG</name>
+    <name>ECG</name>
     <start_time_since_simulation_starts unit="minute">10</start_time_since_simulation_starts>
     <test_result>XX</test_results>
 </test>""", 5], ["""How unwell is the patient?""",8]]
@@ -426,7 +427,7 @@ elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     Epinephrine.get_concentration().set_value(1.0, MassPerVolumeUnit("mg/mL"))
     acts = [CPR, Epinephrine]
     queries = [["""<test>
-    <name>3 lead ECG</name>
+    <name>ECG</name>
     <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
     <test_result>XX</test_results>
 </test>""", 5],["""How unwell is the patient?""",8]]
@@ -447,18 +448,16 @@ elif mode == 2: # left closed Tension pneumothorax
     Needle = actions.SENeedleDecompression()
     Needle.set_side(eSide.Left)
     Needle.set_state(eSwitch.On)
-    pc_ac = SEMechanicalVentilatorPressureControl()
-    pc_ac.set_connection(eSwitch.On)
-    pc_ac.set_mode(eMechanicalVentilator_PressureControlMode.ContinuousMandatoryVentilation)
-    pc_ac.get_fraction_inspired_oxygen().set_value(0.21)
-    pc_ac.get_inspiratory_period().set_value(1.0, TimeUnit.s)
-    pc_ac.get_inspiratory_pressure().set_value(13.0, PressureUnit.cmH2O)
-    pc_ac.get_positive_end_expired_pressure().set_value(5.0, PressureUnit.cmH2O)
-    pc_ac.get_respiration_rate().set_value(12.0, FrequencyUnit.Per_min)
-    pc_ac.get_slope().set_value(0.1, TimeUnit.s)
-    acts = [Needle, pc_ac]
+    cfg = BVM.SEBagValveMaskConfiguration()
+    cfg.get_configuration().set_connection(eSwitch.On)
+    auto_bvm = BVM.SEBagValveMaskAutomated()
+    auto_bvm.get_breath_frequency().set_value(12, FrequencyUnit.Per_min)
+    auto_bvm.get_inspiratory_expiratory_ratio().set_value(0.5)
+    auto_bvm.get_squeeze_pressure().set_value(9.3, PressureUnit.cmH2O)
+    auto_bvm.get_squeeze_volume().set_value(500, VolumeUnit.mL)
+    acts = [Needle, [cfg,auto_bvm]]
     queries = [["""<test>
-    <name>3 lead ECG</name>
+    <name>ECG</name>
     <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
     <test_result>XX</test_results>
 </test>""", 5],["""How unwell is the patient?""",8]]
@@ -499,7 +498,9 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
     if extra and sp_index<len(inters) and inters[sp_index][1] == i:  # do special interventions
         con = base_con + "\n" + inters[sp_index][0]
         # engine do actions
-        pulse.process_action(acts[sp_index])
+        if isinstance(acts[sp_index], list):
+            for act_t in acts[sp_index]:
+                pulse.process_action(act_t)  # engine do correct actions for testing
         sp_index += 1
     else:
         con = base_con + "\n" + "<intervention>None</intervention>"

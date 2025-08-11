@@ -147,10 +147,10 @@ Here are all the properties of "Hemorrhage" action with their corresponding data
 * get_applied_temperature._state (not requestable): datatype is eSwitch, stores if the heating or cooling source is on or not.
 
 "BagValveMaskAutomated" is the kind of action that will attach a continuously working Bag Valve Mask to the virtual patient. Here are all of its properties that can be set, along with their corresponding datatypes. All of these properties can be used as the PROPERTY when requesting data about the action with "SEDataRequest".
-* "BreathFrequency": datatype is SEScalarFrequency, sets the frequency of breath the Bag Valve Mask will help the virtual patient achieve.
-* "InspiratoryExpiratoryRatio": datatype is SEScalar, sets the ratio of the length of time of inspiration to the length of time of expiration with the Bag Valve Mask.
-* "SqueezePressure": datatype is SEScalarPressure, sets the maximum extrinsic pressure above atmosphere provided by the Bag Valve Mask during inhalation.
-* "SqueezeVolume": datatype is SEScalarVolume, sets the volume of air moved into or out of the lungs by the Bag Valve Mask every cycle.
+* "BreathFrequency": datatype is SEScalarFrequency, sets the frequency of breath the Bag Valve Mask will help the virtual patient achieve. Common setting: set_value(12, FrequencyUnit("1/min"))
+* "InspiratoryExpiratoryRatio": datatype is SEScalar, sets the ratio of the length of time of inspiration to the length of time of expiration with the Bag Valve Mask. Common setting: set_value(0.5)
+* "SqueezePressure": datatype is SEScalarPressure, sets the maximum extrinsic pressure above atmosphere provided by the Bag Valve Mask during inhalation. Common setting: set_value(9.3, PressureUnit("cmH2O"))
+* "SqueezeVolume": datatype is SEScalarVolume, sets the volume of air moved into or out of the lungs by the Bag Valve Mask every cycle. Common setting: set_value(500, VolumeUnit("mL"))
 
 "ECMOConfiguration" is the kind of action that directly edits the details of a ECMO equipment attached to the virtual patient. Here is all of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable: 
 * "OxygenatorVolume": datatype is SEScalarVolume, sets the volumn of the oxygenator in ECMO, including the device and tubing.
@@ -164,16 +164,16 @@ Here are all the properties of "Hemorrhage" action with their corresponding data
 * "Severity": datatype is SEScalar0To1, stores the severity level of the leak in the Mechanical Ventilator. 0 means no leak.
 
 "MechanicalVentilatorPressureControl" is the kind of action that attach a Mechanical Ventilator equipment in the pressure control mode to the virtual patient. Here are all of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable:
-* _mode (not requestable): datatype is eMechanicalVentilator_PressureControlMode, sets if the Mechanical Ventilator control the pressure by assist the virtual patient to breath on their own pace (AssistedControl, only when they can breath themselves), or by forcing a continuous breathing (ContinuousMandatoryVentilation).
+* _mode (not requestable): datatype is eMechanicalVentilator_PressureControlMode, sets if the Mechanical Ventilator control the pressure by assist the virtual patient to breath on their own pace (AssistedControl), or by forcing a continuous breathing (ContinuousMandatoryVentilation).
 * "FractionInspiredOxygen": datatype is SEScalar0To1, sets the fraction of oxygen in the gas mixture provided by the Mechanical Ventilator. Common setting: set_value(0.21).
-* "InspiratoryPressure": datatype is SEScalarPressure, sets the gas pressure given by the driver during the inspiration phase. Common setting: set_value(13.0, PressureUnit.cmH2O).
-* "PositiveEndExpiratoryPressure": datatype is SEScalarPressure, sets the positive gas pressure provided by ventilator's driver during the exhalation phase. Common setting: set_value(5.0, PressureUnit.cmH2O).
-* "RespirationRate": datatype is SEScalarFrequency, sets the minimum respiration frequency that the ventilator will try to reach. Common setting: set_value(12.0, FrequencyUnit.Per_min).
+* "InspiratoryPressure": datatype is SEScalarPressure, sets the gas pressure given by the driver during the inspiration phase. Common setting: set_value(13.0, PressureUnit("cmH2O")).
+* "PositiveEndExpiratoryPressure": datatype is SEScalarPressure, sets the positive gas pressure provided by ventilator's driver during the exhalation phase. Common setting: set_value(5.0, PressureUnit("cmH2O")).
+* "RespirationRate": datatype is SEScalarFrequency, sets the minimum respiration frequency that the ventilator will try to reach. Common setting: set_value(12.0, FrequencyUnit("1/min")).
 
 "MechanicalVentilatorVolumeControl" is the kind of action that attach a Mechanical Ventilator equipment in the volume control mode to the virtual patient. Here are all of its properties with their corresponding datatypes, these can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable:
-* _mode (not requestable): datatype is eMechanicalVentilator_VolumeControlMode, sets if the Mechanical Ventilator control the volume by assist the virtual patient to breath on their own pace (AssistedControl, only when they can breath themselves), or by forcing a continuous breathing (ContinuousMandatoryVentilation).
-* "Flow": datatype is SEScalarVolumePerTime, sets the flow rate of gas drived by the Mechanical Ventilator. Common setting: set_value(50.0, VolumePerTimeUnit.L_Per_min).
+* _mode (not requestable): datatype is eMechanicalVentilator_VolumeControlMode, sets if the Mechanical Ventilator control the volume by assist the virtual patient to breath on their own pace (AssistedControl), or by forcing a continuous breathing (ContinuousMandatoryVentilation).
+* "Flow": datatype is SEScalarVolumePerTime, sets the flow rate of gas drived by the Mechanical Ventilator. Common setting: set_value(50.0, VolumePerTimeUnit("L/min")).
 * "FractionInspiredOxygen": datatype is SEScalar0To1, sets the fraction of oxygen in the gas mixture provided by the Mechanical Ventilator. Common setting: set_value(0.21).
-* "PositiveEndExpiratoryPressure": datatype is SEScalarPressure, sets the positive gas pressure provided by the driver during the exhalation phase. Common setting: set_value(5.0, PressureUnit.cmH2O).
-* "RespirationRate": datatype is SEScalarFrequency, sets the minimum respiration frequency that the ventilator will try to reach. Common setting: set_value(12.0, FrequencyUnit.Per_min).
-* "TidalVolume": datatype is SEScalarVolume, sets the mechanical ventilator's target volumn of gas to be exhaled and inhaled by the virtual patient. Common setting: set_value(600.0, VolumeUnit.mL).
+* "PositiveEndExpiratoryPressure": datatype is SEScalarPressure, sets the positive gas pressure provided by the driver during the exhalation phase. Common setting: set_value(5.0, PressureUnit("cmH2O")).
+* "RespirationRate": datatype is SEScalarFrequency, sets the minimum respiration frequency that the ventilator will try to reach. Common setting: set_value(12.0, FrequencyUnit("1/min")).
+* "TidalVolume": datatype is SEScalarVolume, sets the mechanical ventilator's target volumn of gas to be exhaled and inhaled by the virtual patient. Common setting: set_value(600.0, VolumeUnit("mL")).
