@@ -9,7 +9,7 @@ For administer things into the virtual patient, you can use the following action
 
 "Urinate" is a special kind of action (subclasses of SEPatientAction) that just tells the virtual patient to empty their bladder immedicately. It has no properties.
 
-"Hemorrhage" is a special kind of action (subclasses of SEPatientAction) that is applied on a specific compartment (eHemorrhage_Compartment) in the virtual patient. Here are the valid places that it can target: "Aorta", "Brain", "Muscle", "LargeIntestine", "LeftArm", "LeftKidney", "LeftLeg", "Liver", "RightArm", "RightKidney", "RightLeg", "Skin", "SmallIntestine", "Splanchnic", "Spleen", "VenaCava".
+"Hemorrhage" is a special kind of action (subclasses of SEPatientAction) that is applied on a specific compartment (eHemorrhage_Compartment) in the virtual patient. Here are the valid compartments that it can target: "Aorta", "Brain", "Muscle", "LargeIntestine", "LeftArm", "LeftKidney", "LeftLeg", "Liver", "RightArm", "RightKidney", "RightLeg", "Skin", "SmallIntestine", "Splanchnic", "Spleen", "VenaCava".
 
 Here are all the actions (subclasses of SEPatientAction) that are applied on a piece of equipment (can be Bag Valve Mask, ECMO or MechanicalVentilator): "BagValveMaskAutomated", "ECMOConfiguration", "MechanicalVentilatorLeak", "MechanicalVentilatorPressureControl", "MechanicalVentilatorVolumeControl".
 

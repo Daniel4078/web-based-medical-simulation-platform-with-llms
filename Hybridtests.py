@@ -86,7 +86,7 @@ filter = settings.generate_filter([6])
 RRF_retriver = settings.RRF_search(k=5, fetch_k=20, c=client, fi=filter, em=embeddings, sp=sparse)
 int_to_con = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 filter = settings.generate_filter([0, 2, 4, 5, 13, 14, 15])
-RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+RRF_retriver = settings.RRF_search(k=5, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
 act_to_command = create_retrieval_chain(RRF_retriver, combine_docs_chain)
 def get_command(query):
     # ask RAG is this intervention modelable by the engine as action, and what command to use if true.
@@ -105,16 +105,23 @@ def get_command(query):
             print("RAG failed to produce a well formed output when mapping intervention to conditions!")
             return "RAG failed to produce a well formed output when mapping intervention to conditions!"
         else:# parse the parameters to be set for the condition.
-            s = re.findall(r'<attributes>((?:[\S\s]+?, )*[\S\s]+?)<\/attributes>', responseb['answer'])
-            att = s[-1] if len(s) != 0 else None
-            return [False, name, att]
+            s = re.findall(r'<attributes>(?:([\w_]+:[\w\d]+), )*([\w_]+:[\w\d]+)<\/attributes>', responseb['answer'])
+            if len(s) != 0:
+                att = s[-1]
+            else:
+                return "RAG failed to produce a well formed output when getting the condition attributes!"
+            return [False, name, att] # att will be a tuple
     elif name is None:
         print("RAG failed to produce a well formed output when mapping intervention to action!")
         return "RAG failed to produce a well formed output when mapping intervention to action!"
     else: # get the parameters to be set for the action.
-        responseb = act_to_command.invoke({"input": settings.prompt_tempt_action_param.format(request=query, category=name)})
-        #TODO
-        return [True, "action name", "action properties"]# get the parameters to be set for the action.
+        responseb = act_to_command.invoke({"input": settings.prompt_tempt_action_param.format(request=query, action=name)})
+        s = re.findall(r'<properties>(?:([\w_]+:[\w\d]+), )*([\w_]+:[\w\d]+)<\/properties>', responseb['answer'])
+        if len(s) != 0:
+            att = s[-1]
+        else:
+            return "RAG failed to produce a well formed output when getting the action attributes!"
+        return [True, name, att]# get the parameters to be set for the action. # att will be a tuple
 
 filter = settings.generate_filter([0,1,3,7,9,10,11,12,14,15])
 RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
@@ -137,14 +144,16 @@ def get_request(query):
         if name[22:] == "ECG": # need special case for ECG as the engine's own ecg data request is not useful, should rely on current event to extract currentheart pattern
             return "ECG"
         else: # ask RAG what data request object/parameters is needed to monitor it.
-            parameters = {'category': None, 'action': None, 'compartment': None, 'substance': None, 'property': None,
-                  'unit': None}
             response = req_to_param.invoke({"input": settings.prompt_tempt_request_param.format(request=query, category=name)})
-            #TODO
-            return parameters
+            s = re.findall(r'<category>eDataRequest_category.(\w*)<\/category>\n<compartment>(\w*)<\/compartment>\n<action>(\w*)<\/action>\n<substance>(\w*)<\/substance>\n<property>(\w*)<\/property>\n<datatype>([\w\d]*)<\/datatype>', response['answer'])
+            if len(s) != 0:
+                parameters = {'category': s[-1][0], 'compartment': s[-1][1], 'action': s[-1][2], 'substance': s[-1][3], 'property': s[-1][4],'datatype': s[-1][5]}
+                return parameters
+            else:
+                return "RAG failed to produce a well formed output when getting parameters for request!"
     else:
-        print("RAG failed to produce a well formed output when mapping intervention to action!")
-        return "RAG failed to produce a well formed output when mapping intervention to action!"
+        print("RAG failed to produce a well formed output when mapping intervention to request!")
+        return "RAG failed to produce a well formed output when mapping intervention to request!"
 
 
 # prompt for interpreting results from the engine and output as nursing observations
@@ -373,7 +382,7 @@ while index < 10:
             break
         # pull new engine data and let LLM return new nursing observation
         results = pulse.pull_data()
-        LLM_out.iat[0, index]= getreply()
+        LLM_out.iat[0, index]= getreply() # TODO
     else:  # just add new inspection and pull new data
         parameter_dict = get_request(query)
         if isinstance(parameter_dict, dict):
@@ -386,14 +395,14 @@ while index < 10:
             pulse.serialize_from_string(engine_state, data_request_mgr,
                                         engine.eSerializationFormat.JSON)  # reconfigure engine
             results = pulse.pull_data()
-            LLM_out.iat[0, index]= getreply() # agent interpretate and output inspection results
+            LLM_out.iat[0, index]= getreply() #TODO agent interpretate and output inspection results
         elif parameter_dict == "ECG": # special case for ECG, get heart rhythm and heart rate
             results = pulse.pull_data()
             RAG_out.iat[0, index]= "Directly gathering ECG conclusions as requested."
             LLM_out.iat[0, index]= "The ECG shows that the virtual patient's current heart rhythm is: {rhythm}, and the current heart rate is about: {hrate:.2f} beats per minute".format(rhythm=logger.current, hrate=results[2])
         elif parameter_dict == "LLM": # agent guess a plausable result for the inspection/query
             RAG_out.iat[0, index]= "The Pulse physiology engine seems not able to gather the info you need. Will use LLM to answer."
-            LLM_out.iat[0, index]= getreply()
+            LLM_out.iat[0, index]= getreply() # TODO
         else:  # RAG failed!
             RAG_out.iat[0, index]=parameter_dict
     index += 1

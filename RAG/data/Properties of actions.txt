@@ -22,9 +22,8 @@ Here are all the properties of the "Bronchoconstriction" action that can be set,
 
 Here are all the properties of the "ChestCompressionAutomated" action that can be set, along with their corresponding datatypes. All of these properties can be used as the PROPERTY when requesting data about the action with "SEDataRequest".
 * "CompressionFrequency": datatype is SEScalarFrequency, stores the frequency of the chest compression applied.
-* "Force": datatype is SEScalarForce, stores the force applied in each press of the chest compression, only one of this and the property after need to be set.
-* "Depth": datatype is SEScalarLength, stores the depth of each press of the chest compression, only one of this and the property before need to be set.
-* "AppliedForceFraction": datatype is SEScalar0To1, stores the fraction between the amount of currently applied compression force and the target compression force.
+* "Force": datatype is SEScalarForce, stores the force applied in each press of the chest compression, only one of the "Force" and "Depth" property need to be set.
+* "Depth": datatype is SEScalarLength, stores the depth of each press of the chest compression, only one of the "Force" and "Depth" property need to be set.
 
 Here are all the properties of the "ChestOcclusiveDressing" action that can be set, along with their corresponding datatypes.
 * _state (not requestable): datatype is eSwitch, stores whether the occulsive dressing is currently attached or not.
@@ -64,8 +63,8 @@ Here are all the properties of the "Exercise" action that can be set, along with
 * "Intensity": datatype is SEScalar0To1, stores how intense the exercise the virtual patient is / will be asked to do.
 
 Both "LeftHemothorax" and "RightHemothorax" actions are objects of class SEHemothorax, and here are all the properties of this type of action that can be set, along with their corresponding datatypes. Most of the properties can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable.
-* "FlowRate": datatype is SEScalarVolumePerTime, stores the constant rate of blood lost due to hemothorax, only one of this and the property after need to be set.
-* "Severity": datatype is SEScalar0To1, stores the constant severity of the hemothorax, only one of this and the property before need to be set.
+* "FlowRate": datatype is SEScalarVolumePerTime, stores the constant rate of blood lost due to hemothorax, only one of the "FlowRate" and "Severity" property need to be set.
+* "Severity": datatype is SEScalar0To1, stores the constant severity of the hemothorax, only one of the "FlowRate" and "Severity" property need to be set.
 * "TotalBloodLost": datatype is SEScalarVolume, stores the current amout of blood already lost by the virtual patient due to hemothorax.
 * _side (not requestable): datatype is eSide, stores which side of the virtual patient hemothorax is affecting, should be eSide.Left for "LeftHemothorax" and eSide.Right for "RightHemothorax".
 
@@ -102,17 +101,17 @@ Here are all the properties of the "SupplementalOxygen" action that can be set, 
 
 Both "LeftClosedTensionPneumothorax", "LeftOpenTensionPneumothorax", "RightClosedTensionPneumothorax" and "RightOpenTensionPneumothorax" actions are objects of class SETensionPneumothorax, and here are all the properties of this type of action that can be set, along with their corresponding datatypes. Most of the properties can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable.
 * "Severity": datatype is SEScalar0To1, sets the scale of the tension pneumothorax's affect, 0 being none, 1 being the highest possible.
-* _type  (not requestable): datatype is eGate, sets if the pleural space of the virtual patient is open or closed. Should be eGate.Closed for "LeftClosedTensionPneumothorax" and "RightClosedTensionPneumothorax", eGate.Open for "LeftOpenTensionPneumothorax" and "RightOpenTensionPneumothorax".
+* _type (not requestable): datatype is eGate, sets if the pleural space of the virtual patient is open or closed. Should be eGate.Closed for "LeftClosedTensionPneumothorax" and "RightClosedTensionPneumothorax", eGate.Open for "LeftOpenTensionPneumothorax" and "RightOpenTensionPneumothorax".
 * _side (not requestable): datatype is eSide, sets which side of the pleural space of the virtual patient is affected. Should be eSide.Left for "LeftClosedTensionPneumothorax" and "LeftOpenTensionPneumothorax", eSide.Right for "RightClosedTensionPneumothorax" and "RightOpenTensionPneumothorax".
 
 Both "LeftTubeThoracostomy" and "RightTubeThoracostomy" actions are objects of class SETubeThoracostomy, and here are all the properties of this type of action that can be set, along with their corresponding datatypes. Most of the properties can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable.
-* "FlowRate": datatype is SEScalarVolumePerTime, an optional property that can be not set, stores the active suction flow rate of air, blood, bile, pus, or other fluids from the virtual patient's pleural cavity.
+* "FlowRate": datatype is SEScalarVolumePerTime, an optional property that can be not set, sets the active suction flow rate of air, blood, bile, pus, or other fluids from the virtual patient's pleural cavity.
 * _side (not requestable): datatype is eSide, sets which side of the virtual patient's pleural cavity to be inserted and to drain air, blood, bile, pus, or other fluids from. Should be eSide.Left for "LeftTubeThoracostomy" and eSide.Right for "RightTubeThoracostomy".
 
 Here are all the properties of "Hemorrhage" action with their corresponding datatypes, most of them can be used as the PROPERTY when requesting data about the action with "SEDataRequest", except ones marked as not requestable:
-* "FlowRate": datatype is SEScalarVolumePerTime, stores the constant rate of blood lost due to hemorrhage, only one of this and the property after need to be set.
-* "Severity": datatype is SEScalar0To1, stores the constant severity of the hemorrhage, only one of this and the property before need to be set.
-* "TotalBloodLost": datatype is SEScalarVolume, stores the current total amount of blood lost due to the hemorrhage.
+* "FlowRate": datatype is SEScalarVolumePerTime, stores the constant rate of blood lost due to hemorrhage, one of the "FlowRate" and "Severity" property need to be set.
+* "Severity": datatype is SEScalar0To1, stores the constant severity of the hemorrhage, one of the "FlowRate" and "Severity" property need to be set.
+* "TotalBloodLost": datatype is SEScalarVolume,a read only property that can not be set, stores the current total amount of blood lost due to the hemorrhage.
 * _type (not requestable): datatype is eHemorrhage_Type, stores whether the hemorrhage is external or internal.
 * _compartment (not requestable): datatype is eHemorrhage_Compartment, stores the target compartment on the virtual patient that hemorrhage will be happening in.
 

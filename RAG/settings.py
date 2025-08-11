@@ -40,7 +40,7 @@ Given the following pieces of context information:
 
 {input}
 
-You must response concisely with the given format! You should not generate any code.
+You must response concisely with the given format! You should not generate any code. Your response should not include detailed explainations!
 If the given context does not contain the information needed, you must not make up answers!<|eot_id|><|start_header_id|>assistant<|end_header_id|>
 
 """
@@ -58,9 +58,6 @@ and
     hemorrhage.get_flow_rate._value=100.0
     hemorrhage.get_flow_rate._units=VolumePerTimeUnit("mL/min")
 """
-
-How_to_create_data_request="""The Pulse Physiology Engine allows a large range of data, which describes the virtual patient's (and other relevant entities') current state during a simulation, to be monitored and retrieved by creating "SEDataRequest" objects.
-When creating a "SEDataRequest" object, you need to set the 'property' attribute as the name of the data to be monitored. Then depending on the requested data, you may also need to set the 'unit' attribute as a "SEScalarUnit" object that is valid for said data/property."""
 
 How_to_apply_conditions="""Users can apply Conditions (objects of various subclasses under the "SEPatientCondition" class) on the virtual patient to command the Pulse Physiology Engine to simulate the applied Conditions' effect in real life.
 Conditions that Pulse Physiology Engine supports can be acquired in this way: "target_condition = pc.get_conditions().get_XXX()", where XXX is the name of the target condition.
@@ -233,16 +230,27 @@ If the user's query can not be answered by a number retrieved from a property st
 Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: "<category>eDataRequest_category.XXX</category>".
 For example: "<category>eDataRequest_category.Physiology</category>"."""
 
-prompt_tempt_request_param = """To acquire data relevant to this request regarding the virtual patient: {request},
-the user wants to create a SEDataRequest of this category: {category}.
-"""+How_to_create_data_request+"""
-As a helpful assistant, you need to answer if the 
+How_to_create_data_request="""The Pulse Physiology Engine allows a large range of data, which describes the virtual patient's (and other relevant entities') current state during a simulation, to be monitored and retrieved by creating "SEDataRequest" objects.
+When creating a "SEDataRequest" object, you need to set the 'property' attribute as the name of the data to be monitored. Then depending on the requested data, you may also need to set the 'unit' attribute as a "SEScalarUnit" object that is valid for said data/property."""
 
-* <category>eDataRequest_category.XXX</category>
-* <compartment>XXX</compartment> # include this only if applicable
-* <action>XXX</action> # include this only if applicable
-* <substance>XXX</substance> # include this only if applicable
-* <property>XXX</property>
+prompt_tempt_request_param = """To acquire data relevant to this request regarding the virtual patient: 
+{request}
+The user wants to create a SEDataRequest object of this category: {category}.
+As a helpful assistant, you need to responde the correct parameters for this SEDataRequest object in the following format:
+<category>eDataRequest_category.XXX</category>
+<compartment>XXX</compartment> # fill with None if this property does not relate to a compartment
+<action>XXX</action> # fill with None if this property does not relate to an action
+<substance>XXX</substance> # fill with None if this property does not relate to a substance
+<property>XXX</property>
+<datatype>XXX</datatype>
+For example:
+<category>eDataRequest_category.Action</category>
+<compartment>LeftKidney</compartment>
+<action>Hemorrhage</action>
+<substance>None</substance>
+<property>TotalBloodLost</property>
+<datatype>SEScalarVolume</datatype>
+Note that to create a "SEDataRequest" object, you need to set the 'property' parameters as the name of the property to be monitored. Then you will need to set the 'datatype' parameters as the datatype of said property.
 """
 
 How_to_creat_action="""
@@ -259,9 +267,8 @@ For example, if the origenal property name is "ArterialOxygenContent", then the 
 prompt_tempt_action_param = """To apply this medical intervention to the virtual patient:
 {request}
 The user wants to create a {action} Action that should exactly reflect the medical intervention.
-As a helpful assistant, you need to responde the appropreate property settings for the given Action to model the medical intervention.
+As a helpful assistant, you need to responde the relevant properties for the given Action to model the medical intervention.
 You should responde in the following format:
-"<properties>property1:[value1,datatype1], property2:[value2,datatype2], ...</properties>"
+"<properties>property1:datatype1, property2:[value2,datatype2], ...</properties>"
 For example, for action LeftOpenTensionPneumothorax:
-"<properties>Severity:[value1,SEScalar0To1], property2:[value2,datatype2], ...</properties>"
-"""
+"<properties>Severity:SEScalar0To1, _type:eGate, _side:eSide </properties>"."""

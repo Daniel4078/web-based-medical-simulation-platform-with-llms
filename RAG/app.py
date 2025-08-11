@@ -31,7 +31,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
 FastLanguageModel.for_inference(model)
-pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2000, device_map="auto")
+pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=1024, device_map="auto")
 llm = HuggingFacePipeline(pipeline=pipe)
 
 print("LLM Initialized....")
@@ -124,15 +124,21 @@ t = time.time()
 #     <application_frequency_or_length>keep on pressuring</application_frequency_or_length>
 # </intervention>""")}) # correctly found it is not modelable!
 
-filter = settings.generate_filter([0, 2, 4, 5, 13, 14, 15])
-RRF_retriver = settings.RRF_search(k=10, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
-act_to_command = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-response = act_to_command.invoke({"input": settings.prompt_tempt_action_param.format(request="""<intervention>
-    <name>CPR</name>
-    <method_or_route>Chest compression</method_or_route>
-    <amount_or_dose>Press down the chest for 5 centimeter every press</amount_or_dose>
-    <application_frequency_or_length>120 presses per minute non stop</application_frequency_or_length>
-</intervention>""", category="ChestCompressionAutomated")})
+# filter = settings.generate_filter([0, 2, 4, 5, 13, 14, 15])
+# RRF_retriver = settings.RRF_search(k=5, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+# act_to_command = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+# response = act_to_command.invoke({"input": settings.prompt_tempt_action_param.format(request="""<intervention>
+#     <name>CPR</name>
+#     <method_or_route>Chest compression</method_or_route>
+#     <amount_or_dose>Press down the chest for 5 centimeter every press</amount_or_dose>
+#     <application_frequency_or_length>120 presses per minute non stop</application_frequency_or_length>
+# </intervention>""", action="ChestCompressionAutomated")}) # working well
+
+
+filter = settings.generate_filter([0,1,3,5,7,9,10,11,12])
+RRF_retriver = settings.RRF_search(k=5, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
+req_to_param = create_retrieval_chain(RRF_retriver, combine_docs_chain)
+response = req_to_param.invoke({"input": settings.prompt_tempt_request_param.format(request="What is the current blood pressure of the virtual patient?", category="eDataRequest_category.Physiology")})
 
 # for basic question:
 # 1330 seconds with helper functions and huatuoskywork (maybe due to lack of cache?), mmr select 5 chunk from 15 retrieved
@@ -143,8 +149,11 @@ response = act_to_command.invoke({"input": settings.prompt_tempt_action_param.fo
 print("answer = " + response['answer'])
 
 # s = re.findall(r'<category>([\S\s]+?)<\/category>', response['answer'])
-s = re.findall(r'<action_name>([\S\s]+?)<\/action_name>', response['answer'])
-# s = re.findall(r'<attributes>((?:[\S\s]+?, )*[\S\s]+?)<\/attributes>', response['answer'])
+# s = re.findall(r'<action_name>([\S\s]+?)<\/action_name>', response['answer'])
+# s = re.findall(r'<attributes>(?:([\w_]+:[\w\d]+), )*([\w_]+:[\w\d]+)<\/attributes>', response['answer'])
+# s = re.findall(r'<properties>(?:([\w_]+:[\w\d]+), )*([\w_]+:[\w\d]+)<\/properties>', response['answer'])
+s = re.findall(r'<category>eDataRequest_category.(\w*)<\/category>\n<compartment>(\w*)<\/compartment>\n<action>(\w*)<\/action>\n<substance>(\w*)<\/substance>\n<property>(\w*)<\/property>\n<datatype>([\w\d]*)<\/datatype>', response['answer'])
+
 name = s[-1] if len(s) != 0 else "None"
 print(name)
 # print("doc = "+response['context'][0].metadata['source'])
