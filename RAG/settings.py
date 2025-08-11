@@ -236,7 +236,7 @@ When creating a "SEDataRequest" object, you need to set the 'property' attribute
 prompt_tempt_request_param = """To acquire data relevant to this request regarding the virtual patient: 
 {request}
 The user wants to create a SEDataRequest object of this category: {category}.
-As a helpful assistant, you need to responde the correct parameters for this SEDataRequest object in the following format:
+As a helpful assistant, you need to respond the correct parameters for this SEDataRequest object in the following format:
 <category>eDataRequest_category.XXX</category>
 <compartment>XXX</compartment> # fill with None if this property does not relate to a compartment
 <action>XXX</action> # fill with None if this property does not relate to an action
@@ -267,8 +267,65 @@ For example, if the origenal property name is "ArterialOxygenContent", then the 
 prompt_tempt_action_param = """To apply this medical intervention to the virtual patient:
 {request}
 The user wants to create a {action} Action that should exactly reflect the medical intervention.
-As a helpful assistant, you need to responde the relevant properties for the given Action to model the medical intervention.
-You should responde in the following format:
+As a helpful assistant, you need to respond the relevant properties for the given Action to model the medical intervention.
+You should respond in the following format:
 "<properties>property1:datatype1, property2:[value2,datatype2], ...</properties>"
 For example, for action LeftOpenTensionPneumothorax:
 "<properties>Severity:SEScalar0To1, _type:eGate, _side:eSide </properties>"."""
+
+LLM_guess_query = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient simulated in a physiology engine according to the engine's output. 
+Here are the current active events happening on the virtual patient: {eve}
+Here is the main medical condition of the virtual patient: {condition}
+Here are the current data extracted from the engine:
+{data}
+
+The user inputs the following medical inspection / general question for the virtual patient:
+User's input: {request}
+
+You should produce a medical report of simulated plausible results for the user's medical inspection / question, based on the given information of the virtual patient.
+You should not include any code in your response!
+You do not need to explain details about the requested medical inspections, like what is it or how to do it!
+"""
+
+LLM_interpret_engine= """As an educational and professional assistant, you will interpret and report the current state of a virtual patient being simulated in a physiology engine according to the engine's output.
+Here are the current active events happening in the virtual patient: {eve}
+Here is the main medical condition of the virtual patient: {condition}
+Here are the current data extracted from the engine:
+{data} 
+
+With the information above, you should report the current state of virtual patient with proper medical terminology in the following format:
+<medical_symptoms description="abnormalities currently or were experienced by virtual patient">XXX</medical_symptoms>
+<medical_signs description="abnormalities currently or were experienced by virtual patient">XXX</medical_signs>
+<nursing_observations>
+    <body_temperature unit="degree Celsius">XXX</core_temperature>
+    <respiratory_rate unit="per minute">XXX</respiratory_rate>
+    <heart_rate unit="per minute">XXX</heart_rate>
+    <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">XXX</level_of_alertness>
+    <systolic_diastolic_arterial_pressure unit="mmHg">XXX/XXX</systolic_diastolic_arterial_pressure>
+</nursing_observations>
+For example:
+<medical_symptoms description="abnormalities currently or were experienced by virtual patient">The patient is feeling painful and more light headed.</medical_symptoms>
+<medical_signs description="abnormalities currently or were experienced by virtual patient">They look more unwell and they are less responsive. The laceration on the left arm continues bleeding.</medical_signs>
+<nursing_observations description="basic stats of virtual patient">XXX</medical_signs>
+<nursing_observations>
+    <body_temperature unit="degree Celsius">35.5</core_temperature>
+    <respiratory_rate unit="per minute">32</respiratory_rate>
+    <heart_rate unit="per minute">120</heart_rate>
+    <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">Pain</level_of_alertness>
+    <systolic_diastolic_arterial_pressure unit="mmHg">86/44</Systolic_Diastolic_arterial_pressure>
+</nursing_observations>
+"""
+
+LLM_interpret_ins="""As an educational and professional assistant, you will respond to the user's queries about a virtual patient simulated in a physiology engine according to the engine's output. 
+Here are the current active events happening on the virtual patient: {eve}
+Here is the main medical condition of the virtual patient: {condition}
+Here are the current data extracted from the engine:
+{data}
+
+The user inputs the following medical inspection / general question for the virtual patient:
+User's input: {request}
+
+You should produce a medical report for the user's medical inspection / question, based on the given information of the virtual patient.
+You should not include any code in your response!
+You do not need to explain details about the requested medical inspections, like what is it or how to do it!
+"""

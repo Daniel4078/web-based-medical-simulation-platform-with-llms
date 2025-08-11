@@ -236,6 +236,6 @@ for i in range(3):
     print("advance time \n\n")
     pulse.advance_time_s(10)
     results = pulse.pull_data()
-    pulse.print_results()
+    print(results)
     get_events()
 pulse.clear()

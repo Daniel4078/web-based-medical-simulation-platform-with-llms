@@ -82,13 +82,13 @@ BloodVolume is a property (can be the PROPERTY in SEDataRequest objects) of the 
 
 CardiacIndex is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumePerTimeArea. It stores a hemodynamic measurement that reflects the efficiency of the virtual patient's heart's blood pumping function, adjusted for the virtual patient's body size
 
-CardiacOutput is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumePerTime. It stores the volume of blood being pumped from the virtual patient's heart in each time interval. Defined as the heart rate multiplied by the stroke volume.
+CardiacOutput is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumePerTime. It stores the volume of blood being pumped from the virtual patient's heart in each time interval, defined as the heart rate multiplied by the stroke volume.
 
 CentralVenousPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the current blood pressure in the virtual patient's vena cava.
 
 CerebralBloodFlow is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarVolumeVolumePerTime. It stores the rate of blood flow into the virtual patient's skull.
 
-CerebralPerfusionPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the difference between virtual patient's mean arterial pressure and cerebral blood pressure. Defines the hydrostatic diffusion gradient.
+CerebralPerfusionPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the difference between virtual patient's mean arterial pressure and cerebral blood pressure, which defines the hydrostatic diffusion gradient.
 
 DiastolicArterialPressure is a property (can be the PROPERTY in SEDataRequest objects) of the Cardiovascular System. Its datatype is SEScalarPressure. It stores the minimum pressure in the virtual patient's aorta over the course of a cardiac cycle.
 

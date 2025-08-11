@@ -72,7 +72,7 @@ prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 combine_docs_chain = create_stuff_documents_chain(llm, prompt)
 
 # retriever = db.as_retriever(search_type="mmr", search_kwargs={"k": 10, "fetch_k": 30}, )
-retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
+# retriever = db.as_retriever(search_type="similarity", search_kwargs={"k": 10}, )
 # search_kwargs={'filter': {'source':settings.DATA_DIR+'List of all actions that PE can apply on the virtual patient, the environment and the equipments.txt'}}
 # qa = create_retrieval_chain(retriever, combine_docs_chain)
 

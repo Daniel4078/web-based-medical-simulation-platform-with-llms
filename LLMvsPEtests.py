@@ -60,7 +60,7 @@ def getnewstate(reply, index):
 mode = 2 # scenario number, done 0, 1, 2, 0+int, 1+int, 2+int, 0+que, 1+que,running 2+que
 extra = False # test interventions?
 sp = True # test querying?
-
+PE_only = True # only collect engine data to save time
 
 # LLM's instructions
 stepper = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time after applying certain medical interventions.
@@ -366,10 +366,11 @@ elif sp:
 llmresultpath += ".xlsx"
 llmrawpath += ".xlsx"
 PEout = pd.read_csv(pa)
-data = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
-raw = pd.read_excel("LLMvsPE(LLM).xlsx", dtype=str)
-data.iat[0, 1] = state
-raw.iat[0, 1] = state
+if not PE_only:
+    data = pd.read_excel("LLMvsPE(LLM)_template.xlsx", dtype=str)
+    raw = pd.read_excel("LLMvsPE(LLM)_template.xlsx", dtype=str)
+    data.iat[0, 1] = state
+    raw.iat[0, 1] = state
 results = results.tolist()
 results.append("")
 PEout.loc[0] = results
@@ -468,38 +469,38 @@ elif mode == 2: # left closed Tension pneumothorax
 # for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:
 
 base_con = """<time_passed unit="minute">2</time_passed>"""
-st = 60
+st = 120
 if mode == 1 or mode == 2:
     base_con = """<time_passed unit="minute">1</time_passed>"""
-    st = 30
+    st = 60
 
 currentstate=state
 print("initial state:")
 print(currentstate)
 print("___________________________________________________")
-inter_index = 0
-que_index = 0
+sp_index = 0
 for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bigger changes are to be expected and it is easier to display the error. while make experiments less time consuming
     t = time.time()
-    if sp and que_index<len(queries) and queries[que_index][1] == i: # do special query
-        messages = [{"role": "system", "content": responder}, {"role": "system", "content": currentstate},
-                {"role": "user", "content": queries[que_index][0]}]
-        reply = getreply(messages)
-        raw.iat[0, i + 2] = reply
-        ns = getnewstate(reply, i + 2)
-        if ns != "" and ns != "no new state":
-            currentstate = ns
-        que_index += 1
-        data.iat[0, i + 2] = currentstate
+    if sp and sp_index<len(queries) and queries[sp_index][1] == i: # do special query
+        if not PE_only:
+            messages = [{"role": "system", "content": responder}, {"role": "system", "content": currentstate},
+                {"role": "user", "content": queries[sp_index][0]}]
+            reply = getreply(messages)
+            raw.iat[0, i + 2] = reply
+            ns = getnewstate(reply, i + 2)
+            if ns != "" and ns != "no new state":
+                currentstate = ns
+            data.iat[0, i + 2] = currentstate
         PEout.loc[i + 1] = s_results
+        sp_index += 1
         print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
         continue
 
-    if extra and inter_index<len(inters) and inters[inter_index][1] == i:  # do special interventions
-        con = base_con + "\n" + inters[inter_index][0]
+    if extra and sp_index<len(inters) and inters[sp_index][1] == i:  # do special interventions
+        con = base_con + "\n" + inters[sp_index][0]
         # engine do actions
-        pulse.process_action(acts[inter_index])
-        inter_index += 1
+        pulse.process_action(acts[sp_index])
+        sp_index += 1
     else:
         con = base_con + "\n" + "<intervention>None</intervention>"
     if not pulse.advance_time_s(st):
@@ -520,19 +521,20 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
     s_results.append(activated)
     PEout.loc[i + 1] = s_results
     data_mgr.to_console(results)  # equivalent to: pulse.print_results()
-    print("___________________________________________________")
-    print("current state:")
-    print(currentstate)
-    messages = [{"role": "system", "content": stepper}, {"role": "system", "content": currentstate},
+    if not PE_only:
+        print("___________________________________________________")
+        print("current state:")
+        print(currentstate)
+        messages = [{"role": "system", "content": stepper}, {"role": "system", "content": currentstate},
                 {"role": "user", "content": con}]
-    reply = getreply(messages)
-    raw.iat[0, i + 2] = reply
-    ns = getnewstate(reply, i + 2)
-    print("___________________________________________________")
-    if ns == "" or ns == "no new state":
-        print("no good state extracted, terminating")
-        print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
-        break
+        reply = getreply(messages)
+        raw.iat[0, i + 2] = reply
+        ns = getnewstate(reply, i + 2)
+        print("___________________________________________________")
+        if ns == "" or ns == "no new state":
+            print("no good state extracted, terminating")
+            print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
+            break
     # temp = re.search(r'<treatments description="list of applied medical interventions">\n +([\S\s]*?)<\/treatments>', ns)
     # if temp is None:
     #     print("the generated state does not have treatment section!")
@@ -547,13 +549,14 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
     # elif temp.group(1) != "":
     #     print("the generated state include medical_tests that should not be there!")
     #     break
-    data.iat[0, i + 2] = ns
-    currentstate = ns
+        data.iat[0, i + 2] = ns
+        currentstate = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
 
 # store results
-data.to_excel(llmresultpath, index=False, index_label=False)
-raw.to_excel(llmrawpath, index=False, index_label=False)
+if not PE_only:
+    data.to_excel(llmresultpath, index=False, index_label=False)
+    raw.to_excel(llmrawpath, index=False, index_label=False)
 PEout.to_csv(pa, index=False, index_label=False)
 pulse.clear()
 dist.destroy_process_group()
