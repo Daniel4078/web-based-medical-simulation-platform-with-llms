@@ -65,6 +65,11 @@ embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=
 sparse = FastEmbedSparse(providers=["CUDAExecutionProvider"], cuda=True)
 print("done")
 
+# set up the three times three scenarios
+mode = 1  # which base case to do
+inter = False  # add interventions?
+ins = False  # add inspections?
+
 db = QdrantVectorStore(
     client=client,
     collection_name=settings.VECTOR_DB_NAME,
@@ -219,12 +224,16 @@ def get_property_unit(parameter):
 
 
 def getreply(messages):
+    print("______________________________________________")
+    print("prompt: ")
+    print(messages)
     m = [{"role": "system", "content": messages}]
     inputs = tokenizer.apply_chat_template(m, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
         model.device)
     prompt_length = inputs.shape[-1]
     outputs = model.generate(input_ids=inputs, max_new_tokens=2048)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
+    print("______________________________________________")
     print(reply)
     return reply
 
@@ -297,10 +306,6 @@ pulse.initialize_engine(pc, data_mgr)
 # prepare storing results, multiple files for parallel runs
 path_rag = "Hybrid_RAG"
 path_llm = "Hybrid_LLM"
-# set up the three times three scenarios
-mode = 1  # which base case to do
-inter = False  # add interventions?
-ins = False  # add inspections?
 if mode == 0:  # Haemorrhage, deep laceration to the right leg
     problem = "deep laceration to the right leg causing heavy bleeding"
     path_rag += "_haemorrhage"

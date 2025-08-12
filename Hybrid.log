@@ -475,3 +475,5 @@ SystolicArterialPressureBaseline {
 [INFO] [740.94(s)] [Event RespiratoryAlkalosis 0]  Patient no longer has Respiratory Alkalosis
 [INFO] [766.18(s)] [Event Hypoxia 1]  Patient has Hypoxia
 [INFO] [776.22(s)] [Event Hypernatremia 1]  Patient has Hypernatremia
+[INFO] [889.5(s)] [Event HypovolemicShock 1]  Patient is in Hypovolemic Shock
+[INFO] [918.9(s)] Baroreceptor MAP Baseline updated to 77.0051 mmHg
