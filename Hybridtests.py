@@ -44,14 +44,14 @@ os.environ['FASTEMBED_CACHE_PATH'] = '/vol/bitbucket/jw2824/cache'
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=settings.LLM_PATH,
-    max_seq_length=3000,  # increase for longer reasoning traces
+    max_seq_length=2048,  # increase for longer reasoning traces
     fast_inference=True,
     gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
 FastLanguageModel.for_inference(model)
-pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2000, device_map="auto")
+pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=1024, device_map="auto")
 RAG = HuggingFacePipeline(pipeline=pipe)
 print("LLM Initialized....")
 
@@ -219,11 +219,13 @@ def get_property_unit(parameter):
 
 
 def getreply(messages):
-    inputs = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
+    m = [{"role": "system", "content": messages}]
+    inputs = tokenizer.apply_chat_template(m, tokenize=True, add_generation_prompt=True, return_tensors="pt").to(
         model.device)
     prompt_length = inputs.shape[-1]
     outputs = model.generate(input_ids=inputs, max_new_tokens=2048)
     reply = tokenizer.decode(outputs[:, prompt_length:][0], skip_special_tokens=True, clean_up_tokenization_spaces=True)
+    print(reply)
     return reply
 
 
@@ -433,6 +435,7 @@ while index < 10:
     #     <amount_or_dose>{a}</amount_or_dose>
     #     <application_frequency_or_duration>{l}</application_frequency_or_duration>
     # </intervention>""".format(n=n, m=m, a=a, l=l)
+    # step = True
     # if inspection, input the question
     # query = input("Please input your requested inspection or question to ask: ")
     if ins and sp_index < len(queries) and queries[sp_index][1] == index:  # do special query
@@ -448,8 +451,11 @@ while index < 10:
         step = True
     # RAG parse and output command (parameters?) for PE
     if step:  # need to increment time while interpret interventions
-        print("start RAG")
-        parameters = get_command(query)
+        if query != "<intervention>None</intervention>":
+            print("start RAG")
+            parameters = get_command(query)
+        else:
+            parameters = "None as no intervention is requested"
         if False: # no user interaction in this test
             # user filling in the values and units, then generate action
             if isinstance(parameters, list):
