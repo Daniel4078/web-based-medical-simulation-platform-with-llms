@@ -8,6 +8,7 @@ from langchain_community.document_transformers import LongContextReorder
 from typing import List
 
 VECTOR_DB_path = "/vol/bitbucket/jw2824/individual/vector_db"
+VECTOR_DB_path_sec = "/vol/bitbucket/jw2824/individual/vector_db_2"
 VECTOR_DB_NAME = "vector_db"
 DATA_DIR = "/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/RAG/data/"
 EMBEDDINGS = "/vol/bitbucket/jw2824/individual/PubMedBERT_Embed"
@@ -40,7 +41,7 @@ Given the following pieces of context information:
 
 {input}
 
-You must response concisely with the given format! You should not generate any code. Your response should not include detailed explainations!
+You must response concisely with the given format! You should not generate any code. You should not explain how you produce your response in great detail.
 If the given context does not contain the information needed, you must not make up answers!<|eot_id|><|start_header_id|>assistant<|end_header_id|>
 
 """
@@ -288,9 +289,9 @@ Here are the current data extracted from the engine:
 The user inputs the following medical inspection / general question for the virtual patient:
 User's input: {request}
 
-You should produce a medical report of simulated plausible results for the user's medical inspection / question, based on the given information of the virtual patient.
-You should not include any code in your response!
-You do not need to explain details about the requested medical inspections, like what is it or how to do it!
+You should produce a short concise medical report of simulated plausible results for the user's medical inspection / question, based on the given information of the virtual patient.
+You should keep at most two decimal places for decimal numbers.
+You should not include any code in your response! You should not explain how you produce your response in great detail.
 """
 
 LLM_interpret_engine= """As an educational and professional assistant, you will interpret and report the current state of a virtual patient being simulated in a physiology engine according to the engine's output.
@@ -326,6 +327,9 @@ For example:
     <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">Pain</level_of_alertness>
     <systolic_diastolic_arterial_pressure unit="mmHg">86/44</Systolic_Diastolic_arterial_pressure>
 </nursing_observations>
+
+You should keep at most two decimal places for decimal numbers.
+You should not include any code in your response! You should not explain how you produce your response in great detail.
 """
 
 LLM_interpret_ins="""As an educational and professional assistant, you will respond to the user's queries about a virtual patient simulated in a physiology engine according to the engine's output. 
@@ -343,7 +347,7 @@ Here are the current data extracted from the engine:
 The user inputs the following medical inspection / general question for the virtual patient:
 User's input: {request}
 
-You should produce a medical report for the user's medical inspection / question, based on the given information of the virtual patient.
-You should not include any code in your response!
-You do not need to explain details about the requested medical inspections, like what is it or how to do it!
+You should produce a short and concise medical report for the user's medical inspection / question, based on the given information of the virtual patient.
+You should keep at most two decimal places for decimal numbers.
+You should not include any code in your response! You should not explain how you produce your response in great detail.
 """

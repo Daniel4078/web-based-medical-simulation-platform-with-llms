@@ -44,18 +44,18 @@ os.environ['FASTEMBED_CACHE_PATH'] = '/vol/bitbucket/jw2824/cache'
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=settings.LLM_PATH,
-    max_seq_length=2048,  # increase for longer reasoning traces
+    max_seq_length=3000,  # increase for longer reasoning traces
     fast_inference=True,
     gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
     cache_dir="/vol/bitbucket/jw2824/cache",
 )
 FastLanguageModel.for_inference(model)
-pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=1024, device_map="auto")
+pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2000, device_map="auto")
 RAG = HuggingFacePipeline(pipeline=pipe)
 print("LLM Initialized....")
 
-client = QdrantClient(path=settings.VECTOR_DB_path)
+client = QdrantClient(path=settings.VECTOR_DB_path_sec) # VECTOR_DB_path_sec or VECTOR_DB_path
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 combine_docs_chain = create_stuff_documents_chain(RAG, prompt)
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
@@ -298,7 +298,7 @@ pulse.initialize_engine(pc, data_mgr)
 path_rag = "Hybrid_RAG"
 path_llm = "Hybrid_LLM"
 # set up the three times three scenarios
-mode = 0  # which base case to do
+mode = 1  # which base case to do
 inter = False  # add interventions?
 ins = False  # add inspections?
 if mode == 0:  # Haemorrhage, deep laceration to the right leg
