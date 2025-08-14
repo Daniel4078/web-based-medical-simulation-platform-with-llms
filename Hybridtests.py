@@ -66,7 +66,7 @@ sparse = FastEmbedSparse(providers=["CUDAExecutionProvider"], cuda=True)
 print("done")
 
 # set up the three times three scenarios
-mode = 2  # which base case to do. done 0, 1, 2, 0T, 0q, 1T, 1q, 2T, 2q.
+mode = 0  # which base case to do, 0, 1, or 2.
 inter = False  # add interventions?
 ins = True  # add inspections?
 

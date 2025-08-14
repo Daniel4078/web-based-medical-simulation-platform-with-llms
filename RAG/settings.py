@@ -289,9 +289,9 @@ Here are the current data extracted from the engine:
 The user inputs the following medical inspection / general question for the virtual patient:
 User's input: {request}
 
-You must directly output a short and concise medical report, with plausible results for the user's medical inspection / question, that you simulated based on the given information of the virtual patient.
-You should keep at most two decimal places for decimal numbers.
-You must not write any code in your response! You should not explain how you produce your response in great detail.
+You should produce a concise and realistic response to the user's medical inspection / question, based on the given information of the virtual patient.
+You must output your response in this format: "<answer>XXX</answer>", with the response placed at "XXX".
+You must not write any code in your response! You should not explain how you produce your response in too much detail.
 """
 
 LLM_interpret_engine= """As an educational and professional virtual patient assistant, you will interpret and report the current state of a virtual patient being simulated in a physiology engine according to the engine's output.
@@ -327,8 +327,8 @@ For example:
     <Systolic_Diastolic_arterial_pressure unit="mmHg">86/44</Systolic_Diastolic_arterial_pressure>
 </nursing_observations>
 
-You should keep at most two decimal places for decimal numbers. You must directly response using the given format!
-You must not write any code in your response! You should not explain how you produce your response in great detail.
+You must directly response using the given format!
+You must not write any code in your response! You should not explain how you produce your response in too much detail.
 """
 
 LLM_interpret_ins="""As an educational and professional virtual patient assistant, you will respond to the user's queries about a virtual patient simulated in a physiology engine according to the engine's output. 
@@ -346,7 +346,7 @@ Here are the current data extracted from the engine:
 The user inputs the following medical inspection / general question for the virtual patient:
 User's input: {request}
 
-You should produce a short and concise response to the user's medical inspection / question, based on the given information of the virtual patient.
-You should keep at most two decimal places for decimal numbers. You must directly response in plain text than generate code!
-You must not write any code in your response! You should not explain how you produce your response in great detail.
+You should produce a concise and realistic response to the user's medical inspection / question, based on the given information of the virtual patient.
+You must output your response in this format: "<answer>XXX</answer>", with the response placed at "XXX".
+You must not write any code in your response! You should not explain how you produce your response in too much detail.
 """

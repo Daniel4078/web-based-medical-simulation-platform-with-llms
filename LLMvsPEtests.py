@@ -58,10 +58,10 @@ def getnewstate(reply, index):
     return s[-1] if len(s) != 0 else "no new state"
 
 # run settings
-mode = 2 # scenario number 0, 1, or 2
+mode = 1 # scenario number 0, 1, or 2
 extra = True #test interventions?
 sp = False # test querying?
-PE_only = True # only collect engine data to save time
+PE_only = False # only collect engine data to save time
 
 # LLM's instructions
 stepper = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time after applying certain medical interventions.
