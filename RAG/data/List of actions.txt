@@ -5,7 +5,7 @@ For administer things into the virtual patient, you can use the following action
 * "SubstanceInfusion": for injecting liquid substances;
 * "SubstanceCompoundInfusion": only for infusing Blood, Packed RCB or Saline.
 
-"ThermalApplication" is an action (subclasses of SEPatientAction) that affect the environment by adding heat sources and heat sinks.
+"ThermalApplication" is an action (subclasses of SEPatientAction) that simulate temperature change of the environment around virtual patient by adding heat sources and heat sinks.
 
 "Urinate" is a special kind of action (subclasses of SEPatientAction) that just tells the virtual patient to empty their bladder immedicately. It has no properties.
 

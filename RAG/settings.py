@@ -224,10 +224,10 @@ Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" o
 For example: "<category>eDataRequest_category.Physiology</category>"."""
 
 prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a question about the virtual patient's current status.
-Based on the given context information, you need to answer if the following user's question can be answered with a scalar property requested from the Pulse Physiology Engine: 
+Based on the given context information, you need to answer if the following user's question is asking for a scalar property in the Pulse Physiology Engine: 
 User's question: {input}
 
-If the user's query can not be answered by a number retrieved from a property stored in the Pulse Physiology Engine, you should respond "<category>None</category>".
+If the user's question is not spepcific enough to be answered by request one property in the Pulse Physiology Engine, you should just respond "<category>None</category>".
 Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: "<category>eDataRequest_category.XXX</category>".
 For example: "<category>eDataRequest_category.Physiology</category>"."""
 
@@ -308,24 +308,23 @@ Here are the current data extracted from the engine:
 
 With the information above, you should report the current state of virtual patient with proper medical terminology in the following format:
 <medical_symptoms description="abnormalities currently or were experienced by virtual patient">XXX</medical_symptoms>
-<medical_signs description="abnormalities currently or were experienced by virtual patient">XXX</medical_signs>
+<medical_signs description="observable indications of medical conditions on virtual patient">XXX</medical_signs>
 <nursing_observations>
-    <body_temperature unit="degree Celsius">XXX</core_temperature>
+    <body_temperature unit="degree Celsius">XXX</body_temperature>
     <respiratory_rate unit="per minute">XXX</respiratory_rate>
     <heart_rate unit="per minute">XXX</heart_rate>
-    <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">XXX</level_of_alertness>
+    <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">XXX</AVPU_scale>
     <systolic_diastolic_arterial_pressure unit="mmHg">XXX/XXX</systolic_diastolic_arterial_pressure>
 </nursing_observations>
 For example:
 <medical_symptoms description="abnormalities currently or were experienced by virtual patient">The patient is feeling painful and more light headed.</medical_symptoms>
-<medical_signs description="abnormalities currently or were experienced by virtual patient">They look more unwell and they are less responsive. The laceration on the left arm continues bleeding.</medical_signs>
-<nursing_observations description="basic stats of virtual patient">XXX</medical_signs>
+<medical_signs description="observable indications of medical conditions on virtual patient">They look more unwell and they are less responsive. The laceration on the left arm continues bleeding.</medical_signs>
 <nursing_observations>
-    <body_temperature unit="degree Celsius">35.5</core_temperature>
+    <body_temperature unit="degree Celsius">35.5</body_temperature>
     <respiratory_rate unit="per minute">32</respiratory_rate>
     <heart_rate unit="per minute">120</heart_rate>
-    <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">Pain</level_of_alertness>
-    <systolic_diastolic_arterial_pressure unit="mmHg">86/44</Systolic_Diastolic_arterial_pressure>
+    <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">Pain</AVPU_scale>
+    <Systolic_Diastolic_arterial_pressure unit="mmHg">86/44</Systolic_Diastolic_arterial_pressure>
 </nursing_observations>
 
 You should keep at most two decimal places for decimal numbers. You must directly response using the given format!
@@ -347,7 +346,7 @@ Here are the current data extracted from the engine:
 The user inputs the following medical inspection / general question for the virtual patient:
 User's input: {request}
 
-You should produce a short and concise medical report for the user's medical inspection / question, based on the given information of the virtual patient.
-You should keep at most two decimal places for decimal numbers. You must directly response using the given format!
+You should produce a short and concise response to the user's medical inspection / question, based on the given information of the virtual patient.
+You should keep at most two decimal places for decimal numbers. You must directly response in plain text than generate code!
 You must not write any code in your response! You should not explain how you produce your response in great detail.
 """

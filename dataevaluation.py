@@ -4,32 +4,56 @@ import re
 mode = 2
 sp = False
 extra = True
-target = "LLMvsPE(PE)"
-path = "LLMvsPE(LLM)"
+hybrid = True
+if hybrid:
+    path_rag = "Hybrid_RAG"
+    path_llm = "Hybrid_LLM"
+    if mode == 0:
+        path_rag += "_haemorrhage"
+        path_llm += "_haemorrhage"
+    elif mode == 1:
+        path_rag += "_arrhythmia"
+        path_llm += "_arrhythmia"
+    elif mode == 2:
+        path_rag += "_pneumothorax"
+        path_llm += "_pneumothorax"
+    if extra:
+        path_rag += "_int"
+        path_llm += "_int"
+    if sp:
+        path_rag += "_ins"
+        path_llm += "_ins"
+    path_rag += ".xlsx"
+    path_llm += ".xlsx"
+    RAG_out = pd.read_excel(path_rag, dtype=str)
+    LLM_out = pd.read_excel(path_llm, dtype=str)
+else:
+    target = "LLMvsPE(PE)"
+    path = "LLMvsPE(LLM)"
 # if mode == 0:
 #     target += "_penumonia"
 # elif mode == 1:
 #     target += "_sepsis"
-if mode == 0:
-    target += "_haemorrhage"
-    path += "_haemorrhage"
-elif mode == 1:
-    target += "_arrhythmia"
-    path += "_arrhythmia"
-elif mode == 2:
-    target += "_tension_pneumothorax"
-    path += "_tension_pneumothorax"
-if extra:
-    target += "_int"
-    path += "_int"
-if sp:
-    target += "_que"
-    path += "_que"
-target += ".csv"
-path += ".xlsx"
-PE = pd.read_csv(
-    target)  # [Time(s),CoreTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg), events]
-LLM = pd.read_excel(path, dtype=str)
+    if mode == 0:
+        target += "_haemorrhage"
+        path += "_haemorrhage"
+    elif mode == 1:
+        target += "_arrhythmia"
+        path += "_arrhythmia"
+    elif mode == 2:
+        target += "_tension_pneumothorax"
+        path += "_tension_pneumothorax"
+    if extra:
+        target += "_int"
+        path += "_int"
+    if sp:
+        target += "_que"
+        path += "_que"
+    target += ".csv"
+    path += ".xlsx"
+    PE = pd.read_csv(target) 
+# [Time(s),CoreTemperature(degC),RespirationRate(1/min),HeartRate(1/min),OxygenSaturation,MeanArterialPressure(mmHg), events]
+    LLM = pd.read_excel(path, dtype=str)
 
 combined = []
 titles = ["index", "CoreTemperature(degC) PE", "CoreTemperature(degC) LLM", "RespirationRate(1/min) PE",
@@ -43,80 +67,95 @@ def getstatedetail(reply):
         reply)
     return s.groups() if s is not None else "state is not in correct format!"  # tuple of (time, age, gender, ethnicity, diagnosis, symptoms, signs, treatments, tests, body_temperature,respiratory_rate,heart_rate,pain_score,level_of_alertness,blood_oxygen_saturation,mean_arterial_pressure )
 
+def getreportdetail(reply):
+    s = re.findall(r'<medical_symptoms description="abnormalities currently or were experienced by virtual patient">([\S\s]+?)<\/medical_symptoms>\n *<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)<\/medical_signs>\n *<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<AVPU_scale range="Alert\/Verbal\/Pain\/Unresponsive">(Alert|Verbal|Pain|Unresponsive)<\/AVPU_scale>\n +<Systolic_Diastolic_arterial_pressure unit="mmHg">([\d.]+)\/([\d.]+)<\/Systolic_Diastolic_arterial_pressure>\n *<\/nursing_observations>', reply)
+    return s[-1] if len(s) != 0 else None
 
-for row in PE.itertuples(index=True, name=None):  # 20 iterations over 10 minutes intervals
-    index = row[0]
-    details = getstatedetail(LLM.iat[0, index + 1])
-    temp = [""] * 12
-    temp[0] = index
-    if details == "state is not in correct format!":
-        print(details)
-        print("index: " + str(index))
-        temp[-1] = "LLM failed to produce state with correct format;"
-        combined.append(temp)
+if hybrid:
+    for row in PE.itertuples(index=True, name=None):  # 10 iterations over 1 or 2 minutes intervals
         continue
-    notice = ""
-    if mode != 0:
-        if not sp and float(details[0]) != index:
-            notice += "LLM got the time elapsed wrong;"
-        elif sp:  # query happened on step 5 and 8
-            if index <= 5 and float(details[0]) != index:
+else:
+    for row in PE.itertuples(index=True, name=None):  # 10 iterations over 1 or 2 minutes intervals
+        index = row[0]
+        details = getstatedetail(LLM.iat[0, index + 1])
+        temp = [""] * 12
+        temp[0] = index
+        if details == "state is not in correct format!":
+            print(details)
+            print("index: " + str(index))
+            temp[-1] = "LLM failed to produce state with correct format;"
+            combined.append(temp)
+            continue
+        notice = ""
+        if mode != 0:
+            if not sp and float(details[0]) != index:
                 notice += "LLM got the time elapsed wrong;"
-            elif 5 < index and index <= 8 and float(details[0]) != index - 1:
+            elif sp:  # query happened on step 5 and 8
+                if index <= 5 and float(details[0]) != index:
+                    notice += "LLM got the time elapsed wrong;"
+                elif 5 < index and index <= 8 and float(details[0]) != index - 1:
+                    notice += "LLM got the time elapsed wrong;"
+                elif 8 < index and float(details[0]) != index - 2:
+                    notice += "LLM got the time elapsed wrong;"
+        else:
+            if not sp and float(details[0]) != index * 2:
                 notice += "LLM got the time elapsed wrong;"
-            elif 8 < index and float(details[0]) != index - 2:
-                notice += "LLM got the time elapsed wrong;"
-    else:
-        if not sp and float(details[0]) != index * 2:
-            notice += "LLM got the time elapsed wrong;"
-        elif sp:  # query happened on step 5 and 8
-            if index <= 5 and float(details[0]) != index * 2:
-                notice += "LLM got the time elapsed wrong;"
-            elif 5 < index and index <= 8 and float(details[0]) != (index - 1) * 2:
-                notice += "LLM got the time elapsed wrong;"
-            elif 8 < index and float(details[0]) != (index - 2) * 2:
-                notice += "LLM got the time elapsed wrong;"
-    if details[1] != "44" or details[2] != "Male" or details[3] != "European":
-        notice += "LLM got the demographics wrong;"
-    if extra:
-        if details[7] == "" and index > 3:
-            notice += "LLM forgot about added treatments;"
-    elif sp:
-        if details[8] == "" and index > 5:
-            notice += "LLM forgot about added tests;"
-    else:
-        if details[7] != "" or details[8] != "":
-            notice += "LLM added nonexistent treatments/tests;"
-    temp[1] = row[2]
-    temp[2] = details[9]
-    temp[3] = row[3]
-    temp[4] = details[10]
-    temp[5] = row[4]
-    temp[6] = details[11]
-    temp[7] = row[5]
-    temp[8] = details[14]
-    temp[9] = row[6]
-    temp[10] = details[15]
-    temp[11] = notice
-    print(temp)
-    combined.append(temp)
+            elif sp:  # query happened on step 5 and 8
+                if index <= 5 and float(details[0]) != index * 2:
+                    notice += "LLM got the time elapsed wrong;"
+                elif 5 < index and index <= 8 and float(details[0]) != (index - 1) * 2:
+                    notice += "LLM got the time elapsed wrong;"
+                elif 8 < index and float(details[0]) != (index - 2) * 2:
+                    notice += "LLM got the time elapsed wrong;"
+        if details[1] != "44" or details[2] != "Male" or details[3] != "European":
+            notice += "LLM got the demographics wrong;"
+        if extra:
+            if details[7] == "" and index > 3:
+                notice += "LLM forgot about added treatments;"
+        elif sp:
+            if details[8] == "" and index > 5:
+                notice += "LLM forgot about added tests;"
+        else:
+            if details[7] != "" or details[8] != "":
+                notice += "LLM added nonexistent treatments/tests;"
+        temp[1] = row[2]
+        temp[2] = details[9]
+        temp[3] = row[3]
+        temp[4] = details[10]
+        temp[5] = row[4]
+        temp[6] = details[11]
+        temp[7] = row[5]
+        temp[8] = details[14]
+        temp[9] = row[6]
+        temp[10] = details[15]
+        temp[11] = notice
+        print(temp)
+        combined.append(temp)
 
 results = pd.DataFrame(data=combined, columns=titles)
-result_path = "LLMvsPE"
+if hybrid:
+    result_path = "Hybrid"
+    if mode == 0:
+        result_path += "_haemorrhage"
+    elif mode == 1:
+        result_path += "_arrhythmia"
+    elif mode == 2:
+        result_path += "_pneumothorax"
+else:
+    result_path = "LLMvsPE"
 # if mode == 0:
 #     result_path += "_penumonia"
 # elif mode == 1:
 #     result_path += "_sepsis"
-if mode == 0:
-    result_path += "_haemorrhage"
-elif mode == 1:
-    result_path += "_arrhythmia"
-elif mode == 2:
-    result_path += "_tension_pneumothorax"
+    if mode == 0:
+        result_path += "_haemorrhage"
+    elif mode == 1:
+        result_path += "_arrhythmia"
+    elif mode == 2:
+        result_path += "_tension_pneumothorax"
 
 if extra:
     result_path += "_int"
-
 if sp:
     result_path += "_que"
 result_path += ".xlsx"

@@ -55,7 +55,7 @@ pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tok
 RAG = HuggingFacePipeline(pipeline=pipe)
 print("LLM Initialized....")
 
-client = QdrantClient(path=settings.VECTOR_DB_path_sec) # VECTOR_DB_path_sec or VECTOR_DB_path
+client = QdrantClient(path=settings.VECTOR_DB_path) # VECTOR_DB_path_sec or VECTOR_DB_path
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 combine_docs_chain = create_stuff_documents_chain(RAG, prompt)
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
@@ -66,9 +66,9 @@ sparse = FastEmbedSparse(providers=["CUDAExecutionProvider"], cuda=True)
 print("done")
 
 # set up the three times three scenarios
-mode = 1  # which base case to do
+mode = 2  # which base case to do. done 0, 1, 2, 0T, 0q, 1T, 1q, 2T, 2q.
 inter = False  # add interventions?
-ins = False  # add inspections?
+ins = True  # add inspections?
 
 db = QdrantVectorStore(
     client=client,
@@ -272,7 +272,7 @@ class MyEventHandler(engine.IEventHandler):
         ac = ""
         for e in self.current:
             if e[1]:
-                ac += str(e[0]) + "; "
+                ac += str(e[0])[7:] + "; "
         return ac
 
 
@@ -444,12 +444,12 @@ while index < 10:
     # if inspection, input the question
     # query = input("Please input your requested inspection or question to ask: ")
     if ins and sp_index < len(queries) and queries[sp_index][1] == index:  # do special query
-        sp_index += 1
         query = queries[sp_index][0]
+        sp_index += 1
         step = False
     elif inter and sp_index < len(inters) and inters[sp_index][1] == index:  # do special interventions
-        sp_index += 1
         query = inters[sp_index][0]
+        sp_index += 1
         step = True
     else:
         query = "<intervention>None</intervention>"
@@ -482,8 +482,8 @@ while index < 10:
                 break
         RAG_out.iat[0, index] = str(parameters)
         if inter:
-            if isinstance(acts[sp_index], list):
-                for act_t in acts[sp_index]:
+            if isinstance(acts[sp_index-1], list):
+                for act_t in acts[sp_index-1]:
                     pulse.process_action(act_t)  # engine do correct actions for testing
         if not pulse.advance_time_s(st):
             print("engine does not advance time!")
@@ -493,7 +493,7 @@ while index < 10:
         requests = data_mgr.get_data_requests()
         parser_results = ""
         for i in range(len(results) - 1):
-            parser_results += "{}={}\n".format(requests[i], results[i + 1])
+            parser_results += "{}={:.2f}\n".format(requests[i], results[i + 1])
         c_event = events.get_active()
         print("start LLM")
         LLM_out.iat[0, index] = getreply(settings.LLM_interpret_engine.format(eve=c_event, data=parser_results, condition=problem))
