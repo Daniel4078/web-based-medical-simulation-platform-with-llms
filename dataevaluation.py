@@ -52,15 +52,15 @@ def vs(pe, llm, rp, mode, sp, extra):
             if details[7] != "" or details[8] != "":
                 notice += "LLM added nonexistent treatments/tests;"
         temp[1] = row[2]
-        temp[2] = details[9]
+        temp[2] = float(details[9])
         temp[3] = row[3]
-        temp[4] = details[10]
+        temp[4] = float(details[10])
         temp[5] = row[4]
-        temp[6] = details[11]
+        temp[6] = float(details[11])
         temp[7] = row[5]
-        temp[8] = details[14]
+        temp[8] = float(details[14])
         temp[9] = row[6]
-        temp[10] = details[15]
+        temp[10] = float(details[15])
         temp[11] = notice
         print(temp)
         combined.append(temp)
