@@ -290,8 +290,8 @@ The user inputs the following medical inspection / general question for the virt
 User's input: {request}
 
 You should produce a concise and realistic response to the user's medical inspection / question, based on the given information of the virtual patient.
-You must output your response in this format: "<answer>XXX</answer>", with the response placed at "XXX".
-You must not write any code in your response! You should not explain how you produce your response in too much detail.
+You must output your response in this structure: "<answer>XXX</answer>", with the response placed at "XXX".
+You must not write any code in your response!
 """
 
 LLM_interpret_engine= """As an educational and professional virtual patient assistant, you will interpret and report the current state of a virtual patient being simulated in a physiology engine according to the engine's output.
@@ -306,29 +306,34 @@ Here are the demographics info of the virtual patient:
 Here are the current data extracted from the engine:
 {data} 
 
-With the information above, you should report the current state of virtual patient with proper medical terminology in the following format:
-<medical_symptoms description="abnormalities currently or were experienced by virtual patient">XXX</medical_symptoms>
-<medical_signs description="observable indications of medical conditions on virtual patient">XXX</medical_signs>
-<nursing_observations>
-    <body_temperature unit="degree Celsius">XXX</body_temperature>
-    <respiratory_rate unit="per minute">XXX</respiratory_rate>
-    <heart_rate unit="per minute">XXX</heart_rate>
-    <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">XXX</AVPU_scale>
-    <systolic_diastolic_arterial_pressure unit="mmHg">XXX/XXX</systolic_diastolic_arterial_pressure>
-</nursing_observations>
-For example:
-<medical_symptoms description="abnormalities currently or were experienced by virtual patient">The patient is feeling painful and more light headed.</medical_symptoms>
-<medical_signs description="observable indications of medical conditions on virtual patient">They look more unwell and they are less responsive. The laceration on the left arm continues bleeding.</medical_signs>
-<nursing_observations>
-    <body_temperature unit="degree Celsius">35.5</body_temperature>
-    <respiratory_rate unit="per minute">32</respiratory_rate>
-    <heart_rate unit="per minute">120</heart_rate>
-    <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">Pain</AVPU_scale>
-    <Systolic_Diastolic_arterial_pressure unit="mmHg">86/44</Systolic_Diastolic_arterial_pressure>
-</nursing_observations>
+With the information above, you should report the current state of virtual patient with proper medical terminology in the following structure:
+<state>
+    <medical_symptoms description="abnormalities currently or were experienced by virtual patient">XXX</medical_symptoms>
+    <medical_signs description="observable indications of medical conditions on virtual patient">XXX</medical_signs>
+    <nursing_observations>
+        <body_temperature unit="degree Celsius">XXX</body_temperature>
+        <respiratory_rate unit="per minute">XXX</respiratory_rate>
+        <heart_rate unit="per minute">XXX</heart_rate>
+        <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">XXX</AVPU_scale>
+        <systolic_diastolic_arterial_pressure unit="mmHg">XXX/XXX</systolic_diastolic_arterial_pressure>
+    </nursing_observations>
+</state>
 
-You must directly response using the given format!
-You must not write any code in your response! You should not explain how you produce your response in too much detail.
+For example:
+<state>
+    <medical_symptoms description="abnormalities currently or were experienced by virtual patient">The patient is feeling painful and more light headed.</medical_symptoms>
+    <medical_signs description="observable indications of medical conditions on virtual patient">They look more unwell and they are less responsive. The laceration on the left arm continues bleeding.</medical_signs>
+    <nursing_observations>
+        <body_temperature unit="degree Celsius">35.5</body_temperature>
+        <respiratory_rate unit="per minute">32</respiratory_rate>
+        <heart_rate unit="per minute">120</heart_rate>
+        <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">Pain</AVPU_scale>
+        <Systolic_Diastolic_arterial_pressure unit="mmHg">86/44</Systolic_Diastolic_arterial_pressure>
+    </nursing_observations>
+</state>
+
+You must output your concise and accurate report of the virtual patient's current state in the given structure!
+You must not write any code in your response!
 """
 
 LLM_interpret_ins="""As an educational and professional virtual patient assistant, you will respond to the user's queries about a virtual patient simulated in a physiology engine according to the engine's output. 
@@ -347,6 +352,6 @@ The user inputs the following medical inspection / general question for the virt
 User's input: {request}
 
 You should produce a concise and realistic response to the user's medical inspection / question, based on the given information of the virtual patient.
-You must output your response in this format: "<answer>XXX</answer>", with the response placed at "XXX".
-You must not write any code in your response! You should not explain how you produce your response in too much detail.
+You must output your response in this structure: "<answer>XXX</answer>", with the response placed at "XXX".
+You must not write any code in your response!
 """

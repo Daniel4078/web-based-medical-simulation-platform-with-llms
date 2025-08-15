@@ -55,7 +55,7 @@ pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tok
 RAG = HuggingFacePipeline(pipeline=pipe)
 print("LLM Initialized....")
 
-client = QdrantClient(path=settings.VECTOR_DB_path) # VECTOR_DB_path_sec or VECTOR_DB_path
+client = QdrantClient(path=settings.VECTOR_DB_path_sec) # VECTOR_DB_path_sec or VECTOR_DB_path
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 combine_docs_chain = create_stuff_documents_chain(RAG, prompt)
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
@@ -66,7 +66,7 @@ sparse = FastEmbedSparse(providers=["CUDAExecutionProvider"], cuda=True)
 print("done")
 
 # set up the three times three scenarios
-mode = 2  # which base case to do, 0, 1, or 2.
+mode = 0  # which base case to do, 0, 1, or 2. done 0, 0t, 1, 1t, 1s, 2, 2t, 2s,0s
 inter = False  # add interventions?
 ins = True  # add inspections?
 

@@ -1,0 +1,481 @@
+[INFO] [0(s)] Reading substance files from /vol/bitbucket/jw2824/Pulse/builds/install/bin
+[INFO] [0(s)] Clearing engine
+[INFO] [0(s)] Initializing engine
+[INFO] [0(s)] Human Adult Whole Body
+[INFO] [0(s)] Version : 4.3.2
+[INFO] [0(s)] GitHash : 4d275caf7
+[INFO] [0(s)] Build Time : Fri Aug 15 21:49:31 2025
+[INFO] [0(s)] Looking for files in /vol/bitbucket/jw2824/Pulse/builds/install/bin
+[INFO] [0(s)] [Provided Patient] Name: "StandardMale"
+Age {
+  ScalarTime {
+    Value: 44
+    Unit: "yr"
+  }
+}
+Weight {
+  ScalarMass {
+    Value: 170
+    Unit: "lb"
+  }
+}
+Height {
+  ScalarLength {
+    Value: 71
+    Unit: "in"
+  }
+}
+BodyFatFraction {
+  Scalar0To1 {
+    Value: 0.21
+  }
+}
+DiastolicArterialPressureBaseline {
+  ScalarPressure {
+    Value: 73.5
+    Unit: "mmHg"
+  }
+}
+HeartRateBaseline {
+  ScalarFrequency {
+    Value: 72
+    Unit: "1/min"
+  }
+}
+RespirationRateBaseline {
+  ScalarFrequency {
+    Value: 12
+    Unit: "1/min"
+  }
+}
+SystolicArterialPressureBaseline {
+  ScalarPressure {
+    Value: 114
+    Unit: "mmHg"
+  }
+}
+
+[INFO] [0(s)] Patient ideal body weight computed and set to 75.3 kg.
+[INFO] [0(s)] Patient lean body mass computed and set to 60.9175 kg.
+[INFO] [0(s)] Patient body density computed and set to 1.05052 g/cm^3.
+[INFO] [0(s)] No patient heart rate maximum set. Using a computed value of 177.2 bpm.
+[INFO] [0(s)] No patient heart rate minimum set. Using a default value of 0.001 bpm.
+[INFO] [0(s)] No patient blood volume baseline set. Using a computed value of 5517.73 mL.
+[INFO] [0(s)] No patient right lung ratio set. Using the standard value of 0.525.
+[INFO] [0(s)] No patient total lung capacity set. Using a computed value of 6.024 L.
+[INFO] [0(s)] No patient functional residual capacity set. Using a computed value of 2.259 L.
+[INFO] [0(s)] No patient residual volume set. Using a computed value of 1.2048 L.
+[INFO] [0(s)] Patient tidal volume computed and set to 0.5271 L.
+[INFO] [0(s)] Patient vital capacity computed and set to 4.8192 L.
+[INFO] [0(s)] Patient expiratory reserve volume computed and set to 1.0542 L.
+[INFO] [0(s)] Patient inspiratory reserve volume computed and set to 3.2379 L.
+[INFO] [0(s)] Patient inspiratory capacity computed and set to 3.765 L.
+[INFO] [0(s)] No patient alveoli surface area set. Using a computed value of 68.3436 m^2.
+[INFO] [0(s)] No patient skin surface area set. Using a computed value of 1.96812 m^2.
+[INFO] [0(s)] No patient basal metabolic rate set. Using a computed value of 1737.35 kcal/day.
+[INFO] [0(s)] [Patient] 
+{
+ "Name": "StandardMale",
+ "Age": {
+  "ScalarTime": {
+   "Value": 44,
+   "Unit": "yr"
+  }
+ },
+ "Weight": {
+  "ScalarMass": {
+   "Value": 170,
+   "Unit": "lb"
+  }
+ },
+ "Height": {
+  "ScalarLength": {
+   "Value": 71,
+   "Unit": "in"
+  }
+ },
+ "BodyDensity": {
+  "ScalarMassPerVolume": {
+   "Value": 1.0505236628887222,
+   "Unit": "g/cm^3"
+  }
+ },
+ "BodyFatFraction": {
+  "Scalar0To1": {
+   "Value": 0.21
+  }
+ },
+ "BodyMassIndex": {
+  "Value": 23.70994416557371
+ },
+ "LeanBodyMass": {
+  "ScalarMass": {
+   "Value": 60.91745529100001,
+   "Unit": "kg"
+  }
+ },
+ "IdealBodyWeight": {
+  "ScalarMass": {
+   "Value": 75.3,
+   "Unit": "kg"
+  }
+ },
+ "AlveoliSurfaceArea": {
+  "ScalarArea": {
+   "Value": 68.343598055105346,
+   "Unit": "m^2"
+  }
+ },
+ "RightLungRatio": {
+  "Scalar0To1": {
+   "Value": 0.525
+  }
+ },
+ "SkinSurfaceArea": {
+  "ScalarArea": {
+   "Value": 1.968118127917069,
+   "Unit": "m^2"
+  }
+ },
+ "BasalMetabolicRate": {
+  "ScalarPower": {
+   "Value": 1737.3477467513003,
+   "Unit": "kcal/day"
+  }
+ },
+ "BloodVolumeBaseline": {
+  "ScalarVolume": {
+   "Value": 5517.734437810328,
+   "Unit": "mL"
+  }
+ },
+ "DiastolicArterialPressureBaseline": {
+  "ScalarPressure": {
+   "Value": 73.5,
+   "Unit": "mmHg"
+  }
+ },
+ "HeartRateBaseline": {
+  "ScalarFrequency": {
+   "Value": 72,
+   "Unit": "1/min"
+  }
+ },
+ "MeanArterialPressureBaseline": {
+  "ScalarPressure": {
+   "Value": 87,
+   "Unit": "mmHg"
+  }
+ },
+ "PulsePressureBaseline": {
+  "ScalarPressure": {
+   "Value": 40.5,
+   "Unit": "mmHg"
+  }
+ },
+ "RespirationRateBaseline": {
+  "ScalarFrequency": {
+   "Value": 12,
+   "Unit": "1/min"
+  }
+ },
+ "SystolicArterialPressureBaseline": {
+  "ScalarPressure": {
+   "Value": 114,
+   "Unit": "mmHg"
+  }
+ },
+ "TidalVolumeBaseline": {
+  "ScalarVolume": {
+   "Value": 0.5270999999999999,
+   "Unit": "L"
+  }
+ },
+ "HeartRateMaximum": {
+  "ScalarFrequency": {
+   "Value": 177.2,
+   "Unit": "1/min"
+  }
+ },
+ "HeartRateMinimum": {
+  "ScalarFrequency": {
+   "Value": 0.001,
+   "Unit": "1/min"
+  }
+ },
+ "ExpiratoryReserveVolume": {
+  "ScalarVolume": {
+   "Value": 1.0542,
+   "Unit": "L"
+  }
+ },
+ "FunctionalResidualCapacity": {
+  "ScalarVolume": {
+   "Value": 2.259,
+   "Unit": "L"
+  }
+ },
+ "InspiratoryCapacity": {
+  "ScalarVolume": {
+   "Value": 3.765,
+   "Unit": "L"
+  }
+ },
+ "InspiratoryReserveVolume": {
+  "ScalarVolume": {
+   "Value": 3.2379000000000002,
+   "Unit": "L"
+  }
+ },
+ "ResidualVolume": {
+  "ScalarVolume": {
+   "Value": 1.2047999999999999,
+   "Unit": "L"
+  }
+ },
+ "TotalLungCapacity": {
+  "ScalarVolume": {
+   "Value": 6.024,
+   "Unit": "L"
+  }
+ },
+ "VitalCapacity": {
+  "ScalarVolume": {
+   "Value": 4.8192,
+   "Unit": "L"
+  }
+ }
+}
+
+[INFO] [0(s)] Resetting Substances
+[INFO] [0(s)] Reading substance files from /vol/bitbucket/jw2824/Pulse/builds/install/bin
+[INFO] [0(s)] Initializing Configuration
+[INFO] [0(s)] Merging OnDisk Configuration
+[INFO] [0(s)] Creating Circuits and Compartments
+[INFO] [0(s)] Setting Up Cardiovascular
+[INFO] [0(s)] Setting Up Renal
+[INFO] [0(s)] Setting Up Tissue
+[INFO] [0(s)] Setting Up Gastrointestinal
+[INFO] [0(s)] Setting Up ECMO
+[INFO] [0(s)] Setting Up External Temperature
+[INFO] [0(s)] Setting Up Internal Temperature
+[INFO] [0(s)] Setting Up Respiratory
+[INFO] [0(s)] Setting Up Anesthesia Machine
+[INFO] [0(s)] Setting Up BagValveMask
+[INFO] [0(s)] Setting Up Inhaler
+[INFO] [0(s)] Setting Up MechanicalVentilation
+[INFO] [0(s)] Setting Up MechanicalVentilator
+[INFO] [0(s)] Setting Up Nasal Cannula
+[INFO] [0(s)] Setting Up NonRebreather Mask
+[INFO] [0(s)] Setting Up Simple Mask
+[INFO] [0(s)] Initializing Gas Substances
+[INFO] [0(s)] Initializing Liquid Substances
+[INFO] [0(s)] Initializing Models
+[INFO] [0(s)] Tuning to patient parameters : HeartRate(bpm):72 Systolic(mmHg):114 Diastolic(mmHg):73.5
+[INFO] [0(s)] We are stable at 77.18
+[INFO] [0(s)] Tuning paths, Current values : HeartRate(bpm):72 Systolic(mmHg):112.189 Diastolic(mmHg):93.2097 Cardiac Output(mL/min):5178.87 Mean CVP(mmHg):4.21738 MAP(mmHg):103.441 BloodVolume(mL): 5490.18
+[INFO] [0(s)] We are stable at 117.5
+[INFO] [0(s)] Tuning paths, Current values : HeartRate(bpm):72 Systolic(mmHg):119.941 Diastolic(mmHg):84.5573 Cardiac Output(mL/min):5169.56 Mean CVP(mmHg):4.21685 MAP(mmHg):103.241 BloodVolume(mL): 5490.06
+[INFO] [0(s)] We are stable at 187.22
+[INFO] [0(s)] Tuning paths, Current values : HeartRate(bpm):72 Systolic(mmHg):114.217 Diastolic(mmHg):75.433 Cardiac Output(mL/min):5724.2 Mean CVP(mmHg):4.64713 MAP(mmHg):96.18 BloodVolume(mL): 5490.29
+[INFO] [0(s)] We are stable at 227.54
+[INFO] [0(s)] Tuning paths, Current values : HeartRate(bpm):72 Systolic(mmHg):113.577 Diastolic(mmHg):74.384 Cardiac Output(mL/min):5791.12 Mean CVP(mmHg):4.69915 MAP(mmHg):95.3675 BloodVolume(mL): 5490.47
+[INFO] [0(s)] We are stable at 245.18
+[INFO] [0(s)] Successfully tuned circuit (No Tissues). Final values : HeartRate(bpm):72 Systolic(mmHg):114.32 Diastolic(mmHg):73.6137 Cardiac Output(mL/min):5791.77 Mean CVP(mmHg):4.69983 MAP(mmHg):95.3694 BloodVolume(mL): 5490.55
+[INFO] [0(s)] Tuning Tissue resistances at 245.2s
+[INFO] [0(s)]   Initial BoneT2ToBoneT1 Flow : -0.00280274(mL/s)
+[INFO] [0(s)]   Initial BoneT2ToBoneT1 Resistance : 1904.76(mmHg s/mL)
+[INFO] [0(s)]   Initial BrainT2ToBrainT1 Flow : -1.70593e-06(mL/s)
+[INFO] [0(s)]   Initial BrainT2ToBrainT1 Resistance : 13793.1(mmHg s/mL)
+[INFO] [0(s)]   Initial FatT2ToFatT1 Flow : -0.00438153(mL/s)
+[INFO] [0(s)]   Initial FatT2ToFatT1 Resistance : 1235.08(mmHg s/mL)
+[INFO] [0(s)]   Initial GutT2ToGutT1 Flow : -0.000279184(mL/s)
+[INFO] [0(s)]   Initial GutT2ToGutT1 Resistance : 19607.8(mmHg s/mL)
+[INFO] [0(s)]   Initial LiverT2ToLiverT1 Flow : -0.000433867(mL/s)
+[INFO] [0(s)]   Initial LiverT2ToLiverT1 Resistance : 11111.1(mmHg s/mL)
+[INFO] [0(s)]   Initial LeftKidneyT2ToLeftKidneyT1 Flow : 0.000116284(mL/s)
+[INFO] [0(s)]   Initial LeftKidneyT2ToLeftKidneyT1 Resistance : 129032(mmHg s/mL)
+[INFO] [0(s)]   Initial RightKidneyT2ToRightKidneyT1 Flow : 0.000116284(mL/s)
+[INFO] [0(s)]   Initial RightKidneyT2ToRightKidneyT1 Resistance : 129032(mmHg s/mL)
+[INFO] [0(s)]   Initial LeftLungT2ToLeftLungT1 Flow : 2.55072e-05(mL/s)
+[INFO] [0(s)]   Initial LeftLungT2ToLeftLungT1 Resistance : 84210.5(mmHg s/mL)
+[INFO] [0(s)]   Initial MuscleT2ToMuscleT1 Flow : -0.0111085(mL/s)
+[INFO] [0(s)]   Initial MuscleT2ToMuscleT1 Resistance : 689.655(mmHg s/mL)
+[INFO] [0(s)]   Initial MyocardiumT2ToMyocardiumT1 Flow : -6.69131e-05(mL/s)
+[INFO] [0(s)]   Initial MyocardiumT2ToMyocardiumT1 Resistance : 60606.1(mmHg s/mL)
+[INFO] [0(s)]   Initial RightLungT2ToRightLungT1 Flow : 2.71693e-05(mL/s)
+[INFO] [0(s)]   Initial RightLungT2ToRightLungT1 Resistance : 76190.5(mmHg s/mL)
+[INFO] [0(s)]   Initial SkinT2ToSkinT1 Flow : -1.77893e-05(mL/s)
+[INFO] [0(s)]   Initial SkinT2ToSkinT1 Resistance : 6060.61(mmHg s/mL)
+[INFO] [0(s)]   Initial SpleenT2ToSpleenT1 Flow : -3.38045e-05(mL/s)
+[INFO] [0(s)]   Initial SpleenT2ToSpleenT1 Resistance : 133333(mmHg s/mL)
+[INFO] [0(s)] Tuning 9/13 paths at 265.22s
+[INFO] [0(s)] Tuning 9/13 paths at 285.24s
+[INFO] [0(s)] Tuning 8/13 paths at 305.26s
+[INFO] [0(s)] Tuning 6/13 paths at 325.28s
+[INFO] [0(s)] Tuning 3/13 paths at 345.3s
+[INFO] [0(s)] Tuning 1/13 paths at 365.32s
+[INFO] [0(s)] Tuning 0/13 paths at 385.34s
+[INFO] [0(s)] Finalizing CV Circuit...
+[INFO] [0(s)] Successfully tuned tissue circuit at 415.36s
+[INFO] [0(s)]   Final BoneT2ToBoneT1 Resistance : 476.19(mmHg s/mL)
+[INFO] [0(s)]   Final BoneT2ToBoneT1 Flow : -0.0002154(mL/s)
+[INFO] [0(s)]   Final BrainT2ToBrainT1 Resistance : 1724.14(mmHg s/mL)
+[INFO] [0(s)]   Final BrainT2ToBrainT1 Flow : -2.63534e-06(mL/s)
+[INFO] [0(s)]   Final FatT2ToFatT1 Resistance : 617.541(mmHg s/mL)
+[INFO] [0(s)]   Final FatT2ToFatT1 Flow : -6.45848e-05(mL/s)
+[INFO] [0(s)]   Final GutT2ToGutT1 Resistance : 1225.49(mmHg s/mL)
+[INFO] [0(s)]   Final GutT2ToGutT1 Flow : 9.22884e-07(mL/s)
+[INFO] [0(s)]   Final LiverT2ToLiverT1 Resistance : 347.222(mmHg s/mL)
+[INFO] [0(s)]   Final LiverT2ToLiverT1 Flow : 2.248e-06(mL/s)
+[INFO] [0(s)]   Final LeftKidneyT2ToLeftKidneyT1 Resistance : 129032(mmHg s/mL)
+[INFO] [0(s)]   Final LeftKidneyT2ToLeftKidneyT1 Flow : 0.000134679(mL/s)
+[INFO] [0(s)]   Final RightKidneyT2ToRightKidneyT1 Resistance : 129032(mmHg s/mL)
+[INFO] [0(s)]   Final RightKidneyT2ToRightKidneyT1 Flow : 0.000134679(mL/s)
+[INFO] [0(s)]   Final LeftLungT2ToLeftLungT1 Resistance : 10526.3(mmHg s/mL)
+[INFO] [0(s)]   Final LeftLungT2ToLeftLungT1 Flow : 1.19899e-05(mL/s)
+[INFO] [0(s)]   Final MuscleT2ToMuscleT1 Resistance : 689.655(mmHg s/mL)
+[INFO] [0(s)]   Final MuscleT2ToMuscleT1 Flow : -3.02859e-05(mL/s)
+[INFO] [0(s)]   Final MyocardiumT2ToMyocardiumT1 Resistance : 3787.88(mmHg s/mL)
+[INFO] [0(s)]   Final MyocardiumT2ToMyocardiumT1 Flow : -1.20933e-06(mL/s)
+[INFO] [0(s)]   Final RightLungT2ToRightLungT1 Resistance : 9523.81(mmHg s/mL)
+[INFO] [0(s)]   Final RightLungT2ToRightLungT1 Flow : 1.17324e-05(mL/s)
+[INFO] [0(s)]   Final SkinT2ToSkinT1 Resistance : 189.394(mmHg s/mL)
+[INFO] [0(s)]   Final SkinT2ToSkinT1 Flow : 1.13533e-05(mL/s)
+[INFO] [0(s)]   Final SpleenT2ToSpleenT1 Resistance : 2083.33(mmHg s/mL)
+[INFO] [0(s)]   Final SpleenT2ToSpleenT1 Flow : 6.09652e-07(mL/s)
+[INFO] [0(s)] Successfully tuned circuit with tissue resistances. Final values : HeartRate(bpm):72 Systolic(mmHg):114.311 Diastolic(mmHg):73.606 Cardiac Output(mL/min):5791.92 Mean CVP(mmHg):4.69886 MAP(mmHg):95.3607 BloodVolume(mL): 5488.15
+[INFO] [0(s)] Cardiovascular Graph does not have cmpt Pericardium
+[INFO] [0(s)] [Event Stabilizing 1]  Engine is stabilizing
+[INFO] [10.02(s)] Converging System... it took 0.927s to simulate the past 10s
+[INFO] [20.04(s)] Converging System... it took 0.923s to simulate the past 10s
+[INFO] [27.1(s)] 27.1s - Resetting the target for TidalVolume to 0.374886, the last target value was 0.404409
+[INFO] [30.06(s)] Converging System... it took 0.922s to simulate the past 10s
+[INFO] [32.56(s)] 32.56s - Resetting the target for OxygenSaturation to 0.984419, the last target value was 0.986887
+[INFO] [33.18(s)] 33.18s - Resetting the target for TidalVolume to 0.348417, the last target value was 0.374886
+[INFO] [39.08(s)] 39.08s - Resetting the target for TidalVolume to 0.332062, the last target value was 0.348417
+[INFO] [40.08(s)] Converging System... it took 0.928s to simulate the past 10s
+[INFO] [40.12(s)] 40.12s - Resetting the target for OxygenSaturation to 0.981941, the last target value was 0.984419
+[INFO] [44.58(s)] 44.58s - Resetting the target for TidalVolume to 0.324671, the last target value was 0.332062
+[INFO] [47.7(s)] 47.7s - Resetting the target for OxygenSaturation to 0.979475, the last target value was 0.981941
+[INFO] [50.1(s)] Converging System... it took 0.928s to simulate the past 10s
+[INFO] [54.2(s)] 54.2s - Resetting the target for TidalVolume to 0.331282, the last target value was 0.324671
+[INFO] [56.06(s)] 56.06s - Resetting the target for OxygenSaturation to 0.977006, the last target value was 0.979475
+[INFO] [58.54(s)] 58.54s - Resetting the target for TidalVolume to 0.347588, the last target value was 0.331282
+[INFO] [60.12(s)] Converging System... it took 0.929s to simulate the past 10s
+[INFO] [62.76(s)] 62.76s - Resetting the target for TidalVolume to 0.376064, the last target value was 0.347588
+[INFO] [67.02(s)] 67.02s - Resetting the target for TidalVolume to 0.417493, the last target value was 0.376064
+[INFO] [70.14(s)] Converging System... it took 0.929s to simulate the past 10s
+[INFO] [71.42(s)] 71.42s - Resetting the target for TidalVolume to 0.466583, the last target value was 0.417493
+[INFO] [76(s)] 76s - Resetting the target for TidalVolume to 0.512387, the last target value was 0.466583
+[INFO] [80.16(s)] Converging System... it took 0.923s to simulate the past 10s
+[INFO] [80.72(s)] 80.72s - Resetting the target for TidalVolume to 0.546606, the last target value was 0.512387
+[INFO] [85.58(s)] 85.58s - Resetting the target for TidalVolume to 0.564794, the last target value was 0.546606
+[INFO] [90.18(s)] Converging System... it took 0.924s to simulate the past 10s
+[INFO] [90.56(s)] 90.56s - Resetting the target for TidalVolume to 0.568769, the last target value was 0.564794
+[INFO] [95.6(s)] 95.6s - Resetting the target for TidalVolume to 0.561199, the last target value was 0.568769
+[INFO] [100.2(s)] Converging System... it took 0.926s to simulate the past 10s
+[INFO] [100.7(s)] 100.7s - Resetting the target for TidalVolume to 0.546373, the last target value was 0.561199
+[INFO] [105.86(s)] 105.86s - Resetting the target for TidalVolume to 0.528486, the last target value was 0.546373
+[INFO] [110.22(s)] Converging System... it took 0.926s to simulate the past 10s
+[INFO] [111.02(s)] 111.02s - Resetting the target for TidalVolume to 0.51089, the last target value was 0.528486
+[INFO] [116.16(s)] 116.16s - Resetting the target for TidalVolume to 0.496143, the last target value was 0.51089
+[INFO] [120.24(s)] Converging System... it took 0.929s to simulate the past 10s
+[INFO] [121.28(s)] 121.28s - Resetting the target for TidalVolume to 0.485588, the last target value was 0.496143
+[INFO] [126.34(s)] 126.34s - Resetting the target for TidalVolume to 0.479763, the last target value was 0.485588
+[INFO] [130.26(s)] Converging System... it took 0.923s to simulate the past 10s
+[INFO] [130.78(s)] 130.78s - Resetting the target for OxygenSaturation to 0.97456, the last target value was 0.977006
+[INFO] [136.3(s)] 136.3s - Resetting the target for TidalVolume to 0.481903, the last target value was 0.479763
+[INFO] [140.28(s)] Converging System... it took 0.928s to simulate the past 10s
+[INFO] [141.22(s)] 141.22s - Resetting the target for TidalVolume to 0.488628, the last target value was 0.481903
+[INFO] [146.12(s)] 146.12s - Resetting the target for TidalVolume to 0.497663, the last target value was 0.488628
+[INFO] [150.3(s)] Converging System... it took 0.929s to simulate the past 10s
+[INFO] [151(s)] 151s - Resetting the target for TidalVolume to 0.507622, the last target value was 0.497663
+[INFO] [155.9(s)] 155.9s - Resetting the target for TidalVolume to 0.517473, the last target value was 0.507622
+[INFO] [160.32(s)] Converging System... it took 0.929s to simulate the past 10s
+[INFO] [160.82(s)] 160.82s - Resetting the target for TidalVolume to 0.525859, the last target value was 0.517473
+[INFO] [165.76(s)] 165.76s - Resetting the target for TidalVolume to 0.531833, the last target value was 0.525859
+[INFO] [170.34(s)] Converging System... it took 0.934s to simulate the past 10s
+[INFO] [170.72(s)] 170.72s - Resetting the target for TidalVolume to 0.535063, the last target value was 0.531833
+[INFO] [180.36(s)] Converging System... it took 0.928s to simulate the past 10s
+[INFO] [185.72(s)] 185.72s - Resetting the target for TidalVolume to 0.531256, the last target value was 0.535063
+[INFO] [190.38(s)] Converging System... it took 0.926s to simulate the past 10s
+[INFO] [190.74(s)] 190.74s - Resetting the target for TidalVolume to 0.52784, the last target value was 0.531256
+[INFO] [195.76(s)] 195.76s - Resetting the target for TidalVolume to 0.524631, the last target value was 0.52784
+[INFO] [200.4(s)] Converging System... it took 0.929s to simulate the past 10s
+[INFO] [200.78(s)] 200.78s - Resetting the target for TidalVolume to 0.522169, the last target value was 0.524631
+[INFO] [205.78(s)] 205.78s - Resetting the target for TidalVolume to 0.520774, the last target value was 0.522169
+[INFO] [210.42(s)] Converging System... it took 0.933s to simulate the past 10s
+[INFO] [220.44(s)] Converging System... it took 0.926s to simulate the past 10s
+[INFO] [220.74(s)] 220.74s - Resetting the target for TidalVolume to 0.523555, the last target value was 0.520774
+[INFO] [221.38(s)] 221.38s - Resetting the target for SkinTemperature to 32.9062, the last target value was 32.9887
+[INFO] [225.7(s)] 225.7s - Resetting the target for TidalVolume to 0.526343, the last target value was 0.523555
+[INFO] [230.46(s)] Converging System... it took 0.94s to simulate the past 10s
+[INFO] [230.66(s)] 230.66s - Resetting the target for TidalVolume to 0.529423, the last target value was 0.526343
+[INFO] [235.62(s)] 235.62s - Resetting the target for TidalVolume to 0.532359, the last target value was 0.529423
+[INFO] [240.48(s)] Converging System... it took 0.932s to simulate the past 10s
+[INFO] [240.58(s)] 240.58s - Resetting the target for TidalVolume to 0.534799, the last target value was 0.532359
+[INFO] [245.56(s)] 245.56s - Resetting the target for TidalVolume to 0.536522, the last target value was 0.534799
+[INFO] [250.5(s)] Converging System... it took 0.929s to simulate the past 10s
+[INFO] [260.52(s)] Converging System... it took 0.931s to simulate the past 10s
+[INFO] [260.58(s)] We have passed required and optional convergence criteria.
+[INFO] [260.58(s)] Convergence took 24.2s to simulate 261s to get engine to a steady state
+[INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient heart rate = 72(1/min)
+[INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient diastolic arterial pressure = 73.5794(mmHg)
+[INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient systolic arterial pressure = 114.255(mmHg)
+[INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient mean arterial pressure = 95.322(mmHg)
+[INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient tidal volume = 0.537377 L.
+[INFO] [260.58(s)] Initial Stabilization Homeostasis: Patient inspiratory reserve volume = 3.22762 L.
+[INFO] [260.58(s)] Activating Chemoreceptors
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient heart rate = 72(1/min)
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient diastolic arterial pressure = 73.5794(mmHg)
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient systolic arterial pressure = 114.255(mmHg)
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient mean arterial pressure = 95.322(mmHg)
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient tidal volume = 0.537377 L.
+[INFO] [260.58(s)] Secondary Stabilization Homeostasis: Patient inspiratory reserve volume = 3.22762 L.
+[INFO] [260.58(s)] Activating Baroreceptors
+[INFO] [260.58(s)] [Event Stabilizing 0]  Engine completed stabilizing
+[INFO] [0(s)] Starting Patient heart rate = 72(1/min)
+[INFO] [0(s)] Starting Patient diastolic arterial pressure = 73.5794(mmHg)
+[INFO] [0(s)] Starting Patient systolic arterial pressure = 114.255(mmHg)
+[INFO] [0(s)] Starting Patient mean arterial pressure = 95.322(mmHg)
+[INFO] [0(s)] Starting Patient tidal volume = 0.537377 L.
+[INFO] [0(s)] Starting Patient inspiratory reserve volume = 3.22762 L.
+[INFO] [0(s)] [Initial SimTime(s)] 0(s)
+[INFO] [0(s)] [Action]
+{
+ "PatientAction": {
+  "Hemorrhage": {
+   "PatientAction": {
+    "Action": {
+     "Comment": ""
+    }
+   },
+   "Compartment": "RightLeg",
+   "Type": "External",
+   "Severity": {
+    "Scalar0To1": {
+     "Value": 0.8,
+     "Unit": "",
+     "ReadOnly": false
+    }
+   }
+  }
+ }
+}
+
+[INFO] [368.94(s)] [Event Tachycardia 1]  Patient has Tachycardia
+[INFO] [460.34(s)] Baroreceptors Saturated 
+[INFO] [471.88(s)] Baroreceptors Saturated 
+[INFO] [498.88(s)] Starting Baroreceptor timer 
+[INFO] [504.82(s)] [Event Antidiuresis 1]  Patient has Antidiuresis
+[INFO] [574.58(s)] [Event IntracranialHypotension 1]  Patient has Intracranial Hypotension
+[INFO] [674.34(s)] [Event BrainOxygenDeficit 1]  Oxygen tension in the brain is dangerously low
+[INFO] [693.68(s)] [Event RespiratoryAlkalosis 1]  Patient has Respiratory Alkalosis
+[INFO] [740.94(s)] [Event RespiratoryAlkalosis 0]  Patient no longer has Respiratory Alkalosis
+[INFO] [766.18(s)] [Event Hypoxia 1]  Patient has Hypoxia
+[INFO] [776.22(s)] [Event Hypernatremia 1]  Patient has Hypernatremia
+[INFO] [889.5(s)] [Event HypovolemicShock 1]  Patient is in Hypovolemic Shock
+[INFO] [918.9(s)] Baroreceptor MAP Baseline updated to 77.0051 mmHg
+[INFO] [0(s)] Clearing engine
+[INFO] [Final SimTime(s)] 0(s)

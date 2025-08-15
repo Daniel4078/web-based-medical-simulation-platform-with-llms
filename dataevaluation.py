@@ -90,8 +90,9 @@ def hybird(RAG, LLM, rp, mode, sp, extra):
                 temp[-1] = "the LLM's per step report is not in correct format!"
             else:
                 temp[2:-1] = report
+        print(temp)
         combined.append(temp)
-    results = pd.DataFrame(data=combined, columns=titles)
+    results = pd.DataFrame(data=combined, columns=titles_hybird)
     results.to_excel(rp, index=False, index_label=False)
     return None
 
@@ -102,13 +103,13 @@ def getstatedetail(reply):
     return s.groups() if s is not None else "state is not in correct format!"  # tuple of (time, age, gender, ethnicity, diagnosis, symptoms, signs, treatments, tests, body_temperature,respiratory_rate,heart_rate,pain_score,level_of_alertness,blood_oxygen_saturation,mean_arterial_pressure )
 
 def getreportdetail(reply):
-    s = re.findall(r'<medical_symptoms description="abnormalities currently or were experienced by virtual patient">([\S\s]+?)<\/medical_symptoms>\n *<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)<\/medical_signs>\n *<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<AVPU_scale range="Alert\/Verbal\/Pain\/Unresponsive">(Alert|Verbal|Pain|Unresponsive)<\/AVPU_scale>\n +<Systolic_Diastolic_arterial_pressure unit="mmHg">([\d.]+)\/([\d.]+)<\/Systolic_Diastolic_arterial_pressure>\n *<\/nursing_observations>', reply)
+    s = re.findall(r'<medical_symptoms description="abnormalities currently or were experienced by virtual patient">([\S\s]+?)<\/medical_symptoms>\n *<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)<\/medical_signs>\n *<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<AVPU_scale range="Alert\/Verbal\/Pain\/Unresponsive">(Alert|Verbal|Pain|Unresponsive)<\/AVPU_scale>\n +<systolic_diastolic_arterial_pressure unit="mmHg">([\d.]+)\/([\d.]+)<\/systolic_diastolic_arterial_pressure>\n *<\/nursing_observations>', reply)
     return s[-1] if len(s) != 0 else None
 
 
 for mode in [0,1,2]:
     for extra,sp in [(False, False),(True, False),(False, True)]:
-        for hybrid in [False]:
+        for hybrid in [True]:
             if hybrid:
                 result_path = "Hybrid"
                 path_rag = "Hybrid_RAG"
