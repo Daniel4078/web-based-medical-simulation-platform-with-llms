@@ -33,7 +33,7 @@ to interacting with the virtual patient through various commands, by chatting wi
 "create_vector_db.py": code that reads the Pulse txt documents in RAG/data to chunk and store them as vectors for RAG.
 
 Please go through the steps below to set up the environment:
-1. unzip from "unslothenv.zip" in the repo and activate the python virtual environment "unslothenv" (contains all the libraries needed, need external cuda 12.4.0 support). Or install unsloth youself by following the guidance on https://docs.unsloth.ai/get-started/installing-+-updating/pip-install
+1. unzip the "unslothenv.zip" (https://drive.google.com/file/d/1Ih8U32rcuc2j5rDg0HSaPwKyjioBpacH/view?usp=sharing) to get the folder containing the python virtual environment "unslothenv". It contains all the libraries needed to run the code, though you need external cuda 12.4.0 support.
 2. download LLM model grimjim/HuatuoSkywork-o1-Llama-3.1-8B through commandline **_to a local folder named "HuatuoSkywork" on the same level of this repo's folder_**: `$ hf download grimjim/HuatuoSkywork-o1-Llama-3.1-8B --local-dir HuatuoSkywork`
 2. download the RAG dense embedder NeuML/pubmedbert-base-embeddings through commandline **_to a local folder named "PubMedBERT_Embed" on the same level of this repo's folder_**: `$ hf download NeuML/pubmedbert-base-embeddings --local-dir PubMedBERT_Embed`
 3. download the RAG sparse embedder Qdrant/bm25 through commandline **_to a local folder named "BM25" on the same level of this repo's folder_**: `$ hf download Qdrant/bm25 --local-dir BM25`
