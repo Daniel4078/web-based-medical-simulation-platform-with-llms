@@ -1,10 +1,14 @@
 import pandas as pd
 import re
+
 titles = ["index", "CoreTemperature(degC) PE", "CoreTemperature(degC) LLM", "RespirationRate(1/min) PE",
           "RespirationRate(1/min) LLM", "HeartRate(1/min) PE", "HeartRate(1/min) LLM", "OxygenSaturation PE",
           "OxygenSaturation LLM", "MeanArterialPressure(mmHg) PE", "MeanArterialPressure(mmHg) LLM", "extra notes"]
 
-titles_hybird = ["index", "RAG", "Signs", "Symptoms", "Body Temperature(degC)", "RespirationRate(1/min)", "HeartRate(1/min)", "AVPU scale", "Systolic arterial pressure(mmHg)", "Diastolic arterial pressure (mmHg)", "extra notes"]
+titles_hybird = ["index", "RAG", "Signs", "Symptoms", "Body Temperature(degC)", "RespirationRate(1/min)",
+                 "HeartRate(1/min)", "AVPU scale", "Systolic arterial pressure(mmHg)",
+                 "Diastolic arterial pressure (mmHg)", "extra notes"]
+
 
 def vs(pe, llm, rp, mode, sp, extra):
     combined = []
@@ -68,22 +72,23 @@ def vs(pe, llm, rp, mode, sp, extra):
     results.to_excel(rp, index=False, index_label=False)
     return None
 
+
 def hybird(RAG, LLM, rp, mode, sp, extra):
     combined = []
     # extract the signs and symptoms for quality check, extract the nursing observation numbers for consistency check.
     # extract the RAG conclusion for correctness check.
     for i in range(10):
-        temp = [""]*11
+        temp = [""] * 11
         temp[0] = i
         temp[1] = RAG.iat[0, i]
         raw = LLM.iat[0, i]
         if sp and (i == 5 or i == 8):
-            temp[-1]="this step is responding to inspection/question"
-            ans = re.findall(r'<answer>([\S\s]+?)<\/answer>',raw)
+            temp[-1] = "this step is responding to inspection/question"
+            ans = re.findall(r'<answer>([\S\s]+?)<\/answer>', raw)
             if len(ans) == 0:
-                temp[2]="LLM fails to output the response in the correct format!"
+                temp[2] = "LLM fails to output the response in the correct format!"
             else:
-                temp[2]=ans[-1]
+                temp[2] = ans[-1]
         else:
             report = getreportdetail(raw)
             if report is None:
@@ -96,24 +101,28 @@ def hybird(RAG, LLM, rp, mode, sp, extra):
     results.to_excel(rp, index=False, index_label=False)
     return None
 
+
 def getstatedetail(reply):
     s = re.search(
         r'<state>\n +<time_elapsed_since_simulation_starts unit="minute">([\d.]+)<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>(\d+)<\/age>\n +<gender range="Male\/Female">(\w+)<\/gender>\n +<ethnicity>([\S\s]+?)<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">([\S\s]+?)<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">([\S\s]+?)\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">([\S\s]*?)\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">([\S\s]*?)\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">([\d.]+)<\/core_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<pain_score range="integer from 0 to 10"(?: notice= "0 if unconscious")?>([\d.]+)<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">([\S\s]*?)<\/level_of_alertness>\n +<blood_oxygen_saturation>([\d.]+)<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>([\d.]+)<\/mean_arterial_pressure>\n +<\/nursing_observations>\n *<\/state>',
         reply)
     return s.groups() if s is not None else "state is not in correct format!"  # tuple of (time, age, gender, ethnicity, diagnosis, symptoms, signs, treatments, tests, body_temperature,respiratory_rate,heart_rate,pain_score,level_of_alertness,blood_oxygen_saturation,mean_arterial_pressure )
 
+
 def getreportdetail(reply):
-    s = re.findall(r'<medical_symptoms description="abnormalities currently or were experienced by virtual patient">([\S\s]+?)<\/medical_symptoms>\n *<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)<\/medical_signs>\n *<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<AVPU_scale range="Alert\/Verbal\/Pain\/Unresponsive">(Alert|Verbal|Pain|Unresponsive)<\/AVPU_scale>\n +<systolic_diastolic_arterial_pressure unit="mmHg">([\d.]+)\/([\d.]+)<\/systolic_diastolic_arterial_pressure>\n *<\/nursing_observations>', reply)
+    s = re.findall(
+        r'<medical_symptoms description="abnormalities currently or were experienced by virtual patient">([\S\s]+?)<\/medical_symptoms>\n *<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)<\/medical_signs>\n *<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<AVPU_scale range="Alert\/Verbal\/Pain\/Unresponsive">(Alert|Verbal|Pain|Unresponsive)<\/AVPU_scale>\n +<systolic_diastolic_arterial_pressure unit="mmHg">([\d.]+)\/([\d.]+)<\/systolic_diastolic_arterial_pressure>\n *<\/nursing_observations>',
+        reply)
     return s[-1] if len(s) != 0 else None
 
 
-for mode in [0,1,2]:
-    for extra,sp in [(False, False),(True, False),(False, True)]:
+for mode in [0, 1, 2]:
+    for extra, sp in [(False, False), (True, False), (False, True)]:
         for hybrid in [True]:
             if hybrid:
-                result_path = "Hybrid"
-                path_rag = "Hybrid_RAG"
-                path_llm = "Hybrid_LLM"
+                result_path = "Hybrid_results/Hybrid"
+                path_rag = "Hybrid_results/Hybrid_RAG"
+                path_llm = "Hybrid_results/Hybrid_LLM"
                 if mode == 0:
                     path_rag += "_haemorrhage"
                     path_llm += "_haemorrhage"
@@ -139,9 +148,9 @@ for mode in [0,1,2]:
                 RAG_out = pd.read_excel(path_rag, dtype=str)
                 LLM_out = pd.read_excel(path_llm, dtype=str)
             else:
-                result_path = "LLMvsPE"
-                target = "LLMvsPE(PE)"
-                path = "LLMvsPE(LLM)"
+                result_path = "LLMvsPE_results/LLMvsPE"
+                target = "LLMvsPE_results/LLMvsPE(PE)"
+                path = "LLMvsPE_results/LLMvsPE(LLM)"
                 if mode == 0:
                     target += "_haemorrhage"
                     path += "_haemorrhage"
@@ -164,7 +173,7 @@ for mode in [0,1,2]:
                     result_path += "_que"
                 target += ".csv"
                 path += ".xlsx"
-                PE = pd.read_csv(target) 
+                PE = pd.read_csv(target)
                 LLM = pd.read_excel(path, dtype=str)
             result_path += ".xlsx"
             if hybrid:

@@ -10,18 +10,20 @@ import time
 # from transformers import TextStreamer
 # from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import logging
+from os.path import dirname, abspath
 
+CompletePathToThisRepoParentFolder = dirname(dirname(abspath(__file__)))
 logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
-os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
+os.environ['HF_HOME'] = CompletePathToThisRepoParentFolder + '/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
-os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
+os.environ["TRITON_CACHE_DIR"] = CompletePathToThisRepoParentFolder + '/cache'
 
-model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"  # this one think in multiple steps with formatted contents, it thinks very long for higher math accuracy, slow 400 sec for first response
+model_id = CompletePathToThisRepoParentFolder + "/HuatuoSkywork"  # this one think in multiple steps with formatted contents, it thinks very long for higher math accuracy, slow 400 sec for first response
 # it repeats the context in its thinking part a lot, and its final response always formatted like answering a question as a side effect
 filename = None
-# model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkyworkGGUF"  # should be faster, but can not be runned with just transformer (killed due to unknown reason) or unsloth library (AttributeError: module 'transformers.models.bit.modeling_bit' has no attribute 'Linear')
+# model_id = CompletePathToThisRepoParentFolder+"/HuatuoSkyworkGGUF"  # should be faster, but can not be runned with just transformer (killed due to unknown reason) or unsloth library (AttributeError: module 'transformers.models.bit.modeling_bit' has no attribute 'Linear')
 # filename = "HuatuoSkywork-o1-Llama-3.1-8B.i1-Q4_K_M.gguf"  # for quantized gguf format
-# model_id = "/vol/bitbucket/jw2824/individual/HuatuoGPT" # this one's response is much more free form, less controlable, 380 sec for first response
+# model_id = CompletePathToThisRepoParentFolder+"/HuatuoGPT" # this one's response is much more free form, less controlable, 380 sec for first response
 
 # medgemma wants system+user+assistent+user+... pattern
 # model_id = "medgemma27GGUF"
@@ -57,8 +59,8 @@ input_text = "A 69 year old woman with a history of uncontrolled hypertension an
 print("The virtual patient's context: " + input_text)
 messages = [{"role": "system", "content": context}, {"role": "system", "content": input_text}]
 
-# model = AutoModelForCausalLM.from_pretrained(model_id, gguf_file=filename, max_seq_length=3000, torch_dtype="auto", device_map="auto", local_files_only=True, cache_dir="/vol/bitbucket/jw2824/cache")
-# tokenizer = AutoTokenizer.from_pretrained(model_id, gguf_file=filename, local_files_only=True, cache_dir="/vol/bitbucket/jw2824/cache")
+# model = AutoModelForCausalLM.from_pretrained(model_id, gguf_file=filename, max_seq_length=3000, torch_dtype="auto", device_map="auto", local_files_only=True, cache_dir=CompletePathToThisRepoParentFolder+"/cache")
+# tokenizer = AutoTokenizer.from_pretrained(model_id, gguf_file=filename, local_files_only=True, cache_dir=CompletePathToThisRepoParentFolder+"/cache")
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
@@ -68,7 +70,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     # max_lora_rank=32,  # Larger rank = smarter, but slower
     # gpu_memory_utilization=0.6,  # Reduce if out of memory
     local_files_only=True,
-    cache_dir="/vol/bitbucket/jw2824/cache",
+    cache_dir=CompletePathToThisRepoParentFolder + "/cache",
     gguf_file=filename
 )
 

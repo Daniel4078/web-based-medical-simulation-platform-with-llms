@@ -6,21 +6,23 @@ import time
 import re
 import pandas as pd
 from transformers.utils import logging
+from os.path import dirname, abspath
 
+CompletePathToThisRepoParentFolder = dirname(dirname(abspath(__file__)))
 # logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
-os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
+os.environ['HF_HOME'] = CompletePathToThisRepoParentFolder + '/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
-os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
+os.environ["TRITON_CACHE_DIR"] = CompletePathToThisRepoParentFolder + '/cache'
 
-model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"  # average 400-800 second per scene
-# model_id = "/vol/bitbucket/jw2824/individual/HuatuoGPT" # average 1900-2100 second per scene
+model_id = CompletePathToThisRepoParentFolder + "/HuatuoSkywork"  # average 400-800 second per scene
+# model_id = CompletePathToThisRepoParentFolder+"/HuatuoGPT" # average 1900-2100 second per scene
 filename = None
 
 # try out unsloth/medgemma-27b-text-it
 # medgemma wants system+user+assistent+user+... pattern
 # gguf is only for inference through llama.cpp, not in code or for further finetuning
 # the medgemma 8B uses and image+text input that seems to not be supported
-# model_id = "/vol/bitbucket/jw2824/individual/Medgamma27" # even after quantization is too large for current GPU RAM
+# model_id = CompletePathToThisRepoParentFolder + "/Medgamma27" # even after quantization is too large for current GPU RAM
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
@@ -30,23 +32,22 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     # max_lora_rank=32,  # Larger rank = smarter, but slower
     gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
-    cache_dir="/vol/bitbucket/jw2824/cache",
+    cache_dir=CompletePathToThisRepoParentFolder + "/cache",
     gguf_file=filename
 )
 FastLanguageModel.for_inference(model)
 
-from gradio_client import Client
 
-
-def medgemma4bBAPI(prompt):  # only 1 system prompt, may be not suitable
-    client = Client("warshanks/medgemma-4b-it")
-    result = client.predict(
-        message={"text": prompt},
-        param_2=context,
-        param_3=2048,
-        api_name="/chat"
-    )
-    return result
+# from gradio_client import Client
+# def medgemma4bBAPI(prompt):  # only 1 system prompt, may be not suitable
+#     client = Client("warshanks/medgemma-4b-it")
+#     result = client.predict(
+#         message={"text": prompt},
+#         param_2=context,
+#         param_3=2048,
+#         api_name="/chat"
+#     )
+#     return result
 
 
 def getreply(messages):
@@ -128,10 +129,9 @@ The commands you generate do not need to include the reasoning of why they are a
 Your output should not include any explanation or code!
 """
 
-scenes = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/scenarios.csv")
-# tests = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/testsmedgemma.csv")
-tests = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx",
-                      dtype=str)
+scenes = pd.read_csv(dirname(abspath(__file__)) + "/scenarios.csv")
+# tests = pd.read_csv(dirname(abspath(__file__)) + "/testsmedgemma.csv")
+tests = pd.read_excel(dirname(abspath(__file__)) + "/tests.xlsx", dtype=str)
 start = 0  # [0-5) done
 end = 5  # 15
 for row in scenes.itertuples(index=True, name=None):
@@ -167,8 +167,7 @@ for row in scenes.itertuples(index=True, name=None):
     print("time taken to go through " + str(index + 1) + " scenario (seconds): " + str(time.time() - st))
 
 # save the database
-tests.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx",
-               index=False, index_label=False)
-# tests.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
+tests.to_excel(dirname(abspath(__file__)) + "/tests.xlsx", index=False, index_label=False)
+# tests.to_csv(dirname(abspath(__file__)) + "/tests.csv", index=False, index_label=False)
 
 dist.destroy_process_group()

@@ -79,15 +79,16 @@ data = [
     "A person experienced an injury to their right eye after being hit by a tennis ball, resulting in pain and the appearance of a red spot at the macula upon fundus examination.",
 ]
 
-import pandas as pd
-dataset = pd.read_csv('data.csv')
-rows = []
-for context in data:
-    rows.append(pd.Series(
-        [context, "What is the age and sex of the patient?", "response1", "Is the patient conscious?", "response2",
-         "Let the patient lie in bed for one hour.", "response3"]))
-rs = pd.DataFrame(rows)
-rs.rename(columns=str, inplace=True)
-datas = pd.concat([dataset, rs], ignore_index=True)
-print(datas)
-datas.to_csv('data.csv', index=False, index_label=False)
+# import pandas as pd
+#
+# dataset = pd.read_csv('data.csv')
+# rows = []
+# for context in data:
+#     rows.append(pd.Series(
+#         [context, "What is the age and sex of the patient?", "response1", "Is the patient conscious?", "response2",
+#          "Let the patient lie in bed for one hour.", "response3"]))
+# rs = pd.DataFrame(rows)
+# rs.rename(columns=str, inplace=True)
+# datas = pd.concat([dataset, rs], ignore_index=True)
+# print(datas)
+# datas.to_csv('data.csv', index=False, index_label=False)

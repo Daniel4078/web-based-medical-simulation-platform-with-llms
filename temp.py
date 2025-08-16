@@ -1,8 +1,10 @@
 import sys
 import re
-# import logging
-sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/engine/src/python')
-sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
+from os.path import dirname, abspath
+
+CompletePathToThisRepoParentFolder = dirname(dirname(abspath(__file__)))
+sys.path.insert(0, CompletePathToThisRepoParentFolder + '/Pulse/engine/src/python')
+sys.path.insert(0, CompletePathToThisRepoParentFolder + '/Pulse/builds/Innerbuild/src/python')
 
 from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwitch, eSide, eGate, IEventHandler, \
@@ -12,10 +14,11 @@ import pulse.cdm.patient_actions as actions
 import pulse.cdm.bag_valve_mask_actions as BVM
 import pulse.cdm.scalars as scalars
 from pulse.cdm.physiology import SERespiratoryMechanics, eLungCompartment, \
-                                 SECardiovascularMechanicsModifiers, SERespiratoryMechanicsModifiers
+    SECardiovascularMechanicsModifiers, SERespiratoryMechanicsModifiers
 
 from pulse.cdm.engine import IEventHandler, SEEventChange, ILoggerForward, eEvent
 import torch.distributed as dist
+
 # class eHeartRhythm(Enum):
 #     NormalSinus = 0
 #     SinusBradycardia = 1
@@ -31,11 +34,12 @@ import torch.distributed as dist
 # All valid states for Enum eEvent: { Antidiuresis, Bradycardia, Bradypnea, BrainOxygenDeficit, CardiacArrest, CardiogenicShock, CardiovascularCollapse, CriticalBrainOxygenDeficit, Diuresis, Fasciculation, Fatigue, FunctionalIncontinence, Hypercapnia, Hyperglycemia, Hypernatremia, Hyperthermia, Hypoglycemia, Hyponatremia, Hypothermia, Hypoxia, HypovolemicShock, IntracranialHypertension, IntracranialHypotension, IrreversibleState, Ketoacidosis, LacticAcidosis, MassiveHemothorax, MaximumPulmonaryVentilationRate, MediumHemothorax, MetabolicAcidosis, MetabolicAlkalosis, MildDehydration, MinimalHemothorax, ModerateDehydration, ModerateHyperoxemia, ModerateHypocapnia, MyocardiumOxygenDeficit, Natriuresis, NutritionDepleted, RenalHypoperfusion, RespiratoryAcidosis, RespiratoryAlkalosis, SevereDehydration, SevereHyperoxemia, SevereHypocapnia, Stabilizing, StartOfCardiacCycle, StartOfExhale, StartOfInhale, Tachycardia, Tachypnea, AnesthesiaMachineOxygenBottleOneExhausted, AnesthesiaMachineOxygenBottleTwoExhausted, AnesthesiaMachineReliefValveActive, MechanicalVentilatorReliefValveActive, SupplementalOxygenBottleExhausted, NonRebreatherMaskOxygenBagEmpty }
 
 
-
-pulse = PulseEngine(data_root_dir="/vol/bitbucket/jw2824/Pulse/builds/install/bin")
+pulse = PulseEngine(data_root_dir=CompletePathToThisRepoParentFolder + "/Pulse/builds/install/bin")
 pc = SEPatientConfiguration()
-pc.set_data_root_dir("/vol/bitbucket/jw2824/Pulse/builds/install/bin")
+pc.set_data_root_dir(CompletePathToThisRepoParentFolder + "/Pulse/builds/install/bin")
 pulse.set_log_filename("Hybrid.log")
+
+
 # pulse.log_to_console(True)
 
 # capture events happened, prepare to further provide info than pure requested data
@@ -52,6 +56,7 @@ class MyEventHandler(IEventHandler):
 
 events = MyEventHandler()
 
+
 def get_events():
     triggers = events.current
     activated = ""
@@ -63,7 +68,7 @@ def get_events():
             else:
                 return_text += ("; ")
                 activated += return_text
-    print("current events: "+activated)
+    print("current events: " + activated)
 
 
 class heart_rhythm_logger(ILoggerForward):
@@ -76,10 +81,10 @@ class heart_rhythm_logger(ILoggerForward):
     # def forward_debug(self, msg: str):
     #     print(msg)
     def forward_info(self, msg: str):
-        t = re.search(r'\[[\S\s]+?\] Switching heart rhythm to ([\w]+)',msg)
+        t = re.search(r'\[[\S\s]+?\] Switching heart rhythm to ([\w]+)', msg)
         if t is not None:
             self.current = t.group(1)
-            print("current heart rythm: "+self.current)
+            print("current heart rythm: " + self.current)
     # def forward_warning(self, msg: str):
     #     print(msg)
     # def forward_error(self, msg: str):
@@ -92,8 +97,8 @@ pulse.set_event_handler(events)
 
 pulse.set_log_listener(heart_rhythm_logger())
 # NOTE: No data requests are being provided, so Pulse will return the default vitals data
-# pulse.serialize_from_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/states/Soldier@0s.json", None)
-pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/StandardMale.json")
+# pulse.serialize_from_file(CompletePathToThisRepoParentFolder+"/Pulse/builds/install/bin/states/Soldier@0s.json", None)
+pc.set_patient_file(CompletePathToThisRepoParentFolder + "/Pulse/builds/install/bin/patients/StandardMale.json")
 # pneumonia = pc.get_conditions().get_pneumonia()
 # pneumonia.get_severity(eLungCompartment.LeftLung).set_value(1)
 # pneumonia.get_severity(eLungCompartment.RightLung).set_value(1)
@@ -126,7 +131,8 @@ if not pulse.initialize_engine(pc, None):
 # ventilation.get_pressure().set_value(.2, scalars.PressureUnit.psi)
 # ventilation.set_state(eSwitch.On)
 # pulse.process_action(ventilation)
-from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, eMechanicalVentilator_PressureControlMode
+from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, \
+    eMechanicalVentilator_PressureControlMode
 
 # pc_ac = SEMechanicalVentilatorPressureControl()
 # pc_ac.set_connection(eSwitch.On)
@@ -212,7 +218,7 @@ from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressu
 # print(results)
 # pulse.print_results()
 # get_events()
-arryhthmia =actions.SEArrhythmia()
+arryhthmia = actions.SEArrhythmia()
 arryhthmia.set_rhythm(actions.eHeartRhythm.CoarseVentricularFibrillation)
 pulse.process_action(arryhthmia)
 pulse.advance_time_s(10)

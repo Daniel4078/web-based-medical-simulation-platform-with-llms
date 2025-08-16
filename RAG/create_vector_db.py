@@ -7,8 +7,10 @@ from qdrant_client import QdrantClient, models
 from langchain_core.documents import Document
 from uuid import uuid4
 import settings
+from os.path import dirname, abspath
 
-os.environ['FASTEMBED_CACHE_PATH'] = '/vol/bitbucket/jw2824/cache'
+CompletePathToThisRepoParentFolder = dirname(dirname(dirname(abspath(__file__))))
+os.environ['FASTEMBED_CACHE_PATH'] = CompletePathToThisRepoParentFolder + '/cache'
 
 print("load embedders")
 embeddings = HuggingFaceEmbeddings(model_name=settings.EMBEDDINGS, model_kwargs=settings.model_kwargs,
@@ -55,10 +57,9 @@ print("number of chunks: " + str(len(docs)))
 # print(docs[2].metadata)
 
 ids = [str(uuid4()) for _ in range(len(docs))]
-# use metadata to document chunks for future filtering: {'source': '/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/RAG/data/How does PE model the environment around the virtual patient.txt'}
 
 if True:
-    client = QdrantClient(path=settings.VECTOR_DB_path_sec) # VECTOR_DB_path_sec or VECTOR_DB_path
+    client = QdrantClient(path=settings.VECTOR_DB_path)  # VECTOR_DB_path_sec or VECTOR_DB_path
     client.create_collection(
         collection_name=settings.VECTOR_DB_NAME,
         vectors_config={
@@ -85,7 +86,8 @@ if True:
         sparse_vector_name='BM25',
     )
     qdrant.add_documents(documents=docs, ids=ids)
-    print("Local Vector DB Successfully Created! at " + str(settings.VECTOR_DB_path_sec)) # VECTOR_DB_path_sec or VECTOR_DB_path
+    print("Local Vector DB Successfully Created! at " + str(
+        settings.VECTOR_DB_path))  # VECTOR_DB_path_sec or VECTOR_DB_path
 
 # qdrant = QdrantVectorStore.from_documents( # this one does not reset existing documents it seems
 #     docs,

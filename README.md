@@ -47,4 +47,4 @@ $ mkdir builds
 $ cd builds
 $ cmake -DCMAKE_BUILD_TYPE:STRING=Release -DPulse_PYTHON_API:BOOL=ON   ../engine
 $ make -j4`
-5. generate the Qdrant vector database for retrival by running `$ python RAG/create_vector_db.py`
+5. generate the Qdrant vector database for retrival by running the "create_vector_db.py" in the RAG folder.

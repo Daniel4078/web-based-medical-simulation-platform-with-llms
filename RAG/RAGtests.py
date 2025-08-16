@@ -4,23 +4,23 @@ from langchain.chains import create_retrieval_chain
 from langchain.chains.combine_documents import create_stuff_documents_chain
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_huggingface.llms import HuggingFacePipeline
-import numpy as np
 from qdrant_client import QdrantClient, models
 from langchain_qdrant import QdrantVectorStore, RetrievalMode, FastEmbedSparse
 import settings
-import json
 import os
 import time
 import re
 import torch
 import torch.distributed as dist
 from transformers import pipeline
+from os.path import dirname, abspath
 
-os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
+CompletePathToThisRepoParentFolder = dirname(dirname(dirname(abspath(__file__))))
+os.environ['HF_HOME'] = CompletePathToThisRepoParentFolder + '/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
-os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
-os.environ['FASTEMBED_CACHE_PATH'] = '/vol/bitbucket/jw2824/cache'
-os.environ["SENTENCE_TRANSFORMERS_HOME"] = '/vol/bitbucket/jw2824/cache'
+os.environ["TRITON_CACHE_DIR"] = CompletePathToThisRepoParentFolder + '/cache'
+os.environ['FASTEMBED_CACHE_PATH'] = CompletePathToThisRepoParentFolder + '/cache'
+os.environ["SENTENCE_TRANSFORMERS_HOME"] = CompletePathToThisRepoParentFolder + '/cache'
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=settings.LLM_PATH,
@@ -28,7 +28,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     fast_inference=True,
     gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
-    cache_dir="/vol/bitbucket/jw2824/cache",
+    cache_dir=CompletePathToThisRepoParentFolder + '/cache',
 )
 FastLanguageModel.for_inference(model)
 pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=1024, device_map="auto")
@@ -135,10 +135,11 @@ t = time.time()
 # </intervention>""", action="ChestCompressionAutomated")}) # working well
 
 
-filter = settings.generate_filter([0,1,3,5,7,9,10,11,12])
+filter = settings.generate_filter([0, 1, 3, 5, 7, 9, 10, 11, 12])
 RRF_retriver = settings.RRF_search(k=5, fetch_k=30, c=client, fi=filter, em=embeddings, sp=sparse)
 req_to_param = create_retrieval_chain(RRF_retriver, combine_docs_chain)
-response = req_to_param.invoke({"input": settings.prompt_tempt_request_param.format(request="What is the current blood pressure of the virtual patient?", category="eDataRequest_category.Physiology")})
+response = req_to_param.invoke({"input": settings.prompt_tempt_request_param.format(
+    request="What is the current blood pressure of the virtual patient?", category="eDataRequest_category.Physiology")})
 
 # for basic question:
 # 1330 seconds with helper functions and huatuoskywork (maybe due to lack of cache?), mmr select 5 chunk from 15 retrieved
@@ -152,12 +153,14 @@ print("answer = " + response['answer'])
 # s = re.findall(r'<action_name>([\S\s]+?)<\/action_name>', response['answer'])
 # s = re.findall(r'<attributes>(?:([\w_]+:[\w\d]+), )*([\w_]+:[\w\d]+)<\/attributes>', response['answer'])
 # s = re.findall(r'<properties>(?:([\w_]+:[\w\d]+), )*([\w_]+:[\w\d]+)<\/properties>', response['answer'])
-s = re.findall(r'<category>eDataRequest_category.(\w*)<\/category>\n<compartment>(\w*)<\/compartment>\n<action>(\w*)<\/action>\n<substance>(\w*)<\/substance>\n<property>(\w*)<\/property>\n<datatype>([\w\d]*)<\/datatype>', response['answer'])
+s = re.findall(
+    r'<category>eDataRequest_category.(\w*)<\/category>\n<compartment>(\w*)<\/compartment>\n<action>(\w*)<\/action>\n<substance>(\w*)<\/substance>\n<property>(\w*)<\/property>\n<datatype>([\w\d]*)<\/datatype>',
+    response['answer'])
 
 name = s[-1] if len(s) != 0 else "None"
 print(name)
 # print("doc = "+response['context'][0].metadata['source'])
 print("time taken (seconds): " + str(time.time() - t))
 
-# maybe test if the RAG can successfully find the correct condition to set up the initial state.
+# maybe implement that the RAG can also find the correct condition to set up the initial state.
 dist.destroy_process_group()

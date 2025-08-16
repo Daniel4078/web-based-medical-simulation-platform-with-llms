@@ -1,7 +1,9 @@
 import sys
+from os.path import dirname, abspath
 
-sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/engine/src/python')
-sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
+CompletePathToThisRepoParentFolder = dirname(dirname(abspath(__file__)))
+sys.path.insert(0, CompletePathToThisRepoParentFolder + '/Pulse/engine/src/python')
+sys.path.insert(0, CompletePathToThisRepoParentFolder + '/Pulse/builds/Innerbuild/src/python')
 
 from pulse.engine.PulseEngine import PulseEngine
 import pulse.cdm.engine as engine
@@ -22,7 +24,6 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_huggingface.llms import HuggingFacePipeline
 from qdrant_client import QdrantClient
 from langchain_qdrant import QdrantVectorStore, RetrievalMode, FastEmbedSparse
-import json
 from unsloth import FastLanguageModel
 import torch
 import torch.distributed as dist
@@ -36,11 +37,11 @@ from transformers import pipeline
 
 # set up the agent and RAG
 logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
-os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
+os.environ['HF_HOME'] = CompletePathToThisRepoParentFolder + '/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
-os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
-os.environ["SENTENCE_TRANSFORMERS_HOME"] = '/vol/bitbucket/jw2824/cache'
-os.environ['FASTEMBED_CACHE_PATH'] = '/vol/bitbucket/jw2824/cache'
+os.environ["TRITON_CACHE_DIR"] = CompletePathToThisRepoParentFolder + '/cache'
+os.environ["SENTENCE_TRANSFORMERS_HOME"] = CompletePathToThisRepoParentFolder + '/cache'
+os.environ['FASTEMBED_CACHE_PATH'] = CompletePathToThisRepoParentFolder + '/cache'
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=settings.LLM_PATH,
@@ -48,14 +49,14 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     fast_inference=True,
     gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
-    cache_dir="/vol/bitbucket/jw2824/cache",
+    cache_dir=CompletePathToThisRepoParentFolder + '/cache',
 )
 FastLanguageModel.for_inference(model)
 pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tokens=2000, device_map="auto")
 RAG = HuggingFacePipeline(pipeline=pipe)
 print("LLM Initialized....")
 
-client = QdrantClient(path=settings.VECTOR_DB_path_sec) # VECTOR_DB_path_sec or VECTOR_DB_path
+client = QdrantClient(path=settings.VECTOR_DB_path_sec)  # VECTOR_DB_path_sec or VECTOR_DB_path
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 combine_docs_chain = create_stuff_documents_chain(RAG, prompt)
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
@@ -123,7 +124,7 @@ def get_command(query):
             else:
                 print("RAG failed to produce a well formed output when getting the condition attributes!")
                 return "RAG failed to produce a well formed output when getting the condition attributes!"
-    elif name == "None": # the user did not ask for an action
+    elif name == "None":  # the user did not ask for an action
         return [True, "None", None]
     elif name is None:
         print("RAG failed to produce a well formed output when mapping intervention to action!")
@@ -162,7 +163,7 @@ def get_request(query):
         print("The Pulse physiology engine seems not able to gather the info you need. Will use LLM to answer.")
         return "LLM"
     elif name[:22] == "eDataRequest_category.":
-        if name[22:] == "ECG":# special case for ECG as ecg data request is not useful, use current heart pattern
+        if name[22:] == "ECG":  # special case for ECG as ecg data request is not useful, use current heart pattern
             return "ECG"
         else:  # ask RAG what data request object/parameters is needed to monitor it.
             response = req_to_param.invoke(
@@ -239,12 +240,12 @@ def getreply(messages):
 
 
 # set up engine
-pulse = PulseEngine(data_root_dir="/vol/bitbucket/jw2824/Pulse/builds/install/bin")
+pulse = PulseEngine(data_root_dir=CompletePathToThisRepoParentFolder + "/Pulse/builds/install/bin")
 pc = patient.SEPatientConfiguration()
-pc.set_data_root_dir("/vol/bitbucket/jw2824/Pulse/builds/install/bin")
+pc.set_data_root_dir(CompletePathToThisRepoParentFolder + "/Pulse/builds/install/bin")
 pulse.set_log_filename("Hybrid.log")
 pulse.log_to_console(True)
-pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/StandardMale.json")
+pc.set_patient_file(CompletePathToThisRepoParentFolder + "/Pulse/builds/install/bin/patients/StandardMale.json")
 data_request_mgr = [
     engine.SEDataRequest.create_physiology_request("CoreTemperature", unit=scalars.TemperatureUnit.C),
     engine.SEDataRequest.create_physiology_request("RespirationRate", unit=scalars.FrequencyUnit.Per_min),
@@ -304,8 +305,8 @@ pulse.set_event_handler(events)
 pulse.set_log_listener(logger)
 pulse.initialize_engine(pc, data_mgr)
 # prepare storing results, multiple files for parallel runs
-path_rag = "Hybrid_RAG"
-path_llm = "Hybrid_LLM"
+path_rag = "Hybrid_results/Hybrid_RAG"
+path_llm = "Hybrid_results/Hybrid_LLM"
 if mode == 0:  # Haemorrhage, deep laceration to the right leg
     problem = "deep laceration to the right leg causing heavy bleeding"
     path_rag += "_haemorrhage"
@@ -400,7 +401,7 @@ elif mode == 2:  # left closed Tension pneumothorax
     auto_bvm.get_inspiratory_expiratory_ratio().set_value(0.5)
     auto_bvm.get_squeeze_pressure().set_value(9.3, scalars.PressureUnit.cmH2O)
     auto_bvm.get_squeeze_volume().set_value(500, scalars.VolumeUnit.mL)
-    acts = [Needle, [cfg,auto_bvm]]
+    acts = [Needle, [cfg, auto_bvm]]
     queries = [["Perform a electrocardiogram test on the virtual patient.", 5], ["How unwell is the patient?", 8]]
 # base input
 if mode == 0:
@@ -419,8 +420,8 @@ if ins:
     path_llm += "_ins"
 path_rag += ".xlsx"
 path_llm += ".xlsx"
-RAG_out = pd.read_excel("Hybird_template.xlsx", dtype=str)
-LLM_out = pd.read_excel("Hybird_template.xlsx", dtype=str)
+RAG_out = pd.read_excel("Hybrid_results/Hybird_template.xlsx", dtype=str)
+LLM_out = pd.read_excel("Hybrid_results/Hybird_template.xlsx", dtype=str)
 index = 0
 sp_index = 0
 
@@ -461,17 +462,17 @@ while index < 10:
             parameters = get_command(query)
         else:
             parameters = "None as no intervention is requested"
-        if False: # no user interaction in this test
+        if False:  # no user interaction in this test
             # user filling in the values and units, then generate action
             if isinstance(parameters, list):
                 units = get_property_unit(parameters)
                 if parameters[0]:  # action
-                    if parameters[1] != "None":# an action is requested
+                    if parameters[1] != "None":  # an action is requested
                         # asks and sets parameters' values with units through eval for action, distinguish between enum and scalar ones
                         break
-                    if parameters[1] == "": # special case for bag valve mask
+                    if parameters[1] == "":  # special case for bag valve mask
                         cfg = BVM.SEBagValveMaskConfiguration()
-                        cfg.get_configuration().set_connection(engine.eSwitch.On) # this would cause the 
+                        cfg.get_configuration().set_connection(engine.eSwitch.On)  # this would cause the
                         pulse.process_action(cfg)
                         # then asks and sets parameters' values with units through eval for action, distinguish between enum and scalar ones
                 else:  # condition
@@ -482,8 +483,8 @@ while index < 10:
                 break
         RAG_out.iat[0, index] = str(parameters)
         if inter:
-            if isinstance(acts[sp_index-1], list):
-                for act_t in acts[sp_index-1]:
+            if isinstance(acts[sp_index - 1], list):
+                for act_t in acts[sp_index - 1]:
                     pulse.process_action(act_t)  # engine do correct actions for testing
         if not pulse.advance_time_s(st):
             print("engine does not advance time!")
@@ -496,7 +497,8 @@ while index < 10:
             parser_results += "{}={:.2f}\n".format(requests[i], results[i + 1])
         c_event = events.get_active()
         print("start LLM")
-        LLM_out.iat[0, index] = getreply(settings.LLM_interpret_engine.format(eve=c_event, data=parser_results, condition=problem))
+        LLM_out.iat[0, index] = getreply(
+            settings.LLM_interpret_engine.format(eve=c_event, data=parser_results, condition=problem))
     else:  # just add new inspection and pull new data
         print("start RAG")
         parameter_dict = get_request(query)
@@ -522,7 +524,8 @@ while index < 10:
             for i in range(len(results) - 1):
                 parser_results += "{}={}\n".format(requests[i], data_values[i + 1])
             print("start LLM")
-            LLM_out.iat[0, index] = getreply(settings.LLM_interpret_ins.format(eve=c_event, data=parser_results, request=query, condition=problem))
+            LLM_out.iat[0, index] = getreply(
+                settings.LLM_interpret_ins.format(eve=c_event, data=parser_results, request=query, condition=problem))
         elif parameter_dict == "ECG":  # special case for ECG, get heart rhythm and heart rate
             print("ECG special case")
             results = pulse.pull_data()
@@ -540,7 +543,8 @@ while index < 10:
             RAG_out.iat[
                 0, index] = "The Pulse physiology engine seems not able to gather the info you need. Will use LLM to answer."
             print("start LLM")
-            LLM_out.iat[0, index] = getreply(settings.LLM_guess_query.format(eve=c_event, data=parser_results, request=query, condition=problem))
+            LLM_out.iat[0, index] = getreply(
+                settings.LLM_guess_query.format(eve=c_event, data=parser_results, request=query, condition=problem))
         else:  # RAG failed! would need user to retry with different wording in the real case
             RAG_out.iat[0, index] = str(parameter_dict)
             LLM_out.iat[0, index] = str(parameter_dict)

@@ -1,7 +1,9 @@
 import sys
+from os.path import dirname, abspath
 
-sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/engine/src/python')
-sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
+CompletePathToThisRepoParentFolder = dirname(dirname(abspath(__file__)))
+sys.path.insert(0, CompletePathToThisRepoParentFolder + '/Pulse/engine/src/python')
+sys.path.insert(0, CompletePathToThisRepoParentFolder + '/Pulse/builds/Innerbuild/src/python')
 
 from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwitch, eSide, eGate, IEventHandler, \
@@ -9,7 +11,8 @@ from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwi
 from pulse.cdm.patient import SEPatient, SEPatientConfiguration
 from pulse.cdm.scalars import FrequencyUnit, PressureUnit, TemperatureUnit, VolumePerTimeUnit, VolumeUnit, LengthUnit, \
     MassPerVolumeUnit, TimeUnit
-from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, eMechanicalVentilator_PressureControlMode
+from pulse.cdm.mechanical_ventilator_actions import SEMechanicalVentilatorPressureControl, \
+    eMechanicalVentilator_PressureControlMode
 import pulse.cdm.patient_actions as actions
 import pulse.cdm.patient_conditions as conditions
 import pulse.cdm.bag_valve_mask_actions as BVM
@@ -23,10 +26,10 @@ import pandas as pd
 from transformers.utils import logging
 
 logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
-os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
+os.environ['HF_HOME'] = CompletePathToThisRepoParentFolder + '/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
-os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
-model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
+os.environ["TRITON_CACHE_DIR"] = CompletePathToThisRepoParentFolder + '/cache'
+model_id = CompletePathToThisRepoParentFolder + "/HuatuoSkywork"
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
@@ -36,7 +39,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     # max_lora_rank=32,  # Larger rank = smarter, but slower
     gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
-    cache_dir="/vol/bitbucket/jw2824/cache",
+    cache_dir=CompletePathToThisRepoParentFolder + '/cache',
 )
 FastLanguageModel.for_inference(model)
 
@@ -53,15 +56,17 @@ def getreply(messages):
 def getnewstate(reply, index):
     print("___________________________________________________________________")
     print(reply)
-    s = re.findall(r'<state>\n +<time_elapsed_since_simulation_starts unit="minute">[\d.]+<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+?<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integer from 0 to 10"(?: notice= "0 if unconscious")?>[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation>[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n *<\/state>',
-                   reply)
+    s = re.findall(
+        r'<state>\n +<time_elapsed_since_simulation_starts unit="minute">[\d.]+<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+?<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integer from 0 to 10"(?: notice= "0 if unconscious")?>[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation>[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n *<\/state>',
+        reply)
     return s[-1] if len(s) != 0 else "no new state"
 
+
 # run settings
-mode = 1 # scenario number 0, 1, or 2
-extra = True #test interventions?
-sp = False # test querying?
-PE_only = False # only collect engine data to save time
+mode = 1  # scenario number 0, 1, or 2
+extra = True  # test interventions?
+sp = False  # test querying?
+PE_only = False  # only collect engine data to save time
 
 # LLM's instructions
 stepper = """As an educational and professional assistant, you will simulate how a virtual patient's medical conditions change over time after applying certain medical interventions.
@@ -207,10 +212,10 @@ You do not need to explain details about the requested medical inspections, like
 """
 
 # set up engine
-pulse = PulseEngine(data_root_dir="/vol/bitbucket/jw2824/Pulse/builds/install/bin")
+pulse = PulseEngine(data_root_dir=CompletePathToThisRepoParentFolder + "/Pulse/builds/install/bin")
 pc = SEPatientConfiguration()
-pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/StandardMale.json")
-pc.set_data_root_dir("/vol/bitbucket/jw2824/Pulse/builds/install/bin")
+pc.set_patient_file(CompletePathToThisRepoParentFolder + "/Pulse/builds/install/bin/patients/StandardMale.json")
+pc.set_data_root_dir(CompletePathToThisRepoParentFolder + "/Pulse/builds/install/bin")
 pulse.set_log_filename("LLMvsPEtests.log")
 pulse.log_to_console(True)
 data_request_mgr = [
@@ -223,9 +228,6 @@ data_request_mgr = [
 data_mgr = SEDataRequestManager(data_request_mgr)
 data_mgr.set_samples_per_second(0.1)
 
-
-# pulse.serialize_from_file("./states/StandardMale@0s.json", data_mgr)
-# pulse.serialize_from_file("./states/StandardFemale@0s.json", data_mgr)
 
 # capture events happened, prepare to further provide info than pure requested data
 class MyEventHandler(IEventHandler):
@@ -300,9 +302,9 @@ bstate = """<state>
 
 pulse.initialize_engine(pc, data_mgr)
 if mode == 0:  # Haemorrhage, as an action, need to start actual scenario after it active for some time
-    pa = "LLMvsPE(PE)_haemorrhage.csv"
-    llmresultpath = "LLMvsPE(LLM)_haemorrhage"
-    llmrawpath = "LLMvsPE(LLM)_haemorrhage_raw"
+    pa = "LLMvsPE_results/LLMvsPE(PE)_haemorrhage.csv"
+    llmresultpath = "LLMvsPE_results/LLMvsPE(LLM)_haemorrhage"
+    llmrawpath = "LLMvsPE_results/LLMvsPE(LLM)_haemorrhage_raw"
     hemorrhage = actions.SEHemorrhage()
     hemorrhage.set_comment("Laceration to the right leg")
     hemorrhage.set_compartment(actions.eHemorrhage_Compartment.RightLeg)  # can customize where it happened
@@ -317,9 +319,9 @@ if mode == 0:  # Haemorrhage, as an action, need to start actual scenario after 
                           temp=results[1], rrate=results[2],
                           hrate=results[3], pain="6", alertness="alert", oxysaturate=results[4], arterialp=results[5])
 elif mode == 1:  # Cardiac arrest, CoarseVentricularFibrillation
-    pa = "LLMvsPE(PE)_arrhythmia.csv"
-    llmresultpath = "LLMvsPE(LLM)_arrhythmia"
-    llmrawpath = "LLMvsPE(LLM)_arrhythmia_raw"
+    pa = "LLMvsPE_results/LLMvsPE(PE)_arrhythmia.csv"
+    llmresultpath = "LLMvsPE_results/LLMvsPE(LLM)_arrhythmia"
+    llmrawpath = "LLMvsPE_results/LLMvsPE(LLM)_arrhythmia_raw"
     arrhythmia = actions.SEArrhythmia()
     arrhythmia.set_rhythm(actions.eHeartRhythm.CoarseVentricularFibrillation)
     pulse.process_action(arrhythmia)
@@ -332,9 +334,9 @@ elif mode == 1:  # Cardiac arrest, CoarseVentricularFibrillation
                           oxysaturate=results[4],
                           arterialp=results[5])
 elif mode == 2:  # Tension pneumothorax, closed left
-    pa = "LLMvsPE(PE)_tension_pneumothorax.csv"
-    llmresultpath = "LLMvsPE(LLM)_tension_pneumothorax"
-    llmrawpath = "LLMvsPE(LLM)_tension_pneumothorax_raw"
+    pa = "LLMvsPE_results/LLMvsPE(PE)_tension_pneumothorax.csv"
+    llmresultpath = "LLMvsPE_results/LLMvsPE(LLM)_tension_pneumothorax"
+    llmrawpath = "LLMvsPE_results/LLMvsPE(LLM)_tension_pneumothorax_raw"
     pneumothorax = actions.SETensionPneumothorax()
     pneumothorax.set_type(eGate.Closed)  # NullGate Open Closed
     pneumothorax.set_side(eSide.Left)  # NullSide Left Right
@@ -368,8 +370,8 @@ llmresultpath += ".xlsx"
 llmrawpath += ".xlsx"
 PEout = pd.read_csv(pa)
 if not PE_only:
-    data = pd.read_excel("LLMvsPE(LLM)_template.xlsx", dtype=str)
-    raw = pd.read_excel("LLMvsPE(LLM)_template.xlsx", dtype=str)
+    data = pd.read_excel("LLMvsPE_results/LLMvsPE(LLM)_template.xlsx", dtype=str)
+    raw = pd.read_excel("LLMvsPE_results/LLMvsPE(LLM)_template.xlsx", dtype=str)
     data.iat[0, 1] = state
     raw.iat[0, 1] = state
 results = results.tolist()
@@ -403,7 +405,7 @@ if mode == 0:  # hamarrage
     <name>ECG</name>
     <start_time_since_simulation_starts unit="minute">10</start_time_since_simulation_starts>
     <test_result>XX</test_results>
-</test>""", 5], ["""How unwell is the patient?""",8]]
+</test>""", 5], ["""How unwell is the patient?""", 8]]
 elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
         <name>CPR</name>
@@ -430,8 +432,8 @@ elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     <name>ECG</name>
     <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
     <test_result>XX</test_results>
-</test>""", 5],["""How unwell is the patient?""",8]]
-elif mode == 2: # left closed Tension pneumothorax
+</test>""", 5], ["""How unwell is the patient?""", 8]]
+elif mode == 2:  # left closed Tension pneumothorax
     inters = [["""<intervention>
         <name>needle decompression on the left side</name>
         <start_time_since_simulation_starts unit="minute">3</start_time_since_simulation_starts>
@@ -455,14 +457,12 @@ elif mode == 2: # left closed Tension pneumothorax
     auto_bvm.get_inspiratory_expiratory_ratio().set_value(0.5)
     auto_bvm.get_squeeze_pressure().set_value(9.3, PressureUnit.cmH2O)
     auto_bvm.get_squeeze_volume().set_value(500, VolumeUnit.mL)
-    acts = [Needle, [cfg,auto_bvm]]
+    acts = [Needle, [cfg, auto_bvm]]
     queries = [["""<test>
     <name>ECG</name>
     <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
     <test_result>XX</test_results>
-</test>""", 5],["""How unwell is the patient?""",8]]
-
-
+</test>""", 5], ["""How unwell is the patient?""", 8]]
 
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM 105 seconds per step (depend on hardware).
 # for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:
@@ -473,17 +473,18 @@ if mode == 1 or mode == 2:
     base_con = """<time_passed unit="minute">1</time_passed>"""
     st = 60
 
-currentstate=state
+currentstate = state
 print("initial state:")
 print(currentstate)
 print("___________________________________________________")
 sp_index = 0
-for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bigger changes are to be expected and it is easier to display the error. while make experiments less time consuming
+for i in range(
+        10):  # change to 10 interrations over 2 and 1 minute steps, so bigger changes are to be expected and it is easier to display the error. while make experiments less time consuming
     t = time.time()
-    if sp and sp_index<len(queries) and queries[sp_index][1] == i: # do special query
+    if sp and sp_index < len(queries) and queries[sp_index][1] == i:  # do special query
         if not PE_only:
             messages = [{"role": "system", "content": responder}, {"role": "system", "content": currentstate},
-                {"role": "user", "content": queries[sp_index][0]}]
+                        {"role": "user", "content": queries[sp_index][0]}]
             reply = getreply(messages)
             raw.iat[0, i + 2] = reply
             ns = getnewstate(reply, i + 2)
@@ -495,7 +496,7 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
         print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
         continue
 
-    if extra and sp_index<len(inters) and inters[sp_index][1] == i:  # do special interventions
+    if extra and sp_index < len(inters) and inters[sp_index][1] == i:  # do special interventions
         con = base_con + "\n" + inters[sp_index][0]
         # engine do actions
         if isinstance(acts[sp_index], list):
@@ -527,7 +528,7 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
         print("current state:")
         print(currentstate)
         messages = [{"role": "system", "content": stepper}, {"role": "system", "content": currentstate},
-                {"role": "user", "content": con}]
+                    {"role": "user", "content": con}]
         reply = getreply(messages)
         raw.iat[0, i + 2] = reply
         ns = getnewstate(reply, i + 2)
@@ -536,20 +537,20 @@ for i in range(10): # change to 10 interrations over 2 and 1 minute steps, so bi
             print("no good state extracted, terminating")
             print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
             break
-    # temp = re.search(r'<treatments description="list of applied medical interventions">\n +([\S\s]*?)<\/treatments>', ns)
-    # if temp is None:
-    #     print("the generated state does not have treatment section!")
-    #     break
-    # elif temp.group(1) != "":
-    #     print("the generated state include interventions that should not be there!")
-    #     break
-    # temp = re.search(r'<medical_tests description="list of medical tests conducted">\n +([\S\s]*?)<\/medical_tests>', ns)
-    # if temp is None:
-    #     print("the generated state does not have medical_tests section!")
-    #     break
-    # elif temp.group(1) != "":
-    #     print("the generated state include medical_tests that should not be there!")
-    #     break
+        # temp = re.search(r'<treatments description="list of applied medical interventions">\n +([\S\s]*?)<\/treatments>', ns)
+        # if temp is None:
+        #     print("the generated state does not have treatment section!")
+        #     break
+        # elif temp.group(1) != "":
+        #     print("the generated state include interventions that should not be there!")
+        #     break
+        # temp = re.search(r'<medical_tests description="list of medical tests conducted">\n +([\S\s]*?)<\/medical_tests>', ns)
+        # if temp is None:
+        #     print("the generated state does not have medical_tests section!")
+        #     break
+        # elif temp.group(1) != "":
+        #     print("the generated state include medical_tests that should not be there!")
+        #     break
         data.iat[0, i + 2] = ns
         currentstate = ns
     print("time taken to go through " + str(i + 1) + " interval (seconds): " + str(time.time() - t))
@@ -561,7 +562,6 @@ if not PE_only:
 PEout.to_csv(pa, index=False, index_label=False)
 pulse.clear()
 dist.destroy_process_group()
-
 
 # found that the LLM likes to use this state representation during its reasoning. it is much less structured with out all the guidances, though shows correct understanding.
 # ### New State:

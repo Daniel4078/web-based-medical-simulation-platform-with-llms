@@ -1,7 +1,9 @@
 import sys
+from os.path import dirname, abspath
 
-sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/engine/src/python')
-sys.path.insert(0, '/vol/bitbucket/jw2824/Pulse/builds/Innerbuild/src/python')
+CompletePathToThisRepoParentFolder = dirname(dirname(abspath(__file__)))
+sys.path.insert(0, CompletePathToThisRepoParentFolder+'/Pulse/engine/src/python')
+sys.path.insert(0, CompletePathToThisRepoParentFolder+'/Pulse/builds/Innerbuild/src/python')
 
 from pulse.engine.PulseEngine import PulseEngine
 from pulse.cdm.engine import SEDataRequest, SEDataRequestManager, SEAction, eSwitch, eSide, eGate, IEventHandler, \
@@ -23,10 +25,10 @@ import json
 
 # LLM setting up
 # logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
-os.environ['HF_HOME'] = '../cache'
+os.environ['HF_HOME'] = CompletePathToThisRepoParentFolder+'/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
-os.environ["TRITON_CACHE_DIR"] = '../cache'
-model_id = "../HuatuoSkywork"
+os.environ["TRITON_CACHE_DIR"] = CompletePathToThisRepoParentFolder+'/cache'
+model_id = CompletePathToThisRepoParentFolder+"/HuatuoSkywork"
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
     max_seq_length=2048,  # increase for longer reasoning traces
@@ -35,7 +37,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     # max_lora_rank=32,  # Larger rank = smarter, but slower
     gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
-    cache_dir="../cache",
+    cache_dir=CompletePathToThisRepoParentFolder+"/cache",
 )
 FastLanguageModel.for_inference(model)
 
@@ -55,9 +57,9 @@ def run_model(messages):
 
 
 # PE setting up
-pulse = PulseEngine(data_root_dir="/vol/bitbucket/jw2824/Pulse/builds/install/bin")
+pulse = PulseEngine(data_root_dir=CompletePathToThisRepoParentFolder+"/Pulse/builds/install/bin")
 pc = SEPatientConfiguration()
-pc.set_data_root_dir("/vol/bitbucket/jw2824/Pulse/builds/install/bin")
+pc.set_data_root_dir(CompletePathToThisRepoParentFolder+"/Pulse/builds/install/bin")
 pulse.set_log_filename("LLMPEinterface.log")
 # set up data request
 data_request_mgr = SEDataRequestManager()
@@ -172,7 +174,7 @@ def getstate(reply, index):
     return root
 
 # let user set up patient
-pc.set_patient_file("/vol/bitbucket/jw2824/Pulse/builds/install/bin/patients/StandardMale.json")
+pc.set_patient_file(CompletePathToThisRepoParentFolder+"/Pulse/builds/install/bin/patients/StandardMale.json")
 pulse.initialize_engine(pc, data_request_mgr)
 acts = [] # list of actions
 # example of adding an action

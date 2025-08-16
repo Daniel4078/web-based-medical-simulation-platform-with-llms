@@ -6,19 +6,21 @@ import time
 import re
 import pandas as pd
 from transformers.utils import logging
+from os.path import dirname, abspath
 
+CompletePathToThisRepoParentFolder = dirname(dirname(abspath(__file__)))
 # logging.set_verbosity_error()  # only report errors. INFO 20 for reports error, warnings and basic information.
-os.environ['HF_HOME'] = '/vol/bitbucket/jw2824/cache'
+os.environ['HF_HOME'] = CompletePathToThisRepoParentFolder + '/cache'
 os.environ["UNSLOTH_DISABLE_STATISTICS"] = "1"
-os.environ["TRITON_CACHE_DIR"] = '/vol/bitbucket/jw2824/cache'
-model_id = "/vol/bitbucket/jw2824/individual/HuatuoSkywork"
+os.environ["TRITON_CACHE_DIR"] = CompletePathToThisRepoParentFolder + '/cache'
+model_id = CompletePathToThisRepoParentFolder + "/HuatuoSkywork"
 filename = None
 
 # try out unsloth/medgemma-27b-text-it
 # medgemma wants system+user+assistent+user+... pattern
 # gguf is only for inference through llama.cpp, not in code or for further finetuning
 # the medgemma 8B uses and image+text input that seems to not be supported
-# model_id = "/vol/bitbucket/jw2824/individual/Medgamma27" # even after quantization is too large for current GPU RAM
+# model_id = CompletePathToThisRepoParentFolder+"/Medgamma27" # even after quantization is too large for current GPU RAM
 
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name=model_id,
@@ -28,7 +30,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     # max_lora_rank=32,  # Larger rank = smarter, but slower
     gpu_memory_utilization=0.9,  # Reduce if out of memory
     local_files_only=True,
-    cache_dir="/vol/bitbucket/jw2824/cache",
+    cache_dir=CompletePathToThisRepoParentFolder + "/cache",
     gguf_file=filename
 )
 FastLanguageModel.for_inference(model)
@@ -216,11 +218,10 @@ You should not repeat the virtual patient's previous states in your response!
 # table = pd.DataFrame(data)
 # need to update data file to use the structure representation of virtual patient's state.
 # take about 400 seconds per scenario on average, with 71 scenarios, that takes like 24 hours, need to do in chunks
-# data = pd.read_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv")
-data = pd.read_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx",
-                     dtype=str)
-start = 0  # [0~5) done
-end = 5  # 15
+# data = pd.read_csv(dirname(abspath(__file__)) + "/tests.csv")
+data = pd.read_excel(dirname(abspath(__file__)) + "/tests.xlsx", dtype=str)
+start = 0  #
+end = 5  # max 15
 for row in data.itertuples(index=True, name=None):
     index = row[0]
     if index < start:
@@ -264,7 +265,6 @@ for row in data.itertuples(index=True, name=None):
     print("time taken to go through " + str(index + 1) + " scenario (seconds): " + str(time.time() - t))
 
 # save the database
-data.to_excel("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.xlsx",
-              index=False, index_label=False)
-# data.to_csv("/vol/bitbucket/jw2824/individual/web-based-medical-simulation-platform-with-llms/tests.csv", index=False, index_label=False)
+data.to_excel(dirname(abspath(__file__)) + "/tests.xlsx", index=False, index_label=False)
+# data.to_csv(dirname(abspath(__file__)) + /tests.csv", index=False, index_label=False)
 dist.destroy_process_group()
