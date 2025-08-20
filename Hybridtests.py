@@ -56,7 +56,7 @@ pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tok
 RAG = HuggingFacePipeline(pipeline=pipe)
 print("LLM Initialized....")
 
-client = QdrantClient(path=settings.VECTOR_DB_path_sec)  # VECTOR_DB_path_sec or VECTOR_DB_path
+client = QdrantClient(path=settings.VECTOR_DB_path)  # VECTOR_DB_path_sec or VECTOR_DB_path
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 combine_docs_chain = create_stuff_documents_chain(RAG, prompt)
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
@@ -67,7 +67,7 @@ sparse = FastEmbedSparse(providers=["CUDAExecutionProvider"], cuda=True)
 print("done")
 
 # set up the three times three scenarios
-mode = 0  # which base case to do, 0, 1, or 2. done 0, 0t, 1, 1t, 1s, 2, 2t, 2s,0s
+mode = 1  # which base case to do, 0, 1, or 2. done 0, 0t, 0i, 1, 1t, 2, 2t, 2i; doing, 1i,
 inter = False  # add interventions?
 ins = True  # add inspections?
 
@@ -357,7 +357,7 @@ if mode == 0:  # hamarrage
     Blood.get_rate().set_value(50, scalars.VolumePerTimeUnit("mL/min"))
     Blood.get_bag_volume().set_value(2000, scalars.VolumeUnit("mL"))
     acts = [hemorrhage, Blood]
-    queries = [["Perform a electrocardiogram test on the virtual patient.", 5], ["How unwell is the patient?", 8]]
+    queries = [["Perform an ECG on the virtual patient.", 5], ["How unwell is the patient?", 8]]
 elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
     <name>CPR</name>
@@ -378,7 +378,7 @@ elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     Epinephrine.get_rate().set_value(0.2, scalars.VolumePerTimeUnit("mL/min"))
     Epinephrine.get_concentration().set_value(1.0, scalars.MassPerVolumeUnit("mg/mL"))
     acts = [CPR, Epinephrine]
-    queries = [["Perform a electrocardiogram test on the virtual patient.", 5], ["How unwell is the patient?", 8]]
+    queries = [["Perform an ECG on the virtual patient.", 5], ["How unwell is the patient?", 8]]
 elif mode == 2:  # left closed Tension pneumothorax
     inters = [["""<intervention>
     <name>needle decompression</name>
@@ -402,7 +402,7 @@ elif mode == 2:  # left closed Tension pneumothorax
     auto_bvm.get_squeeze_pressure().set_value(9.3, scalars.PressureUnit.cmH2O)
     auto_bvm.get_squeeze_volume().set_value(500, scalars.VolumeUnit.mL)
     acts = [Needle, [cfg, auto_bvm]]
-    queries = [["Perform a electrocardiogram test on the virtual patient.", 5], ["How unwell is the patient?", 8]]
+    queries = [["Perform an ECG on the virtual patient.", 5], ["How unwell is the patient?", 8]]
 # base input
 if mode == 0:
     base_query = """<time_passed unit="minute">2</time_passed>"""

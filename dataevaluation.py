@@ -111,9 +111,17 @@ def getstatedetail(reply):
 
 def getreportdetail(reply):
     s = re.findall(
-        r'<medical_symptoms description="abnormalities currently or were experienced by virtual patient">([\S\s]+?)<\/medical_symptoms>\n *<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)<\/medical_signs>\n *<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<AVPU_scale range="Alert\/Verbal\/Pain\/Unresponsive">(Alert|Verbal|Pain|Unresponsive)<\/AVPU_scale>\n +<systolic_diastolic_arterial_pressure unit="mmHg">([\d.]+)\/([\d.]+)<\/systolic_diastolic_arterial_pressure>\n *<\/nursing_observations>',
+        r'<medical_symptoms description="abnormalities currently or were experienced by virtual patient">([\S\s]+?)<\/medical_symptoms>\n *<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)<\/medical_signs>\n *<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<AVPU_scale range="Alert\/Verbal\/Pain\/Unresponsive">(Alert|Verbal|Pain|Unresponsive)<\/AVPU_scale>\n +<systolic_arterial_pressure unit="mmHg">([\d.]+)<\/systolic_arterial_pressure>\n +<diastolic_arterial_pressure unit="mmHg">([\d.]+)<\/diastolic_arterial_pressure>\n *<\/nursing_observations>',
         reply)
-    return s[-1] if len(s) != 0 else None
+    if len(s) != 0:
+        out = list(s[-1])
+        out[2]= float(out[2])
+        out[3]= float(out[3])
+        out[4]= float(out[4])
+        out[6]= float(out[6])
+        out[7]= float(out[7])
+        return out
+    return None
 
 
 for mode in [0, 1, 2]:

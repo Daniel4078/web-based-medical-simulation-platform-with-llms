@@ -224,7 +224,7 @@ prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patien
 Based on the given context information, you need to answer if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object.
 User-requested inspection: {input}
 
-If the Pulse Physiology Engine does not provide a property that can reflect the medical inspection's result, you should respond "<category>None</category>".
+If the Pulse Physiology Engine does not provide a property that correspond to the medical inspection, you should respond "<category>None</category>".
 Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: "<category>eDataRequest_category.XXX</category>".
 For example: "<category>eDataRequest_category.Physiology</category>"."""
 
@@ -295,8 +295,8 @@ The user inputs the following medical inspection / general question for the virt
 User's input: {request}
 
 You should produce a concise and realistic response to the user's medical inspection / question, based on the given information of the virtual patient.
-You must output your response in this structure: "<answer>XXX</answer>", with the response placed at "XXX".
-You must not write any code in your response!
+You must output your response in this structure: "<answer>XXX</answer>", with your response replacing "XXX".
+You must not write any code in your output!
 """
 
 LLM_interpret_engine = """As an educational and professional virtual patient assistant, you will interpret and report the current state of a virtual patient being simulated in a physiology engine according to the engine's output.
@@ -320,7 +320,8 @@ With the information above, you should report the current state of virtual patie
         <respiratory_rate unit="per minute">XXX</respiratory_rate>
         <heart_rate unit="per minute">XXX</heart_rate>
         <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">XXX</AVPU_scale>
-        <systolic_diastolic_arterial_pressure unit="mmHg">XXX/XXX</systolic_diastolic_arterial_pressure>
+        <systolic_arterial_pressure unit="mmHg">XXX</systolic_arterial_pressure>
+        <diastolic_arterial_pressure unit="mmHg">XXX</diastolic_arterial_pressure>
     </nursing_observations>
 </state>
 
@@ -333,7 +334,8 @@ For example:
         <respiratory_rate unit="per minute">32</respiratory_rate>
         <heart_rate unit="per minute">120</heart_rate>
         <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">Pain</AVPU_scale>
-        <Systolic_Diastolic_arterial_pressure unit="mmHg">86/44</Systolic_Diastolic_arterial_pressure>
+        <systolic_arterial_pressure unit="mmHg">86</systolic_arterial_pressure>
+        <diastolic_arterial_pressure unit="mmHg">44</diastolic_arterial_pressure>
     </nursing_observations>
 </state>
 
