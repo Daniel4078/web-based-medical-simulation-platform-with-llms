@@ -86,13 +86,14 @@ def hybird(RAG, LLM, rp, mode, sp, extra):
             temp[-1] = "this step is responding to inspection/question"
             ans = re.findall(r'<answer>([\S\s]+?)<\/answer>', raw)
             if len(ans) == 0:
+                temp[2] = raw
                 temp[2] = "LLM fails to output the response in the correct format!"
             else:
                 temp[2] = ans[-1]
         else:
             report = getreportdetail(raw)
             if report is None:
-                temp[-1] = "the LLM's per step report is not in correct format!"
+                temp[-1] = "LLM's per step report is not in correct format!"
             else:
                 temp[2:-1] = report
         print(temp)
@@ -111,7 +112,7 @@ def getstatedetail(reply):
 
 def getreportdetail(reply):
     s = re.findall(
-        r'<medical_symptoms description="abnormalities currently or were experienced by virtual patient">([\S\s]+?)<\/medical_symptoms>\n *<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)<\/medical_signs>\n *<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<AVPU_scale range="Alert\/Verbal\/Pain\/Unresponsive">(Alert|Verbal|Pain|Unresponsive)<\/AVPU_scale>\n +<systolic_arterial_pressure unit="mmHg">([\d.]+)<\/systolic_arterial_pressure>\n +<diastolic_arterial_pressure unit="mmHg">([\d.]+)<\/diastolic_arterial_pressure>\n *<\/nursing_observations>',
+        r'<medical_symptoms description="abnormalities currently or were experienced by virtual patient">([\S\s]+?)<\/medical_symptoms>\n *<medical_signs description="observable indications of medical conditions on virtual patient">([\S\s]+?)<\/medical_signs>\n *<nursing_observations>\n +<body_temperature unit="degree Celsius">([\d.]+)<\/body_temperature>\n +<respiratory_rate unit="per minute">([\d.]+)<\/respiratory_rate>\n +<heart_rate unit="per minute">([\d.]+)<\/heart_rate>\n +<AVPU_scale range="one of Alert\/Verbal\/Pain\/Unresponsive">([\w ]+)<\/AVPU_scale>\n +<systolic_arterial_pressure unit="mmHg">([\d.]+)<\/systolic_arterial_pressure>\n +<diastolic_arterial_pressure unit="mmHg">([\d.]+)<\/diastolic_arterial_pressure>\n *<\/nursing_observations>',
         reply)
     if len(s) != 0:
         out = list(s[-1])

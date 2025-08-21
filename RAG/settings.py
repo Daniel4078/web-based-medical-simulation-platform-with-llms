@@ -199,7 +199,8 @@ User-requested intervention: {input}
 
 If you could not find the Action that can carry out the given medical intervention in the context, you should respond "<action_name>None</action_name>".
 Other wises, you should respond the name of that action in this format: "<action_name>XXX</action_name>".
-For example: "<action_name>ThermalApplication</action_name>"."""
+For example: "<action_name>ThermalApplication</action_name>".
+"""
 
 intervention_template = """<intervention>
     <name>{name}</name>
@@ -218,7 +219,8 @@ For example:
 "<condition_name>chronic_obstructive_pulmonary_disease</condition_name> <attributes>_bronchitis_severity:SEScalar0To1, _emphysema_severities:dict(eLungCompartment:SEScalar0To1)</attributes>"
 and
 "<condition_name>dehydration</condition_name> <attributes>_severity:SEScalar0To1</attributes>".
-Otherwise, you should respond "<condition_name>None</condition_name>"."""
+Otherwise, you should respond "<condition_name>None</condition_name>".
+"""
 
 prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
 Based on the given context information, you need to answer if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object.
@@ -226,7 +228,8 @@ User-requested inspection: {input}
 
 If the Pulse Physiology Engine does not provide a property that correspond to the medical inspection, you should respond "<category>None</category>".
 Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: "<category>eDataRequest_category.XXX</category>".
-For example: "<category>eDataRequest_category.Physiology</category>"."""
+For example: "<category>eDataRequest_category.Physiology</category>".
+"""
 
 prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patient, and the user asked a question about the virtual patient's current status.
 Based on the given context information, you need to answer if the following user's question is asking for a scalar property in the Pulse Physiology Engine: 
@@ -234,10 +237,12 @@ User's question: {input}
 
 If the user's question is not specific enough to be answered by request one property in the Pulse Physiology Engine, you should just respond "<category>None</category>".
 Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: "<category>eDataRequest_category.XXX</category>".
-For example: "<category>eDataRequest_category.Physiology</category>"."""
+For example: "<category>eDataRequest_category.Physiology</category>".
+"""
 
 How_to_create_data_request = """The Pulse Physiology Engine allows a large range of data, which describes the virtual patient's (and other relevant entities') current state during a simulation, to be monitored and retrieved by creating "SEDataRequest" objects.
-When creating a "SEDataRequest" object, you need to set the 'property' attribute as the name of the data to be monitored. Then depending on the requested data, you may also need to set the 'unit' attribute as a "SEScalarUnit" object that is valid for said data/property."""
+When creating a "SEDataRequest" object, you need to set the 'property' attribute as the name of the data to be monitored. Then depending on the requested data, you may also need to set the 'unit' attribute as a "SEScalarUnit" object that is valid for said data/property.
+"""
 
 prompt_tempt_request_param = """To acquire data relevant to this request regarding the virtual patient: 
 {request}
@@ -268,7 +273,7 @@ After creating the new action object, you need to edit/set the various propertie
 "new_action.<attribute name converted from property name>._value=new_value"; "new_action.<attribute name converted from property name>._units=new_unit" (not needed for unitless values).
 
 To be more specific, while the property name (one used in creating "SEDataRequest" objects) is in this format: "AbbCddEff", where A, C, and E represents uppercase letters and b,d,and f represents lowercase ones, then the attribute name should be like this: "_abb_cdd_eff".
-For example, if the origenal property name is "ArterialOxygenContent", then the attribute name to use when editing should be "_arterial_oxygen_content"."""
+For example, if the original property name is "ArterialOxygenContent", then the attribute name to use when editing should be "_arterial_oxygen_content"."""
 
 prompt_tempt_action_param = """To apply this medical intervention to the virtual patient:
 {request}
@@ -295,7 +300,7 @@ The user inputs the following medical inspection / general question for the virt
 User's input: {request}
 
 You should produce a concise and realistic response to the user's medical inspection / question, based on the given information of the virtual patient.
-You must output your response in this structure: "<answer>XXX</answer>", with your response replacing "XXX".
+You must output your response like this way: "<answer>The patient is currently feeling very dizzy.</answer>".
 You must not write any code in your output!
 """
 
@@ -359,6 +364,6 @@ The user inputs the following medical inspection / general question for the virt
 User's input: {request}
 
 You should produce a concise and realistic response to the user's medical inspection / question, based on the given information of the virtual patient.
-You must output your response in this structure: "<answer>XXX</answer>", with the response placed at "XXX".
+You must output your response like this way: "<answer>The patient is currently feeling very dizzy.</answer>".
 You must not write any code in your response!
 """
