@@ -43,7 +43,7 @@ Given the following pieces of context information:
 
 {input}
 
-You must response concisely with the given format! You should not generate any code. You should not explain how you produce your response in great detail.
+You must response concisely with the given format! You should not generate any code.
 If the given context does not contain the information needed, you must not make up answers!<|eot_id|><|start_header_id|>assistant<|end_header_id|>
 
 """
@@ -197,7 +197,8 @@ prompt_tempt_int = """The Pulse Physiology Engine is simulating a virtual patien
 Based on the given context information, answer if the following given medical intervention's effect can be simulated by an Action (action object of a certain subclass under SEAction).
 User-requested intervention: {input}
 
-If you could not find the Action that can carry out the given medical intervention in the context, you should respond "<action_name>None</action_name>".
+If the user requested intervention is "None", the you should just respond "<action_name>None</action_name>".
+If you could not find the Action that can carry out the given medical intervention in the context, you should respond "<action_name>not found</action_name>".
 Other wises, you should respond the name of that action in this format: "<action_name>XXX</action_name>".
 For example: "<action_name>ThermalApplication</action_name>".
 """
@@ -213,20 +214,22 @@ prompt_tempt_condition = """The Pulse Physiology Engine is simulating a virtual 
 Based on the given context information, you need to answer if the following medical intervention can affect the Conditions(object of subclass under SEPatientCondition) on the virtual patient.
 User-requested intervention: {input}
 
-If you found the Condition that can be influenced by the given medical intervention, you should respond the name and the affected attributes of that Condition in this format: 
+If you fail to find a Condition that can reflec the impact of the medical intervention, you should just respond "<condition_name>None</condition_name>".
+Other wise, you should respond the name and the affected attributes of that Condition in this format: 
 "<condition_name>XXX</condition_name> <attributes>attribute1:datatype1, attribute2:datatype2, ...</attributes>".
+
 For example:
 "<condition_name>chronic_obstructive_pulmonary_disease</condition_name> <attributes>_bronchitis_severity:SEScalar0To1, _emphysema_severities:dict(eLungCompartment:SEScalar0To1)</attributes>"
 and
 "<condition_name>dehydration</condition_name> <attributes>_severity:SEScalar0To1</attributes>".
-Otherwise, you should respond "<condition_name>None</condition_name>".
 """
 
 prompt_tempt_ins = """The Pulse Physiology Engine is simulating a virtual patient, and the user named a medical inspection to be conducted on the virtual patient.
-Based on the given context information, you need to answer if the following medical inspection's result can be requested from the Pulse Physiology Engine by creating a "SEDataRequest" object.
+Based on the given context information, you need to answer if the Pulse Physiology Engine can not request properties corresponding to the following medical inspection by creating a "SEDataRequest" object.
 User-requested inspection: {input}
 
-If the Pulse Physiology Engine does not provide a property that correspond to the medical inspection, you should respond "<category>None</category>".
+If the Pulse Physiology Engine can not request properties corresponding to the medical inspection, you should respond "<category>None</category>".
+If the user's medical inspection is about ECG test, you must just responde "<category>eDataRequest_category.ECG</category>".
 Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: "<category>eDataRequest_category.XXX</category>".
 For example: "<category>eDataRequest_category.Physiology</category>".
 """
@@ -235,7 +238,8 @@ prompt_tempt_que = """The Pulse Physiology Engine is simulating a virtual patien
 Based on the given context information, you need to answer if the following user's question is asking for a scalar property in the Pulse Physiology Engine: 
 User's question: {input}
 
-If the user's question is not specific enough to be answered by request one property in the Pulse Physiology Engine, you should just respond "<category>None</category>".
+If the user's question is not specifically about a scalar property in the Pulse Physiology Engine, you should just respond "<category>None</category>".
+If the user's question is about ECG test, you must just responde "<category>eDataRequest_category.ECG</category>".
 Otherwise, you should respond the eDataRequest_category of the "SEDataRequest" object that should be used in this format: "<category>eDataRequest_category.XXX</category>".
 For example: "<category>eDataRequest_category.Physiology</category>".
 """
@@ -275,14 +279,15 @@ After creating the new action object, you need to edit/set the various propertie
 To be more specific, while the property name (one used in creating "SEDataRequest" objects) is in this format: "AbbCddEff", where A, C, and E represents uppercase letters and b,d,and f represents lowercase ones, then the attribute name should be like this: "_abb_cdd_eff".
 For example, if the original property name is "ArterialOxygenContent", then the attribute name to use when editing should be "_arterial_oxygen_content"."""
 
-prompt_tempt_action_param = """To apply this medical intervention to the virtual patient:
-{request}
-The user wants to create a {action} Action that should exactly reflect the medical intervention.
-As a helpful assistant, you need to respond the relevant properties for the given Action to model the medical intervention.
-You should respond in the following format:
-"<properties>property1:datatype1, property2:[value2,datatype2], ...</properties>"
+prompt_tempt_action_param = """The user wants to create a {action} Action that should exactly reflect the medical intervention.
+As a helpful assistant, you need to gather and output all the properties with their datatypes of the given Action.
+
+You must respond in the following structure:
+"<properties>property1:datatype1, property2:datatype2, ...</properties>"
+
 For example, for action LeftOpenTensionPneumothorax:
-"<properties>Severity:SEScalar0To1, _type:eGate, _side:eSide </properties>"."""
+"<properties>Severity:SEScalar0To1, _type:eGate, _side:eSide</properties>".
+"""
 
 LLM_guess_query = """As an educational and professional virtual patient assistant, you will respond to the user's queries about a virtual patient simulated in a physiology engine according to the engine's output. 
 Here are the current active events happening on the virtual patient: {eve}
@@ -299,9 +304,9 @@ Here are the current data extracted from the engine:
 The user inputs the following medical inspection / general question for the virtual patient:
 User's input: {request}
 
-You should produce a concise and realistic response to the user's medical inspection / question, based on the given information of the virtual patient.
-You must output your response like this way: "<answer>The patient is currently feeling very dizzy.</answer>".
-You must not write any code in your output!
+You should produce response to the user's medical inspection / question, based on the given information of the virtual patient.
+You must directly output your response like this example: "<answer>The patient is currently feeling very dizzy.</answer>".
+You must not use any code for the response!
 """
 
 LLM_interpret_engine = """As an educational and professional virtual patient assistant, you will interpret and report the current state of a virtual patient being simulated in a physiology engine according to the engine's output.
@@ -324,7 +329,7 @@ With the information above, you should report the current state of virtual patie
         <body_temperature unit="degree Celsius">XXX</body_temperature>
         <respiratory_rate unit="per minute">XXX</respiratory_rate>
         <heart_rate unit="per minute">XXX</heart_rate>
-        <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">XXX</AVPU_scale>
+        <AVPU_scale range="one of Alert/Verbal/Pain/Unresponsive">XXX</AVPU_scale>
         <systolic_arterial_pressure unit="mmHg">XXX</systolic_arterial_pressure>
         <diastolic_arterial_pressure unit="mmHg">XXX</diastolic_arterial_pressure>
     </nursing_observations>
@@ -338,7 +343,7 @@ For example:
         <body_temperature unit="degree Celsius">35.5</body_temperature>
         <respiratory_rate unit="per minute">32</respiratory_rate>
         <heart_rate unit="per minute">120</heart_rate>
-        <AVPU_scale range="Alert/Verbal/Pain/Unresponsive">Pain</AVPU_scale>
+        <AVPU_scale range="one of Alert/Verbal/Pain/Unresponsive">Pain</AVPU_scale>
         <systolic_arterial_pressure unit="mmHg">86</systolic_arterial_pressure>
         <diastolic_arterial_pressure unit="mmHg">44</diastolic_arterial_pressure>
     </nursing_observations>
@@ -363,7 +368,7 @@ Here are the current data extracted from the engine:
 The user inputs the following medical inspection / general question for the virtual patient:
 User's input: {request}
 
-You should produce a concise and realistic response to the user's medical inspection / question, based on the given information of the virtual patient.
-You must output your response like this way: "<answer>The patient is currently feeling very dizzy.</answer>".
+You should produce a response to the user's medical inspection / question, based on the given information of the virtual patient.
+You must directly output your response like this example: "<answer>The patient is currently feeling very dizzy.</answer>".
 You must not write any code in your response!
 """

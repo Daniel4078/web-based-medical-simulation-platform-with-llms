@@ -1,16 +1,22 @@
-Here are all the actions (subclasses of SEPatientAction) that are applied on the whole virtual patient: "AcuteRespiratoryDistressSyndromeExacerbation", "AcuteStress", "AirwayObstruction", "Arrhythmia", "AsthmaAttack", "BrainInjury", "Bronchoconstriction", "ChestCompressionAutomated", "ChestOcclusiveDressing", "ChronicObstructivePulmonaryDiseaseExacerbation", "ConsciousRespiration", "ForcedExhale", "ForcedInhale", "ForcedPause", "ConsumeNutrients", "Dyspnea", "Exercise", "LeftHemothorax" & "RightHemothorax" (these share the same class name SEHemothorax), "ImpairedAlveolarExchangeExacerbation", "Intubation", "NeedleDecompression", "PericardialEffusion", "PneumoniaExacerbation", "PulmonaryShuntExacerbation", "RespiratoryFatigue", "SupplementalOxygen", "LeftClosedTensionPneumothorax" & "LeftOpenTensionPneumothorax" & "RightClosedTensionPneumothorax" & "RightOpenTensionPneumothorax" (these share the same class name SETensionPneumothorax), "LeftTubeThoracostomy" & "RightTubeThoracostomy" (these share the same class name SETubeThoracostomy), "Urinate".
+Here are actions (subclasses of SEPatientAction) that affects the whole virtual patient: "AcuteRespiratoryDistressSyndromeExacerbation", "AcuteStress", "AirwayObstruction", "Arrhythmia", "AsthmaAttack", "BrainInjury", "Bronchoconstriction", "ChestCompressionAutomated", "ImpairedAlveolarExchangeExacerbation", "Intubation", "NeedleDecompression", "ChestOcclusiveDressing", "ChronicObstructivePulmonaryDiseaseExacerbation", "PericardialEffusion", "PneumoniaExacerbation", "PulmonaryShuntExacerbation", "RespiratoryFatigue", "SupplementalOxygen", "ConsciousRespiration", "ForcedExhale", "ForcedInhale", "ForcedPause", "ConsumeNutrients", "Dyspnea", "Exercise", "Urinate". 
+
+"LeftHemothorax" & "RightHemothorax" are actions of the same subclass SEHemothorax of SEPatientAction, they control the severity of Hemothorax condition on left or right side, they are not bleeding or hemorrhage.
+
+"LeftClosedTensionPneumothorax" & "LeftOpenTensionPneumothorax" & "RightClosedTensionPneumothorax" & "RightOpenTensionPneumothorax" are actions of the same subclasses SETensionPneumothorax of SEPatientAction, they control severity of open or closed Tension Pneumothorax conditions happening on left or right side.
+
+"LeftTubeThoracostomy" & "RightTubeThoracostomy" are actions of the same subclasses SETubeThoracostomy of SEPatientAction, they represent the intervention of Tube Thoracostomy into left or right side.
 
 For administer things into the virtual patient, you can use the following actions (subclasses of SEPatientAction):
-* "SubstanceBolus": for slowly absorbing substance in stomach;
-* "SubstanceInfusion": for injecting liquid substances;
-* "SubstanceCompoundInfusion": only for infusing Blood, Packed RCB or Saline.
+"SubstanceBolus": for slowly absorbing substance through stomach;
+"SubstanceCompoundInfusion": only for infusion or transfusion of Blood, Packed RCB or Saline
+"SubstanceInfusion": for injecting liquid state substances.
 
-"ThermalApplication" is an action (subclasses of SEPatientAction) that simulate temperature change of the environment around virtual patient by adding heat sources and heat sinks.
+"ThermalApplication" is an action (subclasses of SEPatientAction) that control the temperature change of the environment around virtual patient by adding heat sources and heat sinks.
 
 "Urinate" is a special kind of action (subclasses of SEPatientAction) that just tells the virtual patient to empty their bladder immedicately. It has no properties.
 
-"Hemorrhage" is a special kind of action (subclasses of SEPatientAction) that is applied on a specific compartment (eHemorrhage_Compartment) in the virtual patient. Here are the valid compartments that it can target: "Aorta", "Brain", "Muscle", "LargeIntestine", "LeftArm", "LeftKidney", "LeftLeg", "Liver", "RightArm", "RightKidney", "RightLeg", "Skin", "SmallIntestine", "Splanchnic", "Spleen", "VenaCava".
+"Hemorrhage" is a special kind of action (subclasses of SEPatientAction) that controls bleeding or hemorrhage on a specific compartment or body part of the virtual patient. It can be used for adding or changing bleeding severity. Here are the valid compartments that it can target: "Aorta", "Brain", "Muscle", "LargeIntestine", "LeftArm", "LeftKidney", "LeftLeg", "Liver", "RightArm", "RightKidney", "RightLeg", "Skin", "SmallIntestine", "Splanchnic", "Spleen", "VenaCava".
 
-Here are all the actions (subclasses of SEPatientAction) that are applied on a piece of equipment (can be Bag Valve Mask, ECMO or MechanicalVentilator): "BagValveMaskAutomated", "ECMOConfiguration", "MechanicalVentilatorLeak", "MechanicalVentilatorPressureControl", "MechanicalVentilatorVolumeControl".
+Here are all the actions (subclasses of SEPatientAction) that are applied on a piece of equipment (can be Bag Valve Mask, ECMO or Mechanical Ventilator): "BagValveMaskAutomated", "ECMOConfiguration", "MechanicalVentilatorLeak", "MechanicalVentilatorPressureControl", "MechanicalVentilatorVolumeControl".
 
 The Pulse Physiology Engine models the virtual patient's action of eating food with the action "SEConsumeNutrients". This action simulates the virtual patient eating a certain meal.

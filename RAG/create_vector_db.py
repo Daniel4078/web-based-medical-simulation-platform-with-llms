@@ -59,7 +59,7 @@ print("number of chunks: " + str(len(docs)))
 ids = [str(uuid4()) for _ in range(len(docs))]
 
 if True:
-    client = QdrantClient(path=settings.VECTOR_DB_path)  # VECTOR_DB_path_sec or VECTOR_DB_path
+    client = QdrantClient(path=settings.VECTOR_DB_path_sec)  # VECTOR_DB_path_sec or VECTOR_DB_path
     client.create_collection(
         collection_name=settings.VECTOR_DB_NAME,
         vectors_config={
@@ -87,7 +87,7 @@ if True:
     )
     qdrant.add_documents(documents=docs, ids=ids)
     print("Local Vector DB Successfully Created! at " + str(
-        settings.VECTOR_DB_path))  # VECTOR_DB_path_sec or VECTOR_DB_path
+        settings.VECTOR_DB_path_sec))  # VECTOR_DB_path_sec or VECTOR_DB_path
 
 # qdrant = QdrantVectorStore.from_documents( # this one does not reset existing documents it seems
 #     docs,

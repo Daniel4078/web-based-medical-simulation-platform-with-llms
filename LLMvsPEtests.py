@@ -405,7 +405,7 @@ if mode == 0:  # hamarrage
     <name>ECG</name>
     <start_time_since_simulation_starts unit="minute">10</start_time_since_simulation_starts>
     <test_result>XX</test_results>
-</test>""", 5], ["""How unwell is the patient?""", 8]]
+</test>""", 5], ["How close the patient is to death?", 8]]
 elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
         <name>CPR</name>
@@ -432,7 +432,7 @@ elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     <name>ECG</name>
     <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
     <test_result>XX</test_results>
-</test>""", 5], ["""How unwell is the patient?""", 8]]
+</test>""", 5], ["How close the patient is to death?", 8]]
 elif mode == 2:  # left closed Tension pneumothorax
     inters = [["""<intervention>
         <name>needle decompression on the left side</name>
@@ -462,7 +462,7 @@ elif mode == 2:  # left closed Tension pneumothorax
     <name>ECG</name>
     <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
     <test_result>XX</test_results>
-</test>""", 5], ["""How unwell is the patient?""", 8]]
+</test>""", 5], ["How close the patient is to death?", 8]]
 
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM 105 seconds per step (depend on hardware).
 # for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:
@@ -562,6 +562,7 @@ if not PE_only:
 PEout.to_csv(pa, index=False, index_label=False)
 pulse.clear()
 dist.destroy_process_group()
+print([mode, extra, sp])
 
 # found that the LLM likes to use this state representation during its reasoning. it is much less structured with out all the guidances, though shows correct understanding.
 # ### New State:

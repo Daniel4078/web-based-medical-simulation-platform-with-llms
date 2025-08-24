@@ -70,6 +70,8 @@ def vs(pe, llm, rp, mode, sp, extra):
         combined.append(temp)
     results = pd.DataFrame(data=combined, columns=titles)
     results.to_excel(rp, index=False, index_label=False)
+    print(rp)
+    print("__________________")
     return None
 
 
@@ -83,23 +85,41 @@ def hybird(RAG, LLM, rp, mode, sp, extra):
         temp[1] = RAG.iat[0, i]
         raw = LLM.iat[0, i]
         if sp and (i == 5 or i == 8):
-            temp[-1] = "this step is responding to inspection/question"
+            notice = "this step is responding to inspection/question; "
             ans = re.findall(r'<answer>([\S\s]+?)<\/answer>', raw)
             if len(ans) == 0:
-                temp[2] = raw
-                temp[2] = "LLM fails to output the response in the correct format!"
+                notice += "LLM fails to output the response in the correct format!"
             else:
                 temp[2] = ans[-1]
         else:
+            notice = "this step is for intervention; "
+            if extra:
+                if i == 3:
+                    if mode == 0: # pressure to bleeding point
+                        notice += "expecting Hemorrhage; "
+                    elif mode == 1: # CPR
+                        notice += "expecting ChestCompressionAutomated; "
+                    else: # needle decompression
+                        notice += "expecting NeedleDecompression; "
+                elif i == 6:
+                    if mode == 0: # Blood Transfusion
+                        notice += "expecting SubstanceCompoundInfusion; "
+                    elif mode == 1: # Inject Epinephrine
+                        notice += "expecting SubstanceInfusion; "
+                    else: # use mechanical ventilator
+                        notice += "expecting MechanicalVentilatorPressureControl; "
             report = getreportdetail(raw)
             if report is None:
-                temp[-1] = "LLM's per step report is not in correct format!"
+                notice += "LLM's per step report is not in correct format!"
             else:
                 temp[2:-1] = report
+        temp[-1] = notice
         print(temp)
         combined.append(temp)
     results = pd.DataFrame(data=combined, columns=titles_hybird)
     results.to_excel(rp, index=False, index_label=False)
+    print(rp)
+    print("__________________")
     return None
 
 
@@ -125,8 +145,8 @@ def getreportdetail(reply):
     return None
 
 
-for mode in [0, 1, 2]:
-    for extra, sp in [(False, False), (True, False), (False, True)]:
+for mode in [0, 1, 2]:# 0, 1, 2
+    for extra, sp in [(False, False), (True, False), (False, True)]: # (False, False), (True, False), 
         for hybrid in [True]:
             if hybrid:
                 result_path = "Hybrid_results/Hybrid"

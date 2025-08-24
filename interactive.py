@@ -50,9 +50,8 @@ def getstate(reply, index):
 context = """As an educational assistant, you will generate the initial state of a random realistic virtual patient to be used for teaching Advanced Life Support according to the user's input.
 The user will describe the requirements that your virtual patient should strictly adhere to as the follow 4 key points:
 1. The nature of the main problem the virtual patient suffers from: 
-2. The general type of medical scenario the virtual patient represents:
+2. The demographics of the virtual patient:
 3. The overall initial rhythms and conditions the virtual patient is in:
-4. The key knowledge points that the virtual patient will help students to practice and learn:
 
 You should then output the initial state of the virtual patient you generated in exactly the following XML structure:
 <state>
@@ -356,18 +355,16 @@ while True:
         break
     elif mode == "2":
         p = """1. The nature of the main problem the virtual patient suffers from: {nature}
-2. The general type of medical scenario the virtual patient represents: {type}
+2. The demographics of the virtual patient: {type}
 3. The overall initial rhythms and conditions the virtual patient is in: {rhythms}
 4. The key knowledge points that the virtual patient will help students to practice and learn: {knowledge}"""
         temp[0] = input(
             "Input the main problem that the virtual patient suffers from, like 'Asystole Cardiac Arrest' or 'Airway Obstruction': ")
         temp[1] = input(
-            "Input the general type of medical scenario the virtual patient represents, like 'Arrest (shockable)' or 'Peri-arrest': ")
+            "Input the demographics of the virtual patient, like 'Age 44, Male, Europea': ")
         temp[2] = input(
             "Input the starting rhythms and conditions of the virtual patient, like 'Ventricular Fibrillation' or 'Asystole': ")
-        temp[3] = input(
-            "Input the key knowledge points that this scenario focuses on, like 'Atropine, pacing, monitor for deterioration': ")
-        p = p.format(nature=temp[0], type=temp[1], rhythms=temp[2], knowledge=temp[3])
+        p = p.format(nature=temp[0], type=temp[1], rhythms=temp[2])
         print("Now LLM will try to generate an initial state according to the scenario you give. Please wait.")
         messages = [{"role": "system", "content": context}, {"role": "user", "content": p}]
         reply = getreply(messages)
