@@ -147,7 +147,7 @@ def getreportdetail(reply):
 
 for mode in [0, 1, 2]:# 0, 1, 2
     for extra, sp in [(False, False), (True, False), (False, True)]: # (False, False), (True, False), 
-        for hybrid in [True]:
+        for hybrid in [False]:
             if hybrid:
                 result_path = "Hybrid_results/Hybrid"
                 path_rag = "Hybrid_results/Hybrid_RAG"

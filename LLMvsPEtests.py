@@ -63,9 +63,9 @@ def getnewstate(reply, index):
 
 
 # run settings
-mode = 1  # scenario number 0, 1, or 2
-extra = True  # test interventions?
-sp = False  # test querying?
+mode = 2  # scenario number 0, 1, or 2
+extra = False  # test interventions?
+sp = True  # test querying?
 PE_only = False  # only collect engine data to save time
 
 # LLM's instructions

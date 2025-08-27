@@ -501,6 +501,7 @@ while index < 10:
         print("start LLM")
         LLM_out.iat[0, index] = getreply(
             settings.LLM_interpret_engine.format(eve=c_event, data=parser_results, condition=problem))
+        # may be better to let LLM generate short remarks about the result of appling an intervention, though not sure if that is a necessary features.
     else:  # just add new inspection and pull new data
         print("start RAG")
         parameter_dict = get_request(query)
