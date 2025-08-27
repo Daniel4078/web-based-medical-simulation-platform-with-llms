@@ -301,11 +301,12 @@ Here are the demographics info of the virtual patient:
 Here are the current data extracted from the engine:
 {data}
 
-The user inputs the following medical inspection / general question for the virtual patient:
+The user inputs the following medical question for the virtual patient:
 User's input: {request}
 
-You should produce response to the user's medical inspection / question, based on the given information of the virtual patient.
-You must directly output your response like this example: "<answer>The patient is currently feeling very dizzy.</answer>".
+You should produce a sensible answer to the user's medical question, based on the given information of the virtual patient.
+If the available context information does not include a clear answer, you can make realistic assumptions about the virtual patient to produce a reasonable response.
+You must output your response like this example: "<answer>The patient is currently feeling very dizzy.</answer>".
 You must not use any code for the response!
 """
 
@@ -365,10 +366,10 @@ Here are the demographics info of the virtual patient:
 Here are the current data extracted from the engine:
 {data}
 
-The user inputs the following medical inspection / general question for the virtual patient:
+The user inputs the following medical inspection or question for the virtual patient:
 User's input: {request}
 
-You should produce a response to the user's medical inspection / question, based on the given information of the virtual patient.
-You must directly output your response like this example: "<answer>The patient is currently feeling very dizzy.</answer>".
+You should produce a report to the user's medical inspection or question, based on the given information of the virtual patient.
+You must output your response like this example: "<answer>The patient's Complete Blood Count test shows abnormally high RBC.</answer>".
 You must not write any code in your response!
 """
