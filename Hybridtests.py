@@ -56,7 +56,7 @@ pipe = pipeline("text-generation", model=model, tokenizer=tokenizer, max_new_tok
 RAG = HuggingFacePipeline(pipeline=pipe)
 print("LLM Initialized....")
 
-client = QdrantClient(path=settings.VECTOR_DB_path_sec)  # VECTOR_DB_path_sec or VECTOR_DB_path
+client = QdrantClient(path=settings.VECTOR_DB_path)  # VECTOR_DB_path_sec or VECTOR_DB_path
 prompt = PromptTemplate.from_template(settings.PROMPT_TEMPLATE)
 combine_docs_chain = create_stuff_documents_chain(RAG, prompt)
 model_kwargs = {'device': 'cuda', 'local_files_only': True}
@@ -358,7 +358,7 @@ if mode == 0:  # hamarrage
     Blood.get_rate().set_value(50, scalars.VolumePerTimeUnit("mL/min"))
     Blood.get_bag_volume().set_value(2000, scalars.VolumeUnit("mL"))
     acts = [hemorrhage, Blood]
-    queries = [["Perform an ECG on the virtual patient.", 5], ["How close the patient is to death?", 8]]
+    queries = [["Does the virtual patient feel thirsty?", 5], ["How much blood does the virtual patient need?", 8]]
 elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
     <name>CPR</name>
@@ -379,7 +379,7 @@ elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     Epinephrine.get_rate().set_value(0.2, scalars.VolumePerTimeUnit("mL/min"))
     Epinephrine.get_concentration().set_value(1.0, scalars.MassPerVolumeUnit("mg/mL"))
     acts = [CPR, Epinephrine]
-    queries = [["Perform an ECG on the virtual patient.", 5], ["How close the patient is to death?", 8]]
+    queries = [["Perform an ECG on the virtual patient.", 5], ["When will the virtual patient die if not cared for?", 8]]
 elif mode == 2:  # left closed Tension pneumothorax
     inters = [["""<intervention>
     <name>needle decompression</name>
@@ -403,7 +403,7 @@ elif mode == 2:  # left closed Tension pneumothorax
     auto_bvm.get_squeeze_pressure().set_value(9.3, scalars.PressureUnit.cmH2O)
     auto_bvm.get_squeeze_volume().set_value(500, scalars.VolumeUnit.mL)
     acts = [Needle, [cfg, auto_bvm]]
-    queries = [["Perform an ECG on the virtual patient.", 5], ["How close the patient is to death?", 8]]
+    queries = [["Does needle decompression help the virtual patient?", 5], ["Is this condition life threatening for the virtual patient?", 8]]
 # base input
 if mode == 0:
     base_query = """<time_passed unit="minute">2</time_passed>"""
@@ -506,11 +506,10 @@ while index < 10:
         print("start RAG")
         parameter_dict = get_request(query)
         if isinstance(parameter_dict, dict):
-            RAG_out.iat[0, index] = str(parameter_dict)
-            print("unexpected data request got generated!")
-            if index == 5:
+            RAG_out.iat[0, index] = str(parameter_dict) # record the RAG's suggested data request as test
+            if index == 5 and mode == 1:
                 parameter_dict = "ECG"
-            elif index == 8:
+            else:
                 parameter_dict = "LLM"
             if False: # let user pick unit, only in real usecase
                 unit = get_property_unit(parameter_dict)
