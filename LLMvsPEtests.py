@@ -63,7 +63,7 @@ def getnewstate(reply, index):
 
 
 # run settings
-mode = 2  # scenario number 0, 1, or 2
+mode = 0  # scenario number 0, 1, or 2
 extra = False  # test interventions?
 sp = True  # test querying?
 PE_only = False  # only collect engine data to save time
@@ -401,11 +401,7 @@ if mode == 0:  # hamarrage
     Blood.get_rate().set_value(50, VolumePerTimeUnit("mL/min"))
     Blood.get_bag_volume().set_value(2000, VolumeUnit("mL"))
     acts = [hemorrhage, Blood]
-    queries = [["""<test>
-    <name>ECG</name>
-    <start_time_since_simulation_starts unit="minute">10</start_time_since_simulation_starts>
-    <test_result>XX</test_results>
-</test>""", 5], ["How close the patient is to death?", 8]]
+    queries = [["""Does the virtual patient feel thirsty?""", 5], ["How much blood does the virtual patient need?", 8]]
 elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     inters = [["""<intervention>
         <name>CPR</name>
@@ -432,7 +428,7 @@ elif mode == 1:  # cardiac arrest CoarseVentricularFibrillation
     <name>ECG</name>
     <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
     <test_result>XX</test_results>
-</test>""", 5], ["How close the patient is to death?", 8]]
+</test>""", 5], ["When will the virtual patient die if not cared for?", 8]]
 elif mode == 2:  # left closed Tension pneumothorax
     inters = [["""<intervention>
         <name>needle decompression on the left side</name>
@@ -458,11 +454,7 @@ elif mode == 2:  # left closed Tension pneumothorax
     auto_bvm.get_squeeze_pressure().set_value(9.3, PressureUnit.cmH2O)
     auto_bvm.get_squeeze_volume().set_value(500, VolumeUnit.mL)
     acts = [Needle, [cfg, auto_bvm]]
-    queries = [["""<test>
-    <name>ECG</name>
-    <start_time_since_simulation_starts unit="minute">5</start_time_since_simulation_starts>
-    <test_result>XX</test_results>
-</test>""", 5], ["How close the patient is to death?", 8]]
+    queries = [["""Does needle decompression help the virtual patient?""", 5], ["Is this condition life threatening for the virtual patient?", 8]]
 
 # get results for 20 iterations over 10 mins intervals, no intervention, engine only need about 60 seconds for 10 minutes, LLM 105 seconds per step (depend on hardware).
 # for 2 hour intervals, each interval need 700 secs, the systems generate unchanging state because the circuit stopped:

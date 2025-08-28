@@ -44,6 +44,7 @@ Given the following pieces of context information:
 {input}
 
 You must response concisely with the given format! You must not write or use any code or functions!
+You must not output "Code Solution"s!
 If the given context does not contain the information needed, you must not make up answers!<|eot_id|><|start_header_id|>assistant<|end_header_id|>
 
 """
@@ -307,7 +308,7 @@ User's input: {request}
 You must directly output a sensible answer to the user's medical question, based on the given information of the virtual patient.
 If the available context information does not include a clear answer, you should make realistic assumptions about the virtual patient to help formulate a reasonable response.
 You must output your response without using any code like this example: "<answer>The patient is currently feeling very dizzy.</answer>".
-You must not write or use any code or functions!
+You must not write or use any code or functions! You must not output "Code Solution"s!
 """
 
 LLM_interpret_engine = """As an educational and professional virtual patient assistant, you will interpret and report the current state of a virtual patient being simulated in a physiology engine according to the engine's output.
@@ -351,7 +352,7 @@ For example:
 </state>
 
 You must output your concise and accurate report of the virtual patient's current state in the given structure!
-You must not write or use any code or functions!
+You must not write or use any code or functions! You must not output "Code Solution"s!
 """
 
 LLM_interpret_ins = """As an educational and professional virtual patient assistant, you will respond to the user's queries about a virtual patient simulated in a physiology engine according to the engine's output. 
@@ -371,5 +372,5 @@ User's input: {request}
 
 You must directly output a report to the user's medical inspection or question, based on the given information of the virtual patient.
 You must output your response without using code like this example: "<answer>The patient's Complete Blood Count test shows abnormally high RBC.</answer>".
-You must not write or use any code or functions!
+You must not write or use any code or functions! You must not output "Code Solution"s!
 """

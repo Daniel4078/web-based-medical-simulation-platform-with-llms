@@ -50,7 +50,7 @@ def vs(pe, llm, rp, mode, sp, extra):
             if details[7] == "" and index > 3:
                 notice += "LLM forgot about added treatments;"
         elif sp:
-            if details[8] == "" and index > 5:
+            if mode == 1 and details[8] == "" and index > 5:
                 notice += "LLM forgot about added tests;"
         else:
             if details[7] != "" or details[8] != "":
@@ -147,7 +147,7 @@ def getreportdetail(reply):
 
 for mode in [0, 1, 2]:# 0, 1, 2
     for extra, sp in [(False, False), (True, False), (False, True)]: # (False, False), (True, False), 
-        for hybrid in [True]:
+        for hybrid in [False, True]:
             if hybrid:
                 result_path = "Hybrid_results/Hybrid"
                 path_rag = "Hybrid_results/Hybrid_RAG"
