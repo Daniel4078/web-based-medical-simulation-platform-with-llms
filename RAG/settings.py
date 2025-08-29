@@ -290,7 +290,8 @@ For example, for action LeftOpenTensionPneumothorax:
 "<properties>Severity:SEScalar0To1, _type:eGate, _side:eSide</properties>".
 """
 
-LLM_guess_query = """As an educational and professional virtual patient assistant, you will respond to the user's queries about a virtual patient simulated in a physiology engine according to the engine's output. 
+LLM_guess_query = """Given the following pieces of context information:
+<context>
 Here are the current active events happening on the virtual patient: {eve}
 Here is the main medical condition of the virtual patient: {condition}
 Here are the demographics info of the virtual patient:
@@ -299,31 +300,33 @@ Here are the demographics info of the virtual patient:
     <gender range="Male/Female">Male</gender>
     <ethnicity>European</ethnicity>
 </demographics>
-Here are the current data extracted from the engine:
+The current physiology data of the virtual patient:
 {data}
 
-The user inputs the following medical question for the virtual patient:
-User's input: {request}
+The medical question user asked about the virtual patient: {request}
+</context>
 
-You must directly output a sensible answer to the user's medical question, based on the given information of the virtual patient.
+As an assistent, you must directly output a sensible answer to the user's medical question, based on the given information of the virtual patient.
 If the available context information does not include a clear answer, you should make realistic assumptions about the virtual patient to help formulate a reasonable response.
 You must output your response without using any code like this example: "<answer>The patient is currently feeling very dizzy.</answer>".
-You must not write or use any code or functions! You must not output "Code Solution"s!
+You must not write or use any code or functions!
 """
 
-LLM_interpret_engine = """As an educational and professional virtual patient assistant, you will interpret and report the current state of a virtual patient being simulated in a physiology engine according to the engine's output.
-Here are the current active events happening in the virtual patient: {eve}
-Here is the main medical condition of the virtual patient: {condition}
-Here are the demographics info of the virtual patient:
+LLM_interpret_engine = """Given the following pieces of context information:
+<context>
+The current active events happening in the virtual patient: {eve}
+The main medical condition of the virtual patient: {condition}
+The demographics info of the virtual patient:
 <demographics>
     <age>44</age>
     <gender range="Male/Female">Male</gender>
     <ethnicity>European</ethnicity>
 </demographics>
-Here are the current data extracted from the engine:
+The current physiology data of the virtual patient:
 {data} 
+</context>
 
-With the information above, you should report the current state of virtual patient with proper medical terminology in the following structure:
+As an assistent, you must report the current state of virtual patient with proper medical terminology in the following structure:
 <state>
     <medical_symptoms description="abnormalities currently or were experienced by virtual patient">XXX</medical_symptoms>
     <medical_signs description="observable indications of medical conditions on virtual patient">XXX</medical_signs>
@@ -352,25 +355,26 @@ For example:
 </state>
 
 You must output your concise and accurate report of the virtual patient's current state in the given structure!
-You must not write or use any code or functions! You must not output "Code Solution"s!
+You must not write or use any code or functions!
 """
 
-LLM_interpret_ins = """As an educational and professional virtual patient assistant, you will respond to the user's queries about a virtual patient simulated in a physiology engine according to the engine's output. 
-Here are the current active events happening on the virtual patient: {eve}
-Here is the main medical condition of the virtual patient: {condition}
-Here are the demographics info of the virtual patient:
+LLM_interpret_ins = """Given the following pieces of context information:
+<context>
+The current active events happening on the virtual patient: {eve}
+The main medical condition of the virtual patient: {condition}
+The demographics info of the virtual patient:
 <demographics>
     <age>44</age>
     <gender range="Male/Female">Male</gender>
     <ethnicity>European</ethnicity>
 </demographics>
-Here are the current data extracted from the engine:
+The current physiology data of the virtual patient:
 {data}
 
-The user inputs the following medical inspection or question for the virtual patient:
-User's input: {request}
+The medical inspection or question the user asked about the virtual patient: {request}
+</context>
 
-You must directly output a report to the user's medical inspection or question, based on the given information of the virtual patient.
+As an assistent, you must directly output a response to the user's medical inspection or question, based on the given information of the virtual patient.
 You must output your response without using code like this example: "<answer>The patient's Complete Blood Count test shows abnormally high RBC.</answer>".
-You must not write or use any code or functions! You must not output "Code Solution"s!
+You must not write or use any code or functions!
 """
