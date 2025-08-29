@@ -308,7 +308,9 @@ The medical question user asked about the virtual patient: {request}
 
 As an assistent, you must directly output a sensible answer to the user's medical question, based on the given information of the virtual patient.
 If the available context information does not include a clear answer, you should make realistic assumptions about the virtual patient to help formulate a reasonable response.
-You must output your response without using any code like this example: "<answer>The patient is currently feeling very dizzy.</answer>".
+You must output your response that contain some explainations in the stucture of this example:
+<answer>The patient is currently feeling very dizzy.</answer>
+
 You must not write or use any code or functions!
 """
 
@@ -375,6 +377,8 @@ The medical inspection or question the user asked about the virtual patient: {re
 </context>
 
 As an assistent, you must directly output a response to the user's medical inspection or question, based on the given information of the virtual patient.
-You must output your response without using code like this example: "<answer>The patient's Complete Blood Count test shows abnormally high RBC.</answer>".
-You must not write or use any code or functions!
+You must output your response that contain some explainations in the strucure of this example:
+<answer>The patient's Complete Blood Count test shows abnormally high RBC.</answer>
+
+You must not use any code or functions!
 """
