@@ -57,7 +57,7 @@ def getnewstate(reply, index):
     print("___________________________________________________________________")
     print(reply)
     s = re.findall(
-        r'<state>\n +<time_elapsed_since_simulation_starts unit="minute">[\d.]+<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+?<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integer from 0 to 10"(?: notice= "0 if unconscious")?>[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation>[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n *<\/state>',
+        r'<state>\n +<time_elapsed_since_simulation_starts unit="minute">[\d.]+<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+?<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integer from 0 to 10"(?: notice="0 if unconscious")?>[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation>[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n *<\/state>',
         reply)
     return s[-1] if len(s) != 0 else "no new state"
 
@@ -110,7 +110,7 @@ The system will first provide the current physiology states of the virtual patie
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="integer from 0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integer from 0 to 10" notice="0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation>XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
@@ -187,7 +187,7 @@ The system will first provide the current physiology state of the virtual patien
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="integer from 0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integer from 0 to 10" notice="0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation>XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
@@ -206,7 +206,7 @@ You should concisely answer the general question or simulate plausible results f
 In addition, if the user requested for a new medical test, you should add the new medical test with its results to the "medical_tests" part of the current state, and then output the updated state.
 
 You should not include any code in your response!
-You are encouraged to reason using chain of thought, and you should must be concise!
+You are encouraged to reason using chain of thought, and you must be concise!
 You should not include the comments (words right after "#") in the given state structure in the generated state.
 You do not need to explain details about the requested medical inspections, like what is it or how to do it!
 """

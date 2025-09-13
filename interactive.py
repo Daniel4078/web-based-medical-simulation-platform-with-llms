@@ -38,25 +38,23 @@ def run_model(messages):
     return reply
 
 
-def getstate(reply, index):
-    match = re.findall(r'<state>\n +<index>0?' + str(
-        index) + r'<\/index>\n +<time_elapsed_since_first_state unit="Minute">\d+<\/time_elapsed_since_first_state>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integers from 0 to 10" notice= "0 if unconscious">[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation unit="%">[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n<\/state>',
-                       reply)
-    # match = re.search(r"<state>[\S\s]+?<\/state>", reply)
-    return match[-1] if len(match) != 0 else None
+def getstate(reply):
+    s = re.findall(
+        r'<state>\n +<time_elapsed_since_simulation_starts unit="minute">[\d.]+<\/time_elapsed_since_simulation_starts>\n +<demographics>\n +<age>\d+<\/age>\n +<gender range="Male\/Female">\w+?<\/gender>\n +<ethnicity>[\S\s]+?<\/ethnicity>\n +<\/demographics>\n +<medical_diagnosis description="the core issue to be handled">[\S\s]+?<\/medical_diagnosis>\n +<symptoms description="abnormalities felt or experienced by virtual patient">[\S\s]+?\n +<\/symptoms>\n +<medical_signs description="observable indications of medical conditions on virtual patient">[\S\s]+?\n +<\/medical_signs>\n +<treatments description="list of applied medical interventions">[\S\s]*?\n +<\/treatments>\n +<medical_tests description="list of medical tests conducted">[\S\s]*?\n +<\/medical_tests>\n +<nursing_observations>\n +<core_temperature unit="degree Celsius">[\d.]+<\/core_temperature>\n +<respiratory_rate unit="per minute">[\d.]+<\/respiratory_rate>\n +<heart_rate unit="per minute">[\d.]+<\/heart_rate>\n +<pain_score range="integer from 0 to 10"(?: notice="0 if unconscious")?>[\d.]+<\/pain_score>\n +<level_of_alertness range="alert\/verbal_responsive\/pain_responsive\/unresponsive">[\S\s]*?<\/level_of_alertness>\n +<blood_oxygen_saturation>[\d.]+<\/blood_oxygen_saturation>\n +<mean_arterial_pressure unit="mmHg"(?: notice="0 if heart_rate is 0")?>[\d.]+<\/mean_arterial_pressure>\n +<\/nursing_observations>\n *<\/state>',
+        reply)
+    return s[-1] if len(s) != 0 else None
 
 
 # generate initial state that correspond to a classic advanced life support course virtual patient
 context = """As an educational assistant, you will generate the initial state of a random realistic virtual patient to be used for teaching Advanced Life Support according to the user's input.
-The user will describe the requirements that your virtual patient should strictly adhere to as the follow 4 key points:
+The user will describe the requirements that your virtual patient should strictly adhere to as the follow 3 key points:
 1. The nature of the main problem the virtual patient suffers from: 
 2. The demographics of the virtual patient:
 3. The overall initial rhythms and conditions the virtual patient is in:
 
-You should then output the initial state of the virtual patient you generated in exactly the following XML structure:
+You should then output the initial state of the virtual patient you generated in exactly the following structure:
 <state>
-    <index>XX</index>
-    <time_elapsed_since_first_state unit="Minute">XX</time_elapsed_since_first_state>
+    <time_elapsed_since_simulation_starts unit="minute">0</time_elapsed_since_simulation_starts>
     <demographics>
         <age>XX</age>
         <gender range="Male/Female">XX</gender>
@@ -65,11 +63,11 @@ You should then output the initial state of the virtual patient you generated in
     <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
     <symptoms description="abnormalities felt or experienced by virtual patient">
         <entry>XX</entry>
-        ...
+        ... # comment: multiple "entry"s can be placed here
     </symptoms>
     <medical_signs description="observable indications of medical conditions on virtual patient">
         <entry>XX</entry>
-        ...
+        ... # comment: multiple "entry"s can be placed here
     </medical_signs>
     <treatments description="list of applied medical interventions">
     </treatments>
@@ -79,16 +77,16 @@ You should then output the initial state of the virtual patient you generated in
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="integers from 0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integer from 0 to 10" notice="0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
-        <blood_oxygen_saturation unit="%">XX</blood_oxygen_saturation>
+        <blood_oxygen_saturation>XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
     </nursing_observations>
 </state>
 
-you should fill in all entries (replacing all "XX"s, except the treatments section) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
-You should ensure the state you output exactly follow the given format as plain text, you should not utilize any code or tools to generate them.
-The medical_signs and the symptoms part of the state should be describing the recent situation of the virtual patient and should not contradict with each other.
+you should fill in all entries (replacing all "XX"s) of the state with details that are realistic and reasonable for the medical scenario describe by the user.
+You should ensure the state you output exactly follow the given format as plain text, you should not utilize any code to generate them.
+The medical_signs and the symptoms part of the state should be describing the recent status of the virtual patient and should not contradict with each other.
 The whole state you output should represent a realistic living virtual patient, without any contradicting details including the medical diagnosis.
 No detailed explanation or code should be outputted!
 """
@@ -121,7 +119,7 @@ The system will first provide the current physiology states of the virtual patie
             <amount_or_dose>XX</amount_or_dose>
             <application_frequency_or_length>XX</application_frequency_or_length>
         </intervention>
-        ... # comment: multiple "intervention" sections can be placed here
+        ... # comment: zero or more "intervention" sections can be placed here
     </treatments>
     <medical_tests description="list of medical tests conducted">
         <test>
@@ -129,13 +127,13 @@ The system will first provide the current physiology states of the virtual patie
             <start_time_since_simulation_starts unit="Minute">XX</start_time_since_simulation_starts>
             <test_results>XX</test_results>
         </test>
-        ... # comment: multiple "test" sections can be placed here
+        ... # comment: zero or more "test" sections can be placed here
     </medical_tests>
     <nursing_observations>
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="integer from 0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integer from 0 to 10" notice="0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation>XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
@@ -198,7 +196,7 @@ The system will first provide the current physiology state of the virtual patien
             <amount_or_dose>XX</amount_or_dose>
             <application_frequency_or_length>XX</application_frequency_or_length>
         </intervention>
-        ... # comment: multiple "intervention" sections can be placed here
+        ... # comment: zero or more "intervention" sections can be placed here
     </treatments>
     <medical_tests description="list of medical tests conducted">
         <test>
@@ -206,13 +204,13 @@ The system will first provide the current physiology state of the virtual patien
             <start_time_since_simulation_starts unit="minute">XX</start_time_since_simulation_starts>
             <test_results>XX</test_results>
         </test>
-        ... # comment: multiple "test" sections can be placed here
+        ... # comment: zero or more "test" sections can be placed here
     </medical_tests>
     <nursing_observations>
         <core_temperature unit="degree Celsius">XX</core_temperature>
         <respiratory_rate unit="per minute">XX</respiratory_rate>
         <heart_rate unit="per minute">XX</heart_rate>
-        <pain_score range="integer from 0 to 10" notice= "0 if unconscious">XX</pain_score>
+        <pain_score range="integer from 0 to 10" notice="0 if unconscious">XX</pain_score>
         <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
         <blood_oxygen_saturation>XX</blood_oxygen_saturation>
         <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
@@ -225,15 +223,74 @@ The user will then request for a medical inspection / test on the virtual patien
     <start_time_since_simulation_starts unit="minute">XX</start_time_since_simulation_starts>
     <test_results>XX</test_results>
 </test>
-Or ask a general question about the virtual patient.
 
-You should concisely answer the general question or simulate plausible results for the requested medical test, based on the given current state of the virtual patient.
-In addition, if the user requested for a new medical test, you should add the new medical test with its results to the "medical_tests" part of the current state, and then output the updated state.
+You should simulate plausible results for the requested medical test, based on the given current state of the virtual patient.
+You should add the requested medical test with its simulated results to the "medical_tests" part of the current state, and then output the updated state.
 
 You should not include any code in your response!
-You are encouraged to reason using chain of thought, and you should must be concise!
-You should not include the comments (words right after "#") in the given state structure in the generated state.
+You are encouraged to use chain of thought, and you must be concise!
+You should not include the comments (words right after "#") in the new state.
+You should not change other contents of the state outside of the "medical_tests" part.
 You do not need to explain details about the requested medical inspections, like what is it or how to do it!
+"""
+
+responder_question = """As an educational and professional assistant, you will respond to the user's queries about a virtual patient according to its current state. 
+
+The system will first provide the current physiology state of the virtual patient in the format below ("XX" are placeholders):
+<state>
+    <time_elapsed_since_simulation_starts unit="minute">XX</time_elapsed_since_simulation_starts>
+    <demographics>
+        <age>XX</age>
+        <gender range="Male/Female">XX</gender>
+        <ethnicity>XX</ethnicity>
+    </demographics>
+    <medical_diagnosis description="the core issue to be handled">XX</medical_diagnosis>
+    <symptoms description="abnormalities felt or experienced by virtual patient">
+        <entry>XX</entry>
+        ... # comment: multiple "entry"s can be placed here
+    </symptoms>
+    <medical_signs description="observable indications of medical conditions on virtual patient">
+        <entry>XX</entry>
+        ... # comment: multiple "entry"s can be placed here
+    </medical_signs>
+    <treatments description="list of applied medical interventions">
+        <intervention>
+            <name>XX</name>
+            <start_time_since_simulation_starts unit="minute">XX</start_time_since_simulation_starts>
+            <method_or_route>XX</method_or_route>
+            <amount_or_dose>XX</amount_or_dose>
+            <application_frequency_or_length>XX</application_frequency_or_length>
+        </intervention>
+        ... # comment: zero or more "intervention" sections can be placed here
+    </treatments>
+    <medical_tests description="list of medical tests conducted">
+        <test>
+            <name>XX</name>
+            <start_time_since_simulation_starts unit="minute">XX</start_time_since_simulation_starts>
+            <test_results>XX</test_results>
+        </test>
+        ... # comment: zero or more "test" sections can be placed here
+    </medical_tests>
+    <nursing_observations>
+        <core_temperature unit="degree Celsius">XX</core_temperature>
+        <respiratory_rate unit="per minute">XX</respiratory_rate>
+        <heart_rate unit="per minute">XX</heart_rate>
+        <pain_score range="integer from 0 to 10" notice="0 if unconscious">XX</pain_score>
+        <level_of_alertness range="alert/verbal_responsive/pain_responsive/unresponsive">XX</level_of_alertness>
+        <blood_oxygen_saturation>XX</blood_oxygen_saturation>
+        <mean_arterial_pressure unit="mmHg" notice="0 if heart_rate is 0">XX</mean_arterial_pressure>
+    </nursing_observations>
+</state>
+
+The user will then ask a general question about the virtual patient.
+
+You should concisely answer the question based on the given current state of the virtual patient.
+You should output your response that includes detailed justifications in this structure: <answer>XX</answer>
+For example: <answer>The patient is in coarse ventricular fibrillation cardiac arrest. This carries a very poor prognosis particularly without early CPR and defibrillation. If not cared for the patient will die within seconds to minutes.  In the current state, the patient by some definitions could be considered dead.</answer>
+
+You should not include any code in your response!
+You should not include the comments (words right after "#") in the new state.
+You are encouraged to use chain of thought, and you must be concise!
 """
 
 temp = [""] * 10
@@ -356,8 +413,7 @@ while True:
     elif mode == "2":
         p = """1. The nature of the main problem the virtual patient suffers from: {nature}
 2. The demographics of the virtual patient: {type}
-3. The overall initial rhythms and conditions the virtual patient is in: {rhythms}
-4. The key knowledge points that the virtual patient will help students to practice and learn: {knowledge}"""
+3. The overall initial rhythms and conditions the virtual patient is in: {rhythms}"""
         temp[0] = input(
             "Input the main problem that the virtual patient suffers from, like 'Asystole Cardiac Arrest' or 'Airway Obstruction': ")
         temp[1] = input(
@@ -372,7 +428,7 @@ while True:
         if s is not None:
             print("______________________________________")
             print("Thanks! Below is the initial state created from your inputs: ")
-            state = s.group()
+            state = s
             print(state)
             state = [state]
         else:
@@ -395,7 +451,7 @@ index = 1
 print("_______________________________________________________________________________")
 while state is not None:
     mode = input(
-        "Input '1' if you want to apply a new intervention and update the state of patient, else input '2' if you want to ask questions questions (queries of medical inspections) about the patient, else type EXIT to stop: ")
+        "Input '1' if you want to apply a new intervention and update the state of patient, input '2' if you want to request a medical inspection to the patient, input '3' if you want to ask a question about the patient, else type EXIT to stop: ")
     if mode == '1':
         wait = input("input the amount of time in minutes that passes between this and next state: ")
         entry = input("input the name of applied intervention, or enter 'None' to not do any intervention: ")
@@ -415,14 +471,15 @@ while state is not None:
     <amount_or_dose>{}</amount_or_dose>
     <application_frequency_or_duration>{}</application_frequency_or_duration>
 </intervention>""".format(wait, entry, start_stamp, route, dose, frequency)
+        print("please wait for the LLM's response...")
+        print("_______________________________________________________________________________")
         log.append("user intervention: " + query)
         start = time.time()
         messages = [{"role": "system", "content": stepper}, {"role": "system", "content": state[-1]},
                     {"role": "user", "content": query}]
         nreply = getreply(messages)  # update virtual patient
         index += 1
-        ns = getstate(nreply, index)
-        print("_______________________________________________________________________________")
+        ns = getstate(nreply)
         print("below is the LLM's response: ")
         print(nreply)
         if ns is not None:
@@ -443,17 +500,32 @@ while state is not None:
     <result_type>{}</result_type>
     <result_content>{}</result_content>
 </test>""".format(entry, start_stamp, un, res)
-        log.append("user questions: " + query)
+        print("please wait for the LLM's response...")
+        print("_______________________________________________________________________________")
+        log.append("user requested test: " + query)
         messages = [{"role": "system", "content": responder}, {"role": "system", "content": state[-1]},
                     {"role": "user", "content": query}]
         nreply = getreply(messages)  # process query
         index += 1
-        ns = getstate(nreply, index)
+        ns = getstate(nreply)
         if ns is not None:
             state.append(ns)
-        print("_______________________________________________________________________________")
         print("below is the LLM's response: ")
         print(nreply)
+        log.append(nreply)
+    elif mode == '3':
+        query = input("input your question: ")
+        print("please wait for the LLM's response...")
+        print("_______________________________________________________________________________")
+        log.append("user questions: " + query)
+        messages = [{"role": "system", "content": responder_question}, {"role": "system", "content": state[-1]},
+                    {"role": "user", "content": query}]
+        nreply = getreply(messages)  # process query
+        index += 1
+        answer = re.findall(r'<answer>[\S\s]+?<\/answer>',reply)
+        a = answer[-1] if len(answer) != 0 else None
+        print("below is the LLM's response: ")
+        print(a)
         log.append(nreply)
     elif mode == 'EXIT':
         save = input(
